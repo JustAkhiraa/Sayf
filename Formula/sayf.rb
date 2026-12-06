@@ -3,8 +3,8 @@ class Sayf < Formula
   homepage "https://github.com/JustAkhiraa/Sayf"
   url "https://github.com/JustAkhiraa/Sayf.git",
       using: :git,
-      revision: "a106e12ac80cd114f424031399f2f5ec38ea526f"
-  version "0.1.0"
+      revision: "89fc47ac6b73796ec3e4cd66d6b8cd1e778f949c"
+  version "0.2.0"
 
   depends_on "rust" => :build
   depends_on :macos
