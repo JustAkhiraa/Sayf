@@ -187,7 +187,7 @@ def cockpit(expect, send):
     send(b'b')
     expect('Favori ajouté')
     send(b'B')
-    expect('Favori ajouté')
+    expect('★ /')
     send(b'\r')
     expect('fn main()')
     send(b'\x1b')
