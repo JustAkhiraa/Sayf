@@ -1,0 +1,28 @@
+name: Verify Sayf Homebrew upgrade
+on:
+  push:
+    branches: [verify-homebrew-v0.2.0]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 0.1.0 and upgrade to 0.2.0
+        shell: bash
+        run: |
+          brew tap justakhiraa/sayf https://github.com/JustAkhiraa/Sayf.git
+          tap="$(brew --repository justakhiraa/sayf)"
+          git -C "$tap" checkout --detach 94666d451df702e961ac99a5e1d6381d9eff550d
+          brew install justakhiraa/sayf/sayf
+          test "$("$(brew --prefix)/bin/sf" --version)" = "sayf 0.1.0"
+          cp Formula/sayf.rb "$tap/Formula/sayf.rb"
+          brew upgrade justakhiraa/sayf/sayf
+          test "$("$(brew --prefix)/bin/sf" --version)" = "sayf 0.2.0"
+          test "$("$(brew --prefix)/bin/sayf" --version)" = "sayf 0.2.0"
+          brew test justakhiraa/sayf/sayf
