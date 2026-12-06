@@ -315,6 +315,13 @@ fn files_list_read_and_search() -> anyhow::Result<()> {
     assert!(!hits.contains("ignored.txt"));
     assert!(!hits.contains(".secret.txt"));
     assert!(!hits.contains("binary.dat"));
+    fs::write(root.join("pattern.txt"), "needle[1]\nneedle1\n")?;
+    let literal = successful(run(&["f", "--literal", "needle[1]"])?)?;
+    assert!(literal.contains("pattern.txt:1:needle[1]"));
+    assert!(!literal.contains("pattern.txt:2:"));
+    let regex = successful(run(&["f", "needle[1]"])?)?;
+    assert!(regex.contains("pattern.txt:2:needle1"));
+    assert!(!regex.contains("pattern.txt:1:"));
     Ok(())
 }
 
@@ -350,6 +357,12 @@ fn syntax_colors_are_opt_in_for_pipes_and_no_color_is_respected() -> anyhow::Res
     fs::write(&source, b"\x1b[2Jmalicious\n")?;
     let escaped = successful(run(&["--color", "always"], false)?)?;
     assert!(!escaped.contains("\x1b[2J"));
+    let config = root.path().join("config/sayf");
+    fs::create_dir_all(&config)?;
+    fs::write(config.join("config.toml"), "theme = 'mono'\n")?;
+    let mono = successful(run(&["--color", "always", "-n"], false)?)?;
+    assert!(!mono.contains('\x1b'));
+    assert!(mono.contains("1 │"));
     Ok(())
 }
 

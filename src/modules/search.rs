@@ -1,9 +1,13 @@
+use crate::{
+    config::Theme,
+    terminal::{Ink, paint},
+};
 use anyhow::{Context, Result};
 use ignore::{DirEntry, WalkBuilder, WalkState};
 use regex::bytes::{Regex, RegexBuilder};
 use std::{
     fs::{self, File},
-    io::{BufRead, BufReader, Write},
+    io::{self, BufRead, BufReader, Write},
     path::{Path, PathBuf},
     sync::Mutex,
 };
@@ -28,11 +32,23 @@ pub fn find(
     root: &Path,
     hidden: bool,
     ignore_case: bool,
+    color: Option<Theme>,
     out: impl Write + Send,
 ) -> Result<()> {
     let out = Mutex::new(out);
     visit(pattern, root, hidden, ignore_case, &|| false, |hit| {
-        writeln!(out.lock().expect("Verrou de sortie"), "{}", hit.display())
+        let mut out = out
+            .lock()
+            .map_err(|_| io::Error::other("Verrou de sortie"))?;
+        if color.is_none() {
+            return writeln!(out, "{}", hit.display());
+        }
+        let path = hit.path.to_string_lossy();
+        let label = paint(path.escape_debug(), Ink::Accent, color);
+        match hit.line {
+            Some(line) => writeln!(out, "{label}:{line}:{}", hit.text.escape_debug()),
+            None => writeln!(out, "{label}"),
+        }
     })
 }
 

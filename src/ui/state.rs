@@ -1,4 +1,4 @@
-use super::widgets::safe_text;
+use super::{reader_search::ReaderSearch, widgets::safe_text};
 use crate::{
     config::{Config, Lang, Module, Theme, VfMode},
     modules::{assistant, diagnostics, files, pkg, search, sys},
@@ -44,6 +44,8 @@ pub(super) const HELP: [&str; 9] = [
     "Changer la langue et le thème du Cockpit.",
     "Consulter la fiche système et la configuration active.",
 ];
+
+pub(super) const SETTINGS_KEYS: [char; 8] = ['l', 't', 'v', '1', '2', '3', '4', 'g'];
 
 pub(super) fn menu_items(lang: Lang) -> [&'static str; 9] {
     let english = [
@@ -129,6 +131,20 @@ impl InputKind {
                 "Expression régulière · recherche dans le dossier courant, hors fichiers masqués",
                 "Regular expression. Search the current directory, excluding hidden files.",
             ),
+        }
+    }
+
+    pub(super) fn field(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Assistant => lang.text("Que voulez-vous faire ?", "What would you like to do?"),
+            Self::Install | Self::Remove => {
+                lang.text("Paquets à sélectionner", "Packages to select")
+            }
+            Self::List | Self::Tree | Self::Details => {
+                lang.text("Dossier à ouvrir", "Folder to open")
+            }
+            Self::Read | Self::Diff => lang.text("Fichier à ouvrir", "File to open"),
+            Self::Search => lang.text("Mot ou motif à chercher", "Word or pattern to find"),
         }
     }
 }
@@ -244,6 +260,7 @@ pub(super) struct SearchResults {
     pub(super) selection: ListState,
     pub(super) limited: bool,
     pub(super) recent: bool,
+    query: Option<String>,
 }
 
 impl SearchResults {
@@ -254,6 +271,7 @@ impl SearchResults {
             selection,
             limited,
             recent,
+            query: None,
         }
     }
 }
@@ -261,13 +279,16 @@ impl SearchResults {
 pub(super) enum WorkerOutput {
     Text(String),
     Code(String),
+    SearchExcerpt { text: String, line: Option<usize> },
     Matches(SearchResults),
 }
 
 pub(super) enum View {
     Menu,
     Settings,
+    Themes(ListState),
     Languages(ListState),
+    Favorites(ListState),
     Explorer(Explorer),
     SearchResults(SearchResults),
     Palette {
@@ -284,6 +305,14 @@ pub(super) enum View {
         lines: Vec<String>,
         scroll: u16,
         horizontal: u16,
+        wrap: bool,
+        reader: bool,
+        last_top: u16,
+        matched_line: Option<usize>,
+        locate_match: bool,
+        narrow: bool,
+        numbered: bool,
+        search: ReaderSearch,
     },
     Confirm {
         plan: pkg::UpdatePlan,
@@ -305,6 +334,8 @@ pub(super) enum Decision {
     Execute(pkg::UpdatePlan),
     SetLang(Lang),
     SetTheme(Theme),
+    SetGuided(bool),
+    SetFavorite(String, bool),
     SetVf(VfMode),
     SetModule(Module, bool),
     Copy(String),
@@ -333,6 +364,7 @@ pub(super) struct SearchOptions {
     pub(super) edit_root: bool,
     pub(super) hidden: bool,
     pub(super) ignore_case: bool,
+    pub(super) regex: bool,
 }
 
 impl SearchOptions {
@@ -348,24 +380,32 @@ impl SearchOptions {
 pub(super) struct App {
     pub(super) selection: ListState,
     pub(super) view: View,
-    pub(super) menu_area: Rect,
+    pub(super) menu_rows: [Rect; ITEMS.len()],
+    pub(super) menu_shortcuts: [Rect; 2],
     pub(super) back_area: Rect,
     pub(super) action_area: Rect,
+    pub(super) reader_find_area: Rect,
     pub(super) settings_area: Rect,
+    pub(super) settings_cursor: usize,
     pub(super) languages_area: Rect,
+    pub(super) themes_area: Rect,
+    pub(super) favorites_area: Rect,
+    pub(super) guide_page: Option<usize>,
+    pub(super) notice: Option<&'static str>,
     pub(super) explorer_area: Rect,
     previous_explorer: Option<Explorer>,
     previous_search: Option<SearchResults>,
-    recent: VecDeque<(PathBuf, usize)>,
+    previous_favorites: Option<ListState>,
+    previous_plan: Option<(pkg::UpdatePlan, u16, u16)>,
+    recent: VecDeque<(PathBuf, Option<usize>)>,
     pub(super) results_area: Rect,
     pub(super) system_controls: Rect,
     pub(super) plan_options: [Rect; 4],
     pub(super) search_options: SearchOptions,
-    pub(super) search_controls: [Rect; 3],
+    pub(super) search_controls: [Rect; 4],
     pub(super) read_controls: [Rect; 3],
     pub(super) reader: ReadOptions,
     pub(super) code: Option<Vec<Line<'static>>>,
-    pub(super) started: Instant,
     pub(super) standalone: bool,
     pub(super) usable: bool,
 }
@@ -379,24 +419,32 @@ impl App {
             } else {
                 View::Menu
             },
-            menu_area: Rect::default(),
+            menu_rows: [Rect::default(); ITEMS.len()],
+            menu_shortcuts: [Rect::default(); 2],
             back_area: Rect::default(),
             action_area: Rect::default(),
+            reader_find_area: Rect::default(),
             settings_area: Rect::default(),
+            settings_cursor: 0,
             languages_area: Rect::default(),
+            themes_area: Rect::default(),
+            favorites_area: Rect::default(),
+            guide_page: None,
+            notice: None,
             explorer_area: Rect::default(),
             previous_explorer: None,
             previous_search: None,
+            previous_favorites: None,
+            previous_plan: None,
             recent: VecDeque::new(),
             results_area: Rect::default(),
             system_controls: Rect::default(),
             plan_options: [Rect::default(); 4],
             search_options: SearchOptions::default(),
-            search_controls: [Rect::default(); 3],
+            search_controls: [Rect::default(); 4],
             read_controls: [Rect::default(); 3],
             reader: ReadOptions::default(),
             code: None,
-            started: Instant::now(),
             standalone,
             usable: true,
         }
@@ -415,8 +463,11 @@ impl App {
     pub(super) fn open(&mut self, index: usize, host: &Host, config: &Config) {
         if !Self::enabled(index, config) {
             self.output(
-                "Module désactivé",
-                "Activez ce module dans config.toml pour l’utiliser.",
+                config.lang.text("Module désactivé", "Feature disabled"),
+                config.lang.text(
+                    "Ouvrez Paramètres depuis l’accueil pour activer cette fonction.",
+                    "Open Settings from the home screen to enable this feature.",
+                ),
             );
             return;
         }
@@ -463,6 +514,14 @@ impl App {
             lines: safe_text(text).lines().map(str::to_owned).collect(),
             scroll: 0,
             horizontal: 0,
+            wrap: false,
+            reader: false,
+            last_top: 0,
+            matched_line: None,
+            locate_match: false,
+            narrow: false,
+            numbered: false,
+            search: ReaderSearch::default(),
         };
     }
 
@@ -577,7 +636,7 @@ impl App {
                     }) {
                     Ok(_) => {
                         if let Some(path) = recorded.and_then(|path| path.canonicalize().ok()) {
-                            self.remember(&path, 1);
+                            self.remember(&path, None);
                         }
                         self.view = View::Loading {
                             kind,
@@ -642,7 +701,30 @@ impl App {
                 self.output(kind.title(lang), &plain);
                 self.code = Some(rich);
             }
-            Ok(WorkerOutput::Matches(results)) => self.view = View::SearchResults(results),
+            Ok(WorkerOutput::SearchExcerpt { text, line }) => {
+                self.output(&safe_text(&value), &text);
+                if let View::Output {
+                    matched_line,
+                    locate_match,
+                    numbered,
+                    ..
+                } = &mut self.view
+                {
+                    *matched_line = line;
+                    *locate_match = line.is_some();
+                    *numbered = true;
+                }
+            }
+            Ok(WorkerOutput::Matches(mut results)) => {
+                results.query = Some(value);
+                self.view = View::SearchResults(results);
+            }
+            Err(error) if self.previous_search.is_some() || self.previous_favorites.is_some() => {
+                self.output(
+                    lang.text("Lecture impossible", "Could not read the file"),
+                    &error,
+                );
+            }
             Err(error) => {
                 self.view = View::Input {
                     kind,
@@ -651,11 +733,23 @@ impl App {
                 }
             }
         }
+        if matches!(kind, InputKind::Read)
+            && let View::Output {
+                wrap,
+                reader,
+                numbered,
+                ..
+            } = &mut self.view
+        {
+            *reader = true;
+            *wrap = true;
+            *numbered |= self.reader.numbered;
+        }
     }
 
     pub(super) fn back(&mut self) -> bool {
         self.cancel();
-        if matches!(self.view, View::Languages(_)) {
+        if matches!(self.view, View::Languages(_) | View::Themes(_)) {
             self.view = View::Settings;
             return false;
         }
@@ -666,14 +760,54 @@ impl App {
             self.view = View::SearchResults(results);
             return false;
         }
-        self.view = self
-            .previous_explorer
-            .take()
-            .map_or(View::Menu, View::Explorer);
+        if let Some((plan, scroll, horizontal)) = self.previous_plan.take() {
+            self.view = View::Confirm {
+                plan,
+                scroll,
+                horizontal,
+            };
+            return false;
+        }
+        if let View::SearchResults(results) = &mut self.view
+            && let Some(value) = results.query.take()
+        {
+            self.search_options.edit_root = false;
+            self.view = View::Input {
+                kind: InputKind::Search,
+                value,
+                error: None,
+            };
+            return false;
+        }
+        self.view = if let Some(explorer) = self.previous_explorer.take() {
+            View::Explorer(explorer)
+        } else if let Some(favorites) = self.previous_favorites.take() {
+            View::Favorites(favorites)
+        } else {
+            View::Menu
+        };
         false
     }
 
     pub(super) fn paste(&mut self, text: &str) {
+        if self.guide_page.is_some() {
+            return;
+        }
+        if let View::Output { search, .. } = &mut self.view
+            && search.draft.is_some()
+        {
+            search.append(text);
+            return;
+        }
+        if let View::Palette { query, cursor } = &mut self.view {
+            query.extend(
+                text.chars()
+                    .filter(|ch| !ch.is_control())
+                    .take(64usize.saturating_sub(query.chars().count())),
+            );
+            *cursor = 0;
+            return;
+        }
         if let View::Input { kind, value, error } = &mut self.view {
             let value = if matches!(kind, InputKind::Search) && self.search_options.edit_root {
                 &mut self.search_options.root
@@ -697,6 +831,21 @@ impl App {
         config: &Config,
     ) -> Decision {
         let position = (mouse.column, mouse.row).into();
+        if self.guide_page.is_some() {
+            if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
+                let key = if self.back_area.contains(position) {
+                    Some(KeyCode::Esc)
+                } else if self.action_area.contains(position) {
+                    Some(KeyCode::Enter)
+                } else {
+                    None
+                };
+                if let Some(key) = key {
+                    return self.key(KeyEvent::new(key, KeyModifiers::NONE), host, config);
+                }
+            }
+            return Decision::Continue;
+        }
         if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
             && let Some(index) = self
                 .read_controls
@@ -719,6 +868,7 @@ impl App {
                 (KeyCode::Tab, KeyModifiers::NONE),
                 (KeyCode::Char('g'), KeyModifiers::CONTROL),
                 (KeyCode::Char('r'), KeyModifiers::CONTROL),
+                (KeyCode::Char('e'), KeyModifiers::CONTROL),
             ][index];
             return self.key(KeyEvent::new(code, modifiers), host, config);
         }
@@ -778,30 +928,66 @@ impl App {
                 selection.select(Some(index));
                 Some(KeyCode::Enter)
             }
+            MouseEventKind::Down(MouseButton::Left) if self.themes_area.contains(position) => {
+                let View::Themes(selection) = &mut self.view else {
+                    return Decision::Continue;
+                };
+                let index = selection.offset() + usize::from(mouse.row - self.themes_area.y);
+                if index >= Theme::ALL.len() {
+                    return Decision::Continue;
+                }
+                selection.select(Some(index));
+                Some(KeyCode::Enter)
+            }
+            MouseEventKind::Down(MouseButton::Left) if self.favorites_area.contains(position) => {
+                let View::Favorites(selection) = &mut self.view else {
+                    return Decision::Continue;
+                };
+                let index = selection.offset() + usize::from(mouse.row - self.favorites_area.y);
+                if index >= config.favorites.len() {
+                    return Decision::Continue;
+                }
+                selection.select(Some(index));
+                Some(KeyCode::Enter)
+            }
             MouseEventKind::Down(MouseButton::Left) if self.settings_area.contains(position) => {
-                let setting = ['l', 't', 'v', '1', '2', '3', '4']
-                    [usize::from(mouse.row - self.settings_area.y)];
+                let setting = SETTINGS_KEYS[usize::from(mouse.row - self.settings_area.y)];
                 Some(KeyCode::Char(setting))
             }
             MouseEventKind::Down(MouseButton::Left) if self.back_area.contains(position) => {
                 Some(KeyCode::Esc)
             }
+            MouseEventKind::Down(MouseButton::Left) if self.reader_find_area.contains(position) => {
+                Some(KeyCode::Char('/'))
+            }
+            MouseEventKind::Down(MouseButton::Left)
+                if self.menu_shortcuts[0].contains(position) =>
+            {
+                Some(KeyCode::F(1))
+            }
+            MouseEventKind::Down(MouseButton::Left)
+                if self.menu_shortcuts[1].contains(position) =>
+            {
+                Some(KeyCode::F(2))
+            }
             MouseEventKind::Down(MouseButton::Left) if self.action_area.contains(position) => {
                 Some(match self.view {
                     View::Confirm { .. } => KeyCode::Char('o'),
                     View::System(_) => KeyCode::Char(' '),
+                    View::Favorites(_) if !config.modules.files => KeyCode::Char('b'),
+                    View::Output { ref search, .. } if search.draft.is_some() => KeyCode::Enter,
+                    View::Output { .. } => KeyCode::Char('w'),
                     _ => KeyCode::Enter,
                 })
             }
-            MouseEventKind::Down(MouseButton::Left) if self.menu_area.contains(position) => {
-                let index = self.selection.offset() + usize::from(mouse.row - self.menu_area.y);
-                if index < ITEMS.len() {
+            MouseEventKind::Down(MouseButton::Left) => self
+                .menu_rows
+                .iter()
+                .position(|row| row.contains(position))
+                .map(|index| {
                     self.selection.select(Some(index));
-                    Some(KeyCode::Enter)
-                } else {
-                    None
-                }
-            }
+                    KeyCode::Enter
+                }),
             _ => None,
         };
         code.map_or(Decision::Continue, |code| {
@@ -849,14 +1035,46 @@ impl App {
         self.output("Explorateur", message);
     }
 
-    fn remember(&mut self, path: &Path, line: usize) {
+    fn remember(&mut self, path: &Path, line: Option<usize>) {
         self.recent.retain(|(previous, _)| previous != path);
         self.recent.push_front((path.to_owned(), line));
         self.recent.truncate(20);
     }
 
-    fn open_hit(&mut self, path: PathBuf, line: usize) {
+    fn toggle_favorite(&mut self, path: PathBuf, config: &Config) -> Decision {
+        if let Ok(path) = path.canonicalize()
+            && let Some(path) = path.to_str()
+        {
+            return Decision::SetFavorite(
+                path.to_owned(),
+                !config.favorites.iter().any(|entry| entry == path),
+            );
+        }
+        self.notice = Some(config.lang.text(
+            "Impossible d’enregistrer ce chemin.",
+            "Could not save this path.",
+        ));
+        Decision::Continue
+    }
+
+    fn replace_result_view(&mut self, next: View) {
+        match std::mem::replace(&mut self.view, next) {
+            View::SearchResults(results) => self.previous_search = Some(results),
+            View::Favorites(selection) => self.previous_favorites = Some(selection),
+            _ => {}
+        }
+    }
+
+    fn open_hit(&mut self, path: PathBuf, line: Option<usize>, lang: Lang) {
         if !path.is_file() {
+            self.replace_result_view(View::Menu);
+            self.output(
+                lang.text("Lecture impossible", "Could not read the file"),
+                lang.text(
+                    "Ce résultat n’est pas un fichier accessible.",
+                    "This result is not an accessible file.",
+                ),
+            );
             return;
         }
         let cancel = Arc::new(AtomicBool::new(false));
@@ -874,7 +1092,7 @@ impl App {
                 let result =
                     files::read_at(&path, line, &|| active.load(Ordering::Relaxed), &mut buffer);
                 let result = finish_capture(buffer, result)
-                    .map(WorkerOutput::Text)
+                    .map(|text| WorkerOutput::SearchExcerpt { text, line })
                     .map_err(|error| format!("{error:#}"));
                 let _ = sender.send(result);
             });
@@ -885,14 +1103,10 @@ impl App {
                 receiver,
                 cancel,
             };
-            if let View::SearchResults(results) = std::mem::replace(&mut self.view, view) {
-                self.previous_search = Some(results);
-            }
+            self.replace_result_view(view);
             self.remember(&recorded, line);
         } else if let Err(error) = worker {
-            if let View::SearchResults(results) = std::mem::replace(&mut self.view, View::Menu) {
-                self.previous_search = Some(results);
-            }
+            self.replace_result_view(View::Menu);
             self.output("Lecture", &error.to_string());
         }
     }
@@ -904,6 +1118,36 @@ impl App {
         if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
             return Decision::Quit;
         }
+        self.notice = None;
+        if let Some(page) = &mut self.guide_page {
+            match key.code {
+                KeyCode::F(1) | KeyCode::Esc => self.guide_page = None,
+                KeyCode::Enter | KeyCode::Right if *page + 1 == super::guide::PAGES => {
+                    self.guide_page = None
+                }
+                KeyCode::Enter | KeyCode::Right => *page += 1,
+                KeyCode::Left => *page = page.saturating_sub(1),
+                _ => {}
+            }
+            return Decision::Continue;
+        }
+        if key.code == KeyCode::F(1) && self.usable && !self.standalone {
+            self.guide_page = Some(0);
+            return Decision::Continue;
+        }
+        if let View::Output {
+            lines,
+            numbered,
+            search,
+            ..
+        } = &mut self.view
+            && search.draft.is_some()
+        {
+            if self.usable || key.code == KeyCode::Esc {
+                search.edit(key, lines, *numbered);
+            }
+            return Decision::Continue;
+        }
         if key.code == KeyCode::Esc {
             return if self.back() {
                 Decision::Quit
@@ -913,6 +1157,26 @@ impl App {
         }
         if !self.usable {
             return Decision::Continue;
+        }
+        let mut key = key;
+        if matches!(self.view, View::Settings) {
+            match key.code {
+                KeyCode::Up | KeyCode::BackTab => {
+                    self.settings_cursor = self.settings_cursor.saturating_sub(1);
+                }
+                KeyCode::Down | KeyCode::Tab => {
+                    self.settings_cursor = (self.settings_cursor + 1).min(SETTINGS_KEYS.len() - 1);
+                }
+                KeyCode::Enter => key.code = KeyCode::Char(SETTINGS_KEYS[self.settings_cursor]),
+                _ => {}
+            }
+            if let KeyCode::Char(ch) = key.code
+                && let Some(index) = SETTINGS_KEYS
+                    .iter()
+                    .position(|&item| item == ch.to_ascii_lowercase())
+            {
+                self.settings_cursor = index;
+            }
         }
         if key.code == KeyCode::Char('p')
             && key.modifiers.contains(KeyModifiers::CONTROL)
@@ -938,8 +1202,8 @@ impl App {
                         .selected()
                         .and_then(|index| results.hits.get(index))
                     {
-                        let (path, line) = (hit.path.clone(), hit.line.unwrap_or(1));
-                        self.open_hit(path, line);
+                        let (path, line) = (hit.path.clone(), hit.line);
+                        self.open_hit(path, line, config.lang);
                     }
                 }
                 KeyCode::Char('y' | 'Y') => {
@@ -951,10 +1215,32 @@ impl App {
                         return Decision::Copy(safe_text(&hit.display()));
                     }
                 }
+                KeyCode::Char('b' | 'B') => {
+                    if let Some(hit) = results
+                        .selection
+                        .selected()
+                        .and_then(|index| results.hits.get(index))
+                    {
+                        let path = hit.path.clone();
+                        return self.toggle_favorite(path, config);
+                    }
+                }
                 _ => {}
             },
             View::Explorer(explorer) => {
-                if matches!(key.code, KeyCode::Char('t' | 'T' | 'l' | 'L')) {
+                if key.code == KeyCode::Char('B') {
+                    let path = explorer.root.clone();
+                    return self.toggle_favorite(path, config);
+                } else if key.code == KeyCode::Char('b') {
+                    if let Some(path) = explorer
+                        .selection
+                        .selected()
+                        .and_then(|index| explorer.entries.get(index))
+                        .cloned()
+                    {
+                        return self.toggle_favorite(path, config);
+                    }
+                } else if matches!(key.code, KeyCode::Char('t' | 'T' | 'l' | 'L')) {
                     let root = explorer.root.clone();
                     let kind = if matches!(key.code, KeyCode::Char('t' | 'T')) {
                         InputKind::Tree
@@ -988,10 +1274,61 @@ impl App {
                     );
                 }
                 KeyCode::Char('t' | 'T') => {
-                    return Decision::SetTheme(match config.theme {
-                        Theme::Obsidian => Theme::Parchment,
-                        Theme::Parchment => Theme::Obsidian,
-                    });
+                    let index = Theme::ALL
+                        .iter()
+                        .position(|theme| theme.name() == config.theme.name());
+                    self.view = View::Themes(ListState::default().with_selected(index));
+                }
+                KeyCode::Char('g' | 'G') => return Decision::SetGuided(!config.guided),
+                _ => {}
+            },
+            View::Themes(selection) => match key.code {
+                KeyCode::Up => selection.select_previous(),
+                KeyCode::Down => selection.select_next(),
+                KeyCode::Enter => {
+                    if let Some(theme) = selection
+                        .selected()
+                        .and_then(|index| Theme::ALL.get(index))
+                        .copied()
+                    {
+                        self.view = View::Settings;
+                        return Decision::SetTheme(theme);
+                    }
+                }
+                _ => {}
+            },
+            View::Favorites(selection) => match key.code {
+                KeyCode::Up => selection.select_previous(),
+                KeyCode::Down => selection.select_next(),
+                KeyCode::Char('b' | 'B') | KeyCode::Delete => {
+                    if let Some(path) = selection
+                        .selected()
+                        .and_then(|index| config.favorites.get(index))
+                    {
+                        return Decision::SetFavorite(path.clone(), false);
+                    }
+                }
+                KeyCode::Enter if config.modules.files => {
+                    if let Some(path) = selection
+                        .selected()
+                        .and_then(|index| config.favorites.get(index))
+                        .map(PathBuf::from)
+                    {
+                        if path.is_dir() {
+                            match Explorer::open(path, false) {
+                                Ok(explorer) => self.replace_result_view(View::Explorer(explorer)),
+                                Err(error) => {
+                                    self.replace_result_view(View::Menu);
+                                    self.output(
+                                        config.lang.text("Favoris", "Favorites"),
+                                        &format!("{error:#}"),
+                                    );
+                                }
+                            }
+                        } else {
+                            self.open_hit(path, None, config.lang);
+                        }
+                    }
                 }
                 _ => {}
             },
@@ -1044,6 +1381,12 @@ impl App {
             View::Menu => {
                 let selected = self.selection.selected().unwrap_or_default();
                 match key.code {
+                    KeyCode::F(2) => {
+                        self.view = View::Favorites(
+                            ListState::default()
+                                .with_selected((!config.favorites.is_empty()).then_some(0)),
+                        )
+                    }
                     KeyCode::Char('q') => return Decision::Quit,
                     KeyCode::Char('?') => self.open_assistant(),
                     KeyCode::Char('h' | 'H') => {
@@ -1052,19 +1395,21 @@ impl App {
                             .iter()
                             .map(|(path, line)| search::Hit {
                                 path: path.clone(),
-                                line: Some(*line),
+                                line: *line,
                                 text: String::new(),
                             })
                             .collect();
                         self.view = View::SearchResults(SearchResults::new(hits, false, true));
                     }
-                    KeyCode::Up | KeyCode::Char('k') => {
+                    KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
                         self.selection.select(Some(selected.saturating_sub(1)))
                     }
-                    KeyCode::Down | KeyCode::Char('j') => self
+                    KeyCode::Down | KeyCode::Tab | KeyCode::Char('j') => self
                         .selection
                         .select(Some((selected + 1).min(ITEMS.len() - 1))),
-                    KeyCode::Enter => self.open(selected, host, config),
+                    KeyCode::Home => self.selection.select(Some(0)),
+                    KeyCode::End => self.selection.select(Some(ITEMS.len() - 1)),
+                    KeyCode::Enter | KeyCode::Right => self.open(selected, host, config),
                     KeyCode::Char(c @ '1'..='9') => {
                         let index = (c as u8 - b'1') as usize;
                         self.selection.select(Some(index));
@@ -1103,6 +1448,10 @@ impl App {
                         match key.code {
                             KeyCode::Char('g') => options.hidden = !options.hidden,
                             KeyCode::Char('r') => options.ignore_case = !options.ignore_case,
+                            KeyCode::Char('e') => {
+                                options.regex = !options.regex;
+                                *error = None;
+                            }
                             _ => {}
                         }
                     }
@@ -1147,7 +1496,20 @@ impl App {
                 KeyCode::Char('o' | 'O') => {
                     if plan.enabled(pkg::PlanOption::Simulation) {
                         let preview = plan.preview();
-                        self.output(config.lang.text("Simulation", "Dry run"), &preview);
+                        if let View::Confirm {
+                            plan,
+                            scroll,
+                            horizontal,
+                        } = std::mem::replace(&mut self.view, View::Menu)
+                        {
+                            self.previous_plan = Some((plan, scroll, horizontal));
+                        }
+                        self.output(
+                            config
+                                .lang
+                                .text("Simulation · aucune modification", "Dry run · no changes"),
+                            &preview,
+                        );
                         return Decision::Continue;
                     }
                     if let View::Confirm { plan, .. } =
@@ -1174,15 +1536,44 @@ impl App {
                 lines,
                 scroll,
                 horizontal,
+                wrap,
+                last_top,
+                narrow,
+                reader,
+                search,
                 ..
             } => match key.code {
                 KeyCode::Char('q') => {
                     self.back();
                 }
                 KeyCode::Char('y' | 'Y') => return Decision::Copy(lines.join("\n")),
+                KeyCode::Char('/') if *reader => search.draft = Some(search.query.clone()),
+                KeyCode::Char('f') if *reader && key.modifiers.contains(KeyModifiers::CONTROL) => {
+                    search.draft = Some(search.query.clone());
+                }
+                KeyCode::Char('n' | 'N') | KeyCode::F(3) if *reader => {
+                    search.step(
+                        key.code == KeyCode::Char('N')
+                            || key.modifiers.contains(KeyModifiers::SHIFT),
+                    );
+                }
+                KeyCode::Char('w' | 'W') => {
+                    *wrap = !*wrap;
+                    *scroll = 0;
+                    *horizontal = 0;
+                    search.reveal = !search.hits.is_empty();
+                }
+                KeyCode::Char('l' | 'L') if *reader => {
+                    *narrow = !*narrow;
+                    *scroll = 0;
+                    *horizontal = 0;
+                    search.reveal = !search.hits.is_empty();
+                }
                 _ => {
-                    scroll_key(key.code, scroll, lines.len());
-                    horizontal_key(key.code, horizontal, &lines.join("\n"));
+                    scroll_key(key.code, scroll, usize::from(*last_top) + 1);
+                    if !*wrap && matches!(key.code, KeyCode::Left | KeyCode::Right) {
+                        horizontal_key(key.code, horizontal, &lines.join("\n"));
+                    }
                 }
             },
             View::System(system) => match key.code {
@@ -1232,11 +1623,19 @@ impl Drop for App {
 pub(super) fn confirmation(plan: &pkg::UpdatePlan, lang: Lang) -> String {
     format!(
         "{}\n\n{}\n\n{}",
-        lang.text("Vérifier les commandes", "Review the commands"), plan.preview(),
-        lang.text(
-            "Ces commandes modifieront les paquets.\nO : exécuter · Échap : annuler · flèches : défiler",
-            "These commands will modify packages.\nO: execute · Esc: cancel · arrow keys: scroll",
-        ),
+        lang.text("Vérifier les commandes", "Review the commands"),
+        plan.preview(),
+        if plan.enabled(pkg::PlanOption::Simulation) {
+            lang.text(
+                "Simulation · Aucun paquet ne sera modifié.",
+                "Preview · No packages will change.",
+            )
+        } else {
+            lang.text(
+                "Ces commandes modifieront les paquets.\nO : exécuter · Échap : annuler · flèches : défiler",
+                "These commands will modify packages.\nO: execute · Esc: cancel · arrow keys: scroll",
+            )
+        },
     )
 }
 
@@ -1259,6 +1658,7 @@ fn collect_output(
                 all: include_hidden,
                 detailed: !matches!(kind, InputKind::Tree),
                 tree: matches!(kind, InputKind::Tree),
+                color: None,
             },
             &mut buffer,
         ),
@@ -1308,6 +1708,13 @@ fn collect_matches(
     cancel: &AtomicBool,
 ) -> Result<SearchResults> {
     use std::sync::Mutex;
+    let escaped;
+    let pattern = if options.regex {
+        pattern
+    } else {
+        escaped = regex::escape(pattern);
+        &escaped
+    };
     let hits = Mutex::new(Vec::new());
     let limited = AtomicBool::new(false);
     let bytes = Mutex::new(0usize);

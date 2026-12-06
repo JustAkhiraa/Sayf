@@ -13,6 +13,10 @@ pub struct Config {
     pub theme: Theme,
     pub lang: Lang,
     pub vf_mode: VfMode,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub guided: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub favorites: Vec<String>,
     pub modules: Modules,
     pub packages: Packages,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -103,14 +107,33 @@ pub enum Theme {
     #[default]
     Obsidian,
     Parchment,
+    Contrast,
+    Mono,
 }
 
 impl Theme {
+    pub const ALL: [Self; 4] = [Self::Obsidian, Self::Parchment, Self::Contrast, Self::Mono];
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Obsidian => "obsidian",
             Self::Parchment => "parchment",
+            Self::Contrast => "contrast",
+            Self::Mono => "mono",
         }
+    }
+
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Obsidian => lang.text("Obsidienne", "Obsidian"),
+            Self::Parchment => lang.text("Papier", "Parchment"),
+            Self::Contrast => lang.text("Contraste fort", "High contrast"),
+            Self::Mono => lang.text("Monochrome", "Monochrome"),
+        }
+    }
+
+    pub fn allows_color(self) -> bool {
+        !matches!(self, Self::Mono)
     }
 }
 
@@ -239,6 +262,31 @@ pub fn set_vf(mode: VfMode) -> Result<()> {
     set_preference("vf_mode", mode.name())
 }
 
+pub fn set_guided(enabled: bool) -> Result<()> {
+    edit_config(|document| {
+        set_value(document.as_table_mut(), "guided", enabled.into());
+        Ok(())
+    })
+}
+
+pub fn set_favorite(path: &str, enabled: bool) -> Result<()> {
+    edit_config(|document| {
+        let list = document
+            .entry("favorites")
+            .or_insert(toml_edit::value(toml_edit::Array::new()));
+        let list = list.as_array_mut().context("Liste des favoris invalide")?;
+        let index = list.iter().position(|item| item.as_str() == Some(path));
+        if let Some(index) = index {
+            if !enabled {
+                list.remove(index);
+            }
+        } else if enabled {
+            list.push(path);
+        }
+        Ok(())
+    })
+}
+
 fn set_preference(key: &str, choice: &str) -> Result<()> {
     edit_config(|document| {
         set_value(document.as_table_mut(), key, toml_edit::Value::from(choice));
@@ -270,6 +318,18 @@ fn set_value(table: &mut dyn toml_edit::TableLike, key: &str, mut value: toml_ed
 
 fn edit_config(edit: impl FnOnce(&mut toml_edit::DocumentMut) -> Result<()>) -> Result<()> {
     let path = path()?;
+    let directory = path
+        .parent()
+        .context("Dossier parent de la configuration introuvable")?;
+    fs::create_dir_all(directory)
+        .with_context(|| format!("Création de {}", directory.display()))?;
+    let lock = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(directory.join("config.lock"))?;
+    lock.lock()
+        .context("Verrouillage de la configuration Sayf")?;
     let contents = match fs::read_to_string(&path) {
         Ok(contents) => {
             // Validate before editing so a malformed configuration stays intact.

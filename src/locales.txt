@@ -107,3 +107,21 @@ Space-separated package names, for example: ripgrep fd|Nombres de paquetes separ
 Directory path. Leave empty for the current directory.|Ruta de la carpeta. Déjala vacía para usar la actual.|Ordnerpfad. Leer lassen für den aktuellen Ordner.|Percorso della cartella. Lascia vuoto per usare quella corrente.|مسار المجلد. اتركه فارغًا لاستخدام المجلد الحالي.|Путь к папке. Оставьте пустым для текущей папки.|Caminho da pasta. Deixe em branco para usar a atual.|文件夹路径。留空使用当前文件夹。|フォルダーのパス。空欄なら現在のフォルダーを使用します。
 File path. Spaces are part of the path.|Ruta del archivo. Los espacios forman parte de la ruta.|Dateipfad. Leerzeichen gehören zum Pfad.|Percorso del file. Gli spazi fanno parte del percorso.|مسار الملف. المسافات جزء من المسار.|Путь к файлу. Пробелы — часть пути.|Caminho do arquivo. Espaços fazem parte do caminho.|文件路径。空格是路径的一部分。|ファイルのパス。空白もパスに含まれます。
 Regular expression. Search the current directory, excluding hidden files.|Expresión regular. Busca en la carpeta actual, salvo archivos ocultos.|Regulärer Ausdruck. Aktuellen Ordner ohne versteckte Dateien durchsuchen.|Espressione regolare. Cerca nella cartella corrente, esclusi i file nascosti.|تعبير نمطي للبحث في المجلد الحالي دون الملفات المخفية.|Регулярное выражение для поиска в текущей папке, кроме скрытых файлов.|Expressão regular na pasta atual, exceto arquivos ocultos.|正则表达式。在当前文件夹中搜索，排除隐藏文件。|正規表現で現在のフォルダーを検索します。隠しファイルは除外されます。
+Home|Inicio|Startseite|Home|الرئيسية|Главная|Início|首页|ホーム
+↑ ↓ Choose an action|↑ ↓ Elige una acción|↑ ↓ Aktion wählen|↑ ↓ Scegli un’azione|↑ ↓ اختر إجراءً|↑ ↓ Выберите действие|↑ ↓ Escolha uma ação|↑ ↓ 选择操作|↑ ↓ 操作を選択
+Packages|Paquetes|Pakete|Pacchetti|الحزم|Пакеты|Pacotes|软件包|パッケージ
+Files|Archivos|Dateien|File|الملفات|Файлы|Arquivos|文件|ファイル
+System and settings|Sistema y ajustes|System und Einstellungen|Sistema e impostazioni|النظام والإعدادات|Система и настройки|Sistema e configurações|系统与设置|システムと設定
+Selected action|Acción seleccionada|Ausgewählte Aktion|Azione selezionata|الإجراء المحدد|Выбранное действие|Ação selecionada|所选操作|選択中の操作
+Preview|Vista previa|Vorschau|Anteprima|معاينة|Предпросмотр|Prévia|预览|プレビュー
+Rows|Filas|Zeilen|Righe|الأسطر|Строки|Linhas|行|行
+No text|No hay texto|Kein Text|Nessun testo|لا يوجد نص|Нет текста|Sem texto|无文本|テキストなし
+[Esc] Edit search|[Esc] Editar búsqueda|[Esc] Suche ändern|[Esc] Modifica ricerca|[Esc] تعديل البحث|[Esc] Изменить поиск|[Esc] Editar busca|[Esc] 修改搜索|[Esc] 検索を編集
+No results. Try another word or folder.|Sin resultados. Prueba otra palabra o carpeta.|Keine Treffer. Versuche ein anderes Wort oder einen anderen Ordner.|Nessun risultato. Prova un’altra parola o cartella.|لا توجد نتائج. جرّب كلمة أو مجلدًا آخر.|Нет результатов. Попробуйте другое слово или папку.|Sem resultados. Tente outra palavra ou pasta.|没有结果。试试其他词语或文件夹。|結果がありません。別の語句やフォルダーを試してください。
+[W] Wrap|[W] Ajustar líneas|[W] Zeilen umbrechen|[W] A capo|[W] التفاف الأسطر|[W] Перенос строк|[W] Quebrar linhas|[W] 自动换行|[W] 折り返す
+[W] Long lines|[W] Líneas completas|[W] Ganze Zeilen|[W] Righe intere|[W] الأسطر كاملة|[W] Целые строки|[W] Linhas inteiras|[W] 完整行|[W] 行全体
+[Enter] Change|[Intro] Cambiar|[Enter] Ändern|[Invio] Cambia|[Enter] تغيير|[Enter] Изменить|[Enter] Alterar|[Enter] 修改|[Enter] 変更
+Folder to open|Carpeta que abrir|Ordner öffnen|Cartella da aprire|المجلد المراد فتحه|Папка для открытия|Pasta a abrir|要打开的文件夹|開くフォルダー
+File to open|Archivo que abrir|Datei öffnen|File da aprire|الملف المراد فتحه|Файл для открытия|Arquivo a abrir|要打开的文件|開くファイル
+Word or pattern to find|Palabra o patrón|Suchwort oder Muster|Parola o criterio|كلمة أو نمط البحث|Слово или шаблон|Palavra ou padrão|要搜索的词语或模式|探す単語やパターン
+Packages to select|Paquetes que seleccionar|Pakete auswählen|Pacchetti da selezionare|الحزم المراد تحديدها|Пакеты для выбора|Pacotes a selecionar|要选择的软件包|選ぶパッケージ

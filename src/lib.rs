@@ -2,6 +2,7 @@ mod config;
 mod i18n;
 mod modules;
 mod os;
+mod terminal;
 mod ui;
 mod vf;
 
@@ -164,6 +165,9 @@ enum Action {
         /// Ignorer la casse des lettres
         #[arg(short = 'i', long)]
         ignore_case: bool,
+        /// Rechercher le texte tel qu’il est saisi
+        #[arg(long)]
+        literal: bool,
     },
     /// Afficher le moniteur système
     S {
@@ -407,7 +411,10 @@ fn run(cli: Cli) -> Result<()> {
             let host = os::Host::detect()?;
             let tty = io::stdout().is_terminal();
             let wide = tty && crossterm::terminal::size().is_ok_and(|(width, _)| width >= 64);
-            let color = tty && ui::theme::truecolor() && !ui::theme::no_color();
+            let color = tty
+                && ui::theme::truecolor()
+                && !ui::theme::no_color()
+                && config.theme.allows_color();
             println!(
                 "{}",
                 modules::diagnostics::info(&host, &config, wide, color)
@@ -458,14 +465,14 @@ fn run(cli: Cli) -> Result<()> {
                 },
                 host.label
             );
-            plan.run(dry_run, verbose)
+            plan.run(dry_run, verbose, config.theme)
         }
         Some(Action::I {
             paquets,
             dry_run,
             verbose,
         }) => package_change(
-            modules.pkg,
+            &config,
             modules::pkg::Change::Install,
             &paquets,
             dry_run,
@@ -476,7 +483,7 @@ fn run(cli: Cli) -> Result<()> {
             dry_run,
             verbose,
         }) => package_change(
-            modules.pkg,
+            &config,
             modules::pkg::Change::Remove,
             &paquets,
             dry_run,
@@ -499,6 +506,7 @@ fn run(cli: Cli) -> Result<()> {
                     all,
                     detailed: long || stdout.is_terminal(),
                     tree,
+                    color: terminal::color_enabled(stdout.is_terminal()).then_some(config.theme),
                 },
                 stdout.lock(),
             )
@@ -535,17 +543,25 @@ fn run(cli: Cli) -> Result<()> {
             chemin,
             hidden,
             ignore_case,
+            literal,
         }) => {
             ensure!(
                 modules.search,
                 "Le module search est désactivé dans config.toml"
             );
+            let stdout = io::stdout();
+            let pattern = if literal {
+                regex::escape(&motif)
+            } else {
+                motif
+            };
             modules::search::find(
-                &motif,
+                &pattern,
                 chemin.as_deref().unwrap_or(std::path::Path::new(".")),
                 hidden,
                 ignore_case,
-                io::stdout(),
+                terminal::color_enabled(stdout.is_terminal()).then_some(config.theme),
+                stdout,
             )
         }
         Some(Action::S { once, interval }) => {
@@ -563,17 +579,20 @@ fn run(cli: Cli) -> Result<()> {
 }
 
 fn package_change(
-    enabled: bool,
+    config: &config::Config,
     change: modules::pkg::Change,
     packages: &[String],
     dry_run: bool,
     verbose: bool,
 ) -> Result<()> {
-    ensure!(enabled, "Le module pkg est désactivé dans config.toml");
+    ensure!(
+        config.modules.pkg,
+        "Le module pkg est désactivé dans config.toml"
+    );
     let host = os::Host::detect()?;
     let plan = modules::pkg::change_plan(&host, change, packages)?;
     if dry_run {
         println!("Simulation · {}", host.label);
     }
-    plan.run(dry_run, verbose)
+    plan.run(dry_run, verbose, config.theme)
 }

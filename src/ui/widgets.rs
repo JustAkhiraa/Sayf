@@ -2,9 +2,9 @@ use super::theme::Palette;
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
-    style::{Color, Style},
+    style::{Color, Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, BorderType, Borders, Paragraph, Wrap},
+    widgets::{Block, BorderType, Borders, Paragraph},
 };
 
 /// Échappe les caractères de contrôle hors sauts de ligne et tabulations.
@@ -73,27 +73,75 @@ pub(super) fn render_footer(
 ) -> (Rect, Rect) {
     let [back_rect, action_rect] =
         Layout::horizontal([Constraint::Percentage(45), Constraint::Percentage(55)]).areas(footer);
-    let accent = Style::default().fg(palette.accent);
-    frame.render_widget(
-        Paragraph::new(back).style(accent).wrap(Wrap { trim: true }),
-        back_rect,
-    );
-    frame.render_widget(
-        Paragraph::new(action)
-            .style(accent)
-            .wrap(Wrap { trim: true }),
-        action_rect,
-    );
-    (
-        Rect {
-            height: back_rect.height.min(1),
-            ..back_rect
-        },
-        Rect {
-            height: action_rect.height.min(1),
-            ..action_rect
-        },
-    )
+    let key_style = Style::default()
+        .fg(palette.accent)
+        .add_modifier(Modifier::BOLD);
+    let mut draw = |text: &str, area: Rect| {
+        let lines: Vec<_> = text
+            .lines()
+            .map(|line| match line.split_once(']') {
+                Some((key, label)) if key.starts_with('[') => Line::from(vec![
+                    Span::styled(format!("{key}]"), key_style),
+                    Span::raw(label.to_owned()),
+                ]),
+                _ => Line::raw(line.to_owned()),
+            })
+            .collect();
+        let width = lines
+            .first()
+            .map_or(0, Line::width)
+            .min(usize::from(area.width)) as u16;
+        frame.render_widget(Paragraph::new(lines), area);
+        Rect::new(area.x, area.y, width, area.height.min(1))
+    };
+    (draw(back, back_rect), draw(action, action_rect))
+}
+
+pub(super) fn reader_line<'a>(
+    line: &'a str,
+    matched_line: Option<usize>,
+    palette: &Palette,
+) -> Line<'a> {
+    let Some((gutter, content)) = reader_gutter(line) else {
+        return Line::raw(line);
+    };
+    let matched = matched_line.is_some_and(|number| reader_number(line) == Some(number));
+    if matched {
+        let style = Style::default()
+            .fg(palette.accent)
+            .add_modifier(Modifier::BOLD);
+        return Line::from(vec![
+            Span::styled(
+                format!("›{}│", gutter.strip_prefix(' ').unwrap_or(gutter)),
+                style,
+            ),
+            Span::styled(content, style),
+        ]);
+    }
+    Line::from(vec![
+        Span::styled(format!("{gutter}│"), Style::default().fg(palette.secondary)),
+        Span::raw(content),
+    ])
+}
+
+pub(super) fn reader_gutter(line: &str) -> Option<(&str, &str)> {
+    let (gutter, content) = line.split_once('│')?;
+    let marker = gutter.trim();
+    (!marker.is_empty()
+        && marker
+            .bytes()
+            .all(|byte| matches!(byte, b' ' | b'0'..=b'9' | b'+' | b'-' | b'~')))
+    .then_some((gutter, content))
+}
+
+pub(super) fn reader_number(line: &str) -> Option<usize> {
+    let (gutter, _) = line.split_once('│')?;
+    gutter
+        .trim()
+        .trim_start_matches(['+', '-', '~'])
+        .trim()
+        .parse()
+        .ok()
 }
 
 /// Interprets only the foreground sequences emitted by the syntax highlighter.

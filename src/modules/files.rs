@@ -1,10 +1,13 @@
-use crate::config::Theme;
+use crate::{
+    config::Theme,
+    terminal::{Ink, paint},
+};
 use anyhow::{Context, Result};
 use std::{
     collections::BTreeMap,
     ffi::OsString,
     fs::{self, File, Metadata},
-    io::{self, BufRead, BufReader, Write},
+    io::{self, BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::LazyLock,
@@ -18,6 +21,7 @@ pub struct ListOptions {
     pub all: bool,
     pub detailed: bool,
     pub tree: bool,
+    pub color: Option<Theme>,
 }
 
 pub fn list(path: &Path, options: ListOptions, mut out: impl Write) -> Result<()> {
@@ -108,12 +112,15 @@ impl Listing {
                 .git
                 .as_ref()
                 .map_or([b' '; 2], |git| git.status(path, metadata.is_dir()));
+            let label = name.escape_debug();
+            let directory_color = metadata.is_dir().then_some(self.options.color).flatten();
             writeln!(
                 out,
-                "{prefix}{symbol} {mode:>9} {size:>12}  {}{}  {}",
+                "{prefix}{} {mode:>9} {size:>12}  {}{}  {}",
+                paint(symbol, Ink::Accent, self.options.color),
                 status[0] as char,
                 status[1] as char,
-                name.escape_debug()
+                paint(label, Ink::Accent, directory_color)
             )?;
         } else if self.options.tree {
             writeln!(out, "{prefix}{}", name.escape_debug())?;
@@ -400,21 +407,22 @@ pub fn read(
     } else {
         LineChanges::default()
     };
-    if color {
+    if color && theme.allows_color() {
         return highlight(path, input, numbered, theme, &changes, out);
     }
-    numbered_lines(input, 1, &changes, &|| false, out)
+    numbered_lines(input, 1, &changes, &|| false, out).map(|_| ())
 }
 
 pub fn read_at(
     path: &Path,
-    start: usize,
+    matched_line: Option<usize>,
     cancelled: &dyn Fn() -> bool,
     out: impl Write,
 ) -> Result<()> {
     let mut reader = BufReader::new(
         File::open(path).with_context(|| format!("Impossible d’ouvrir {}", path.display()))?,
     );
+    let start = matched_line.map_or(1, |line| line.saturating_sub(3).max(1));
     for _ in 1..start {
         if cancelled() {
             return Ok(());
@@ -423,7 +431,32 @@ pub fn read_at(
             anyhow::bail!("Cette ligne n’existe plus dans le fichier.");
         }
     }
-    numbered_lines(reader, start, &LineChanges::load(path), cancelled, out)
+    let changes = LineChanges::load(path);
+    let target = matched_line.unwrap_or(start);
+    let mut out = out;
+    // Keep preceding lines from consuming the preview before the match is reached.
+    for number in start..target {
+        if cancelled() {
+            return Ok(());
+        }
+        let mut prefix = Vec::new();
+        let length = (&mut reader).take(1024).read_until(b'\n', &mut prefix)?;
+        anyhow::ensure!(length != 0, "Cette ligne n’existe plus dans le fichier.");
+        changes.write_margin(&mut out, number)?;
+        out.write_all(display_text(&String::from_utf8_lossy(&prefix)).as_bytes())?;
+        if !prefix.ends_with(b"\n") {
+            if length == 1024 && reader.skip_until(b'\n')? > 1 {
+                out.write_all("…".as_bytes())?;
+            }
+            out.write_all(b"\n")?;
+        }
+    }
+    let next = numbered_lines(reader, target, &changes, cancelled, out)?;
+    anyhow::ensure!(
+        cancelled() || matched_line.is_none_or(|line| line < next),
+        "Cette ligne n’existe plus dans le fichier."
+    );
+    Ok(())
 }
 
 fn numbered_lines(
@@ -432,7 +465,7 @@ fn numbered_lines(
     changes: &LineChanges,
     cancelled: &dyn Fn() -> bool,
     mut out: impl Write,
-) -> Result<()> {
+) -> Result<usize> {
     let mut line = Vec::new();
     while !cancelled() && input.read_until(b'\n', &mut line)? != 0 {
         changes.write_margin(&mut out, number)?;
@@ -441,7 +474,7 @@ fn numbered_lines(
         number += 1;
     }
     changes.finish(&mut out, number)?;
-    Ok(())
+    Ok(number)
 }
 
 fn display_text(text: &str) -> String {
@@ -468,7 +501,7 @@ fn highlight(
     let syntaxes = &*SYNTAXES;
     let themes = &*THEMES;
     let name = match theme {
-        Theme::Obsidian => "base16-ocean.dark",
+        Theme::Obsidian | Theme::Contrast | Theme::Mono => "base16-ocean.dark",
         Theme::Parchment => "InspiredGitHub",
     };
     let theme = themes
@@ -512,6 +545,23 @@ fn highlight(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn search_excerpt_keeps_line_numbers_and_limits_long_context() -> Result<()> {
+        let directory = tempfile::tempdir()?;
+        let path = directory.path().join("notes.txt");
+        fs::write(
+            &path,
+            format!("first\n{}\nbefore\nneedle\nafter\n", "x".repeat(4096)),
+        )?;
+        let mut output = Vec::new();
+        read_at(&path, Some(4), &|| false, &mut output)?;
+        let text = String::from_utf8(output)?;
+        assert!(text.contains("…\n    3 │ before\n    4 │ needle\n    5 │ after"));
+        assert!(text.len() < 1300);
+        assert!(read_at(&path, Some(6), &|| false, io::sink()).is_err());
+        Ok(())
+    }
 
     #[test]
     fn git_records_preserve_names_and_consume_rename_sources() {

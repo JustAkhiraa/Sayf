@@ -1,6 +1,6 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-06T11:47:54+01:00",
+  "updated_at": "2026-12-06T15:17:14+01:00",
   "steps": [
     {
       "id": "packages",
@@ -34,7 +34,7 @@
       "id": "cockpit",
       "title": "Cockpit fonctionnel",
       "state": "done",
-      "detail": "Menu clavier et souris, saisie, résultats, lectures et recherche annulables, confirmation des opérations sur les paquets et restauration du terminal.",
+      "detail": "Le Cockpit propose la recherche dans l’aperçu, des favoris persistants pour les fichiers et dossiers, un guide F1 et un mode guidé, ainsi que les thèmes Contraste fort et Monochrome avec aperçu avant validation. Les parcours existants de recherche et de simulation restent disponibles.",
       "files": [
         "src/ui/mod.rs",
         "scripts/terminal_smoke.py"
@@ -62,7 +62,7 @@
       "id": "tests",
       "title": "Tests automatiques et terminal réel",
       "state": "done",
-      "detail": "20 tests Rust passent sur macOS après la reprise, ainsi que Clippy et le parcours en pseudo-terminal. Les simulations Homebrew i et rm affichent les plans attendus.",
+      "detail": "30 tests Rust et Clippy passent sur macOS. Le pseudo-terminal vérifie le guide, l’ajout et le retrait des favoris après redémarrage, la prévisualisation et la persistance du thème, avec et sans couleurs.",
       "files": [
         "tests/cli.rs",
         "scripts/terminal_smoke.py"
@@ -370,6 +370,54 @@
     }
   ],
   "history": [
+    {
+      "time": "2026-12-06T15:17:14+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "30 tests Rust et Clippy passent sur macOS. Le pseudo-terminal vérifie le guide, l’ajout et le retrait des favoris après redémarrage, la prévisualisation et la persistance du thème, avec et sans couleurs."
+    },
+    {
+      "time": "2026-12-06T15:17:14+01:00",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Le Cockpit propose la recherche dans l’aperçu, des favoris persistants pour les fichiers et dossiers, un guide F1 et un mode guidé, ainsi que les thèmes Contraste fort et Monochrome avec aperçu avant validation. Les parcours existants de recherche et de simulation restent disponibles."
+    },
+    {
+      "time": "2026-12-06T14:56:31+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "29 tests Rust, Clippy et parcours pseudo-terminal réussis sur macOS. Recherche dans le lecteur, surlignage sur ligne longue et navigation vérifiés, avec et sans couleurs."
+    },
+    {
+      "time": "2026-12-06T14:56:31+01:00",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Recherche du Cockpit en texte simple, mode regex explicite, contexte et marqueur sur la ligne trouvée, largeur de lecture réglable et retour à la sélection. Le lecteur recherche aussi dans l’aperçu ouvert avec compteur et navigation entre occurrences. Simulation numérotée avec retour au plan. Vérifié en pseudo-terminal sur macOS."
+    },
+    {
+      "time": "2026-12-06T13:52:57+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "28 tests Rust, Clippy et parcours pseudo-terminal réussis sur macOS. Les parcours recherche, lecture, retour et simulation ont été vérifiés avec et sans couleurs."
+    },
+    {
+      "time": "2026-12-06T13:52:57+01:00",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Recherche du Cockpit en texte simple, mode regex explicite, contexte et marqueur sur la ligne trouvée, largeur de lecture réglable et retour à la sélection. Simulation des paquets numérotée, avec retour au plan. Vérifié en pseudo-terminal sur macOS."
+    },
+    {
+      "time": "2026-12-06T13:41:07+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "27 tests Rust, Clippy et parcours pseudo-terminal réussis sur macOS. Sorties de liste, de recherche et de simulation contrôlées avec couleurs, avec NO_COLOR et en redirection."
+    },
+    {
+      "time": "2026-12-06T13:41:07+01:00",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Accueil en trois sections, repère de sélection visible sans couleurs, navigation dans les paramètres au clavier, recherche modifiable depuis les résultats et retour à la ligne dans le lecteur. Parcours clavier et souris validé en pseudo-terminal sur macOS."
+    },
     {
       "time": "2026-12-06T11:47:54+01:00",
       "title": "Choix de la langue (sf lang et menu Paramètres)",

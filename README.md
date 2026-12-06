@@ -59,6 +59,7 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | `sf c --plain fichier` | Copier exactement les octets du fichier |
 | `sf c -n --color always fichier.rs` | Forcer les numéros et la coloration dans une redirection |
 | `sf f 'motif' [chemin]` | Chercher une expression régulière dans les noms et le contenu |
+| `sf f --literal 'note[1]' [chemin]` | Chercher le texte exact, crochets compris |
 | `sf f --hidden 'motif' [chemin]` | Inclure les entrées masquées |
 | `sf s` | Ouvrir le moniteur CPU, mémoire, disques et réseau |
 | `sf s --once` | Écrire un relevé texte unique |
@@ -66,6 +67,8 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | `sf theme` | Afficher le thème actif |
 | `sf theme parchment` | Enregistrer le thème clair Papier |
 | `sf theme obsidian` | Enregistrer le thème sombre Obsidian |
+| `sf theme contrast` | Enregistrer le thème Contraste fort |
+| `sf theme mono` | Utiliser le thème Monochrome |
 | `sf lang [code]` | Consulter ou changer la langue de l’interface et de l’aide |
 | `sf fr on` | Activer les commandes françaises en mode mixte |
 | `sf fr strict` | Exiger les formes françaises pour les commandes concernées |
@@ -83,23 +86,30 @@ Sur Arch, Sayf utilise `paru`, `yay` ou `pacman` dans cet ordre. Sur Fedora, il 
 
 ## Cockpit
 
-Le Cockpit utilise les mêmes moteurs que la CLI. Les touches `↑` et `↓` sélectionnent une fonction. `Entrée`, un chiffre de `1` à `9` ou un clic ouvre une fonction. Depuis le menu, `Ctrl+P` ouvre la palette de recherche des commandes. Le moniteur affiche des jauges et l’historique CPU/RAM quand le terminal est assez large. Les boutons `I` et `F` changent l’intervalle et le filtre.
+L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Tab` pour choisir, puis `Entrée` pour ouvrir. Vous pouvez aussi cliquer sur une action ou taper son chiffre de `1` à `9`. Le repère `›` indique l’action sélectionnée, même sans couleurs. Sur un terminal large, un panneau explique ce que chaque action permet de faire.
 
+- **Guide.** `F1` ouvre un parcours en quatre écrans. Dans Paramètres, `G` active les indications contextuelles.
+- **Favoris.** Dans l’explorateur ou les résultats, `B` ajoute ou retire la sélection. Dans l’explorateur, `Maj+B` ajoute ou retire le dossier courant. Depuis l’accueil, `F2` affiche les favoris enregistrés. `B` ou `Suppr` y retire un raccourci sans effacer le fichier ou le dossier.
+- **Thèmes.** Dans Paramètres, `T` ouvre le sélecteur. Les flèches changent l’aperçu, `Entrée` enregistre le choix et `Échap` annule. Les thèmes Contraste fort et Monochrome sont disponibles.
 - Saisir un chemin ou une expression, puis valider avec `Entrée`. Les chemins peuvent contenir des espaces. `Ctrl+U` efface la saisie ; le collage est accepté.
 - Dans l’explorateur, `Entrée` ou un clic ouvre un dossier ou un fichier. `Retour arrière` remonte et `A` bascule les fichiers masqués. `D` ouvre le diff Git du fichier sélectionné, `T` l’arborescence et `L` la liste détaillée.
-- Dans la recherche, `Tab` sélectionne le champ du dossier, `Ctrl+G` inclut les entrées masquées et `Ctrl+R` ignore la casse. `Entrée` ou un clic sur un résultat ouvre le fichier à la ligne trouvée. `Échap` revient aux résultats.
-- Le lecteur propose les numéros de ligne, la coloration et les marqueurs Git. Activez les options au clavier ou à la souris avant d’ouvrir le fichier.
-- Depuis le menu, `H` ouvre l’historique des fichiers de la session. `Y` copie depuis les résultats ou un aperçu dans les terminaux compatibles OSC 52.
+- La recherche du Cockpit utilise le texte simple par défaut. `Ctrl+E` active les expressions régulières. `Tab` sélectionne le champ du dossier, `Ctrl+G` inclut les entrées masquées et `Ctrl+R` ignore la casse.
+- Ouvrez un résultat avec `Entrée` ou un clic. Le lecteur marque la ligne trouvée d’un `›` et montre jusqu’à trois lignes avant celle-ci. `Échap` retrouve le résultat sélectionné. Un second `Échap` permet de modifier la recherche en conservant le texte saisi.
+- Le lecteur affiche les longues lignes sur plusieurs rangées. Appuyez sur `L` pour limiter la largeur à 72 colonnes ou sur `W` pour basculer entre le retour à la ligne et le défilement horizontal. Avant d’ouvrir un fichier, `Ctrl+N`, `Ctrl+K` et `Ctrl+G` règlent les numéros, la coloration et les marqueurs Git.
+- Dans le lecteur, `/` ou `Ctrl+F` cherche du texte dans l’aperçu ouvert, en ignorant la casse. `Entrée` lance la recherche, `n` passe à l’occurrence suivante et `N` revient à la précédente. Le compteur indique votre position parmi les résultats. Pour effacer la recherche, ouvrez-la de nouveau et validez un champ vide.
+- Depuis l’accueil, `Ctrl+P` ouvre la recherche rapide de commandes et `H` affiche les fichiers récents. `Y` copie depuis les résultats ou un aperçu dans les terminaux compatibles OSC 52.
 - `Échap` revient au menu ou annule une lecture/recherche en cours. `Q` quitte le menu et revient en arrière depuis une vue de résultats. Dans une saisie, `q` est une lettre ordinaire.
 - Les flèches et `Page préc.` / `Page suiv.` font défiler les résultats. `←` / `→` permettent de lire les lignes longues. La molette fait défiler verticalement.
-- Une opération sur les paquets présente son plan et les options disponibles. Le mode Simulation affiche le plan sans lancer de gestionnaire. **`O` ou le bouton « Exécuter » lance l’opération** ; `Entrée` seul ne la confirme pas. Les invites du gestionnaire s’affichent dans le terminal normal. Appuyer ensuite sur `Entrée` pour revenir au Cockpit. En cas d’échec, le Cockpit affiche les 20 dernières lignes de la sortie d’erreur.
-- Dans le moniteur, `Espace` met les mesures en pause ou les reprend. Les flèches horizontales révèlent les mesures des lignes longues ; les flèches verticales parcourent les volumes et interfaces. `Ctrl+C` quitte l’application en restaurant les réglages du terminal.
+- Une opération sur les paquets présente un plan numéroté. Depuis la simulation, `Échap` revient au plan avec ses options. **`O` ou le bouton « Exécuter » lance l’opération** uniquement lorsque la simulation est désactivée. Le bilan indique le nombre d’étapes réussies. En cas d’échec, le Cockpit affiche aussi les 20 dernières lignes de la sortie d’erreur.
+- Dans le moniteur, `Espace` met les mesures en pause ou les reprend. `I` change l’intervalle et `F` change le filtre. Les flèches permettent de parcourir les mesures. `Ctrl+C` quitte l’application en restaurant les réglages du terminal.
 
 Le Cockpit nécessite au moins 52 colonnes et 18 lignes. Les aperçus de fichiers et de résultats sont limités à 512 Kio ; utiliser la CLI pour une sortie complète. La recherche et les lectures s’exécutent en arrière-plan pour conserver la navigation et l’annulation.
 
 ## Fichiers et sorties
 
 Dans une redirection, `sf l` produit uniquement les noms et `sf c` conserve les octets d’origine. Les options `--long`, `--number` et `--color` permettent de demander une présentation explicite. `NO_COLOR` non vide désactive les couleurs, même avec `--color always`.
+
+Dans le terminal, `sf l` souligne visuellement les dossiers et les icônes par la couleur. `sf f` met en évidence le chemin des résultats à côté de l’extrait trouvé. Les commandes de gestion des paquets distinguent les étapes `➜` des opérations réussies `✓`. En simulation, chaque description précède la commande correspondante sur sa propre ligne.
 
 La coloration utilise Syntect et les syntaxes intégrées. `COLORTERM=truecolor` ou `24bit` active les couleurs 24 bits ; sinon une palette de terminal à 256 couleurs est utilisée. Les caractères de contrôle sont échappés dans les aperçus enrichis. `--plain` reste une copie brute.
 
@@ -143,12 +153,14 @@ sf ask "supprimer les fichiers" --directory . --select '\.tmp$'
 
 ## Configuration
 
-Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%USERPROFILE%\.config\sayf\config.toml`). Un `XDG_CONFIG_HOME` absolu remplace ce répertoire de base. Un [modèle commenté](config.example.toml) montre les options disponibles. `sf theme` affiche la valeur active sans créer de fichier. Pour changer le thème, utilisez `sf theme parchment` ou `sf theme obsidian`. Les autres réglages et les commentaires sont conservés. Le Cockpit applique le thème au prochain lancement.
+Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%USERPROFILE%\.config\sayf\config.toml`). Un `XDG_CONFIG_HOME` absolu remplace ce répertoire de base. Un [modèle commenté](config.example.toml) montre les options disponibles. `sf theme` affiche la valeur active sans créer de fichier. Les valeurs du thème sont `obsidian`, `parchment`, `contrast` et `mono`. Le mode guidé et les favoris sont enregistrés dans le même fichier. Les réglages du Cockpit s’appliquent après validation.
 
 La section `[aliases]` permet de créer des raccourcis vers les commandes intégrées. Avec `ll = ["l", "-l"]`, `sf ll Documents` équivaut à `sf l -l Documents`. Chaque argument occupe une entrée du tableau, y compris les chemins contenant des espaces. Les commandes intégrées restent prioritaires. Sayf ajoute les arguments saisis après ceux du tableau et applique les validations de la commande d’origine.
 
 ```toml
-theme = "obsidian" # ou "parchment" pour Papier
+theme = "obsidian" # parchment, contrast ou mono
+guided = false
+favorites = []
 
 [modules]
 pkg = true

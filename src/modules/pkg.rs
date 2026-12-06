@@ -1,12 +1,13 @@
 use crate::{
-    config::Packages,
+    config::{Packages, Theme},
     os::{Host, Platform},
+    terminal::{Ink, color_enabled, paint},
 };
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use std::{
     collections::VecDeque,
     ffi::OsString,
-    io::{self, BufRead, BufReader, Write},
+    io::{self, BufRead, BufReader, IsTerminal, Write},
     path::PathBuf,
     process::{Command, Stdio},
 };
@@ -107,10 +108,14 @@ impl UpdatePlan {
     }
 
     pub fn preview(&self) -> String {
+        let total = self.step_count();
         self.planned()
-            .map(|step| {
+            .enumerate()
+            .map(|(index, step)| {
                 format!(
-                    "➜ {}\n  {:?} {:?}",
+                    "➜ {}/{} · {}\n  {:?} {:?}",
+                    index + 1,
+                    total,
                     step.label,
                     step.program,
                     self.args(step).collect::<Vec<_>>()
@@ -120,13 +125,30 @@ impl UpdatePlan {
             .join("\n\n")
     }
 
-    pub fn run_in_cockpit(&self, diagnostics: &mut VecDeque<String>) -> Result<()> {
+    pub fn step_count(&self) -> usize {
+        self.planned().count()
+    }
+
+    pub fn run_in_cockpit(
+        &self,
+        diagnostics: &mut VecDeque<String>,
+        completed: &mut usize,
+        theme: Theme,
+    ) -> Result<()> {
         if self.enabled(PlanOption::Simulation) {
             return Ok(());
         }
-        for step in self.planned() {
+        let color = color_enabled(io::stdout().is_terminal()).then_some(theme);
+        let total = self.step_count();
+        for (index, step) in self.planned().enumerate() {
             diagnostics.clear();
-            println!("➜ {}", step.label);
+            println!(
+                "{} {}/{} · {}",
+                paint("➜", Ink::Accent, color),
+                index + 1,
+                total,
+                step.label
+            );
             let mut command = Command::new(&step.program);
             command.args(self.args(step));
             if !step.interactive && !self.enabled(PlanOption::Verbose) {
@@ -157,26 +179,29 @@ impl UpdatePlan {
             let status = child.wait().context("Attente du gestionnaire de paquets")?;
             read.context("Lecture de la sortie d’erreur")?;
             ensure!(status.success(), "{} a échoué ({status})", step.label);
-            println!("✓ {}", step.label);
+            *completed += 1;
+            println!("{} {}", paint("✓", Ink::Success, color), step.label);
         }
         Ok(())
     }
 
-    pub fn run(&self, dry_run: bool, verbose: bool) -> Result<()> {
+    pub fn run(&self, dry_run: bool, verbose: bool, theme: Theme) -> Result<()> {
+        let tty = io::stdout().is_terminal();
+        let color = color_enabled(tty).then_some(theme);
         if self.parallel_tail
             && !dry_run
             && !verbose
             && let [refresh, brew, cleanup, mas] = self.steps.as_slice()
         {
-            refresh.run(false, false)?;
+            refresh.run(false, false, tty, color)?;
             return std::thread::scope(|scope| {
                 let app_store = std::thread::Builder::new()
                     .name("sayf-mas".into())
-                    .spawn_scoped(scope, || mas.run(false, false))
+                    .spawn_scoped(scope, || mas.run(false, false, tty, color))
                     .context("Démarrage de la mise à jour Mac App Store")?;
                 let homebrew = brew
-                    .run(false, false)
-                    .and_then(|()| cleanup.run(false, false));
+                    .run(false, false, tty, color)
+                    .and_then(|()| cleanup.run(false, false, tty, color));
                 let app_store = app_store
                     .join()
                     .map_err(|_| anyhow!("La mise à jour Mac App Store a été interrompue"))?;
@@ -187,7 +212,7 @@ impl UpdatePlan {
             });
         }
         for step in &self.steps {
-            step.run(dry_run, verbose)?;
+            step.run(dry_run, verbose, tty, color)?;
         }
         Ok(())
     }
@@ -236,13 +261,21 @@ impl Step {
         command
     }
 
-    fn run(&self, dry_run: bool, verbose: bool) -> Result<()> {
+    fn run(&self, dry_run: bool, verbose: bool, tty: bool, color: Option<Theme>) -> Result<()> {
+        let arrow = paint("➜", Ink::Accent, color);
         if dry_run {
-            println!("➜ {}  {:?} {:?}", self.label, self.program, self.args);
+            if tty {
+                println!(
+                    "\n{arrow} {}\n  {:?} {:?}",
+                    self.label, self.program, self.args
+                );
+            } else {
+                println!("{arrow} {}  {:?} {:?}", self.label, self.program, self.args);
+            }
             return Ok(());
         }
 
-        println!("➜ {}", self.label);
+        println!("{arrow} {}", self.label);
         let mut command = self.command();
         let context = || format!("Lancement de {}", self.program.display());
         let status = if self.interactive || verbose {
@@ -265,7 +298,7 @@ impl Step {
         };
 
         ensure!(status.success(), "{} a échoué ({status})", self.label);
-        println!("✓ {}", self.label);
+        println!("{} {}", paint("✓", Ink::Success, color), self.label);
         Ok(())
     }
 }

@@ -2,10 +2,12 @@
 # Sous Windows, utiliser %USERPROFILE%\.config\sayf\config.toml.
 # Un XDG_CONFIG_HOME absolu remplace le dossier de base.
 
-# Valeurs disponibles : obsidian (sombre) et parchment (clair).
+# Valeurs disponibles : obsidian, parchment, contrast et mono.
 theme = "obsidian"
 lang = "fr"
 vf_mode = "off"
+guided = false
+favorites = []
 
 [modules]
 pkg = true

@@ -1,6 +1,6 @@
 [package]
 name = "sayf"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 default-run = "sayf"
 autobins = false
@@ -20,7 +20,7 @@ thiserror = "2"
 clap = { version = "4.5", features = ["derive"] }
 clap_complete = "4.5"
 crossterm = "0.28"
-ratatui = "0.29"
+ratatui = { version = "0.29", features = ["unstable-rendered-line-info"] }
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"
 toml = "1"

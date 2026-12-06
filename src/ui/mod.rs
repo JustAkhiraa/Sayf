@@ -1,3 +1,6 @@
+mod guide;
+mod home;
+mod reader_search;
 mod render;
 mod state;
 pub(crate) mod theme;
@@ -72,15 +75,20 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
         let decision = {
             let _session = TerminalSession::enter()?;
             let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
+            let mut redraw = true;
             loop {
                 app.poll(config.lang);
                 if let View::System(system) = &mut app.view {
                     system.refresh();
                 }
-                terminal.draw(|frame| render::draw(frame, &mut app, host, config))?;
+                if redraw {
+                    terminal.draw(|frame| render::draw(frame, &mut app, host, config))?;
+                }
                 if !event::poll(Duration::from_millis(100))? {
+                    redraw = matches!(app.view, View::System(_) | View::Loading { .. });
                     continue;
                 }
+                redraw = true;
                 let decision = match event::read()? {
                     Event::Key(key) => app.key(key, host, config),
                     Event::Paste(text) => {
@@ -100,13 +108,25 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             action @ (Decision::SetLang(_)
             | Decision::SetTheme(_)
             | Decision::SetVf(_)
-            | Decision::SetModule(_, _)) => {
+            | Decision::SetModule(_, _)
+            | Decision::SetGuided(_)
+            | Decision::SetFavorite(_, _)) => {
                 let result = match action {
                     Decision::SetLang(lang) => crate::config::set_lang(lang),
                     Decision::SetTheme(theme) => crate::config::set_theme(theme),
                     Decision::SetVf(mode) => crate::config::set_vf(mode),
                     Decision::SetModule(module, enabled) => {
                         crate::config::set_module(module, enabled)
+                    }
+                    Decision::SetGuided(enabled) => crate::config::set_guided(enabled),
+                    Decision::SetFavorite(path, enabled) => {
+                        crate::config::set_favorite(&path, enabled).map(|()| {
+                            app.notice = Some(if enabled {
+                                config.lang.text("✓ Favori ajouté", "✓ Favorite added")
+                            } else {
+                                config.lang.text("✓ Favori retiré", "✓ Favorite removed")
+                            });
+                        })
                     }
                     _ => unreachable!(),
                 };
@@ -133,12 +153,19 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             }
             Decision::Execute(plan) => {
                 let mut diagnostics = VecDeque::new();
-                match plan.run_in_cockpit(&mut diagnostics) {
-                    Ok(()) => println!("✓ Opération terminée"),
+                let mut completed = 0;
+                let total = plan.step_count();
+                match plan.run_in_cockpit(&mut diagnostics, &mut completed, config.theme) {
+                    Ok(()) => println!("✓ Opération terminée · {completed}/{total}"),
                     Err(error) => {
-                        eprintln!("✗ {error:#}");
+                        eprintln!("✗ {error:#}\n{completed}/{total} étapes réussies.");
                         let details = diagnostics.into_iter().collect::<Vec<_>>().join("\n");
-                        app.output("Erreur du gestionnaire", &format!("{error:#}\n\n{details}"));
+                        app.output(
+                            "Erreur du gestionnaire",
+                            &format!(
+                                "{completed}/{total} étapes réussies.\n\n{error:#}\n\n{details}"
+                            ),
+                        );
                     }
                 }
                 print!("\nEntrée pour revenir au Cockpit… ");
@@ -178,6 +205,8 @@ mod tests {
         for theme in [
             crate::config::Theme::Obsidian,
             crate::config::Theme::Parchment,
+            crate::config::Theme::Contrast,
+            crate::config::Theme::Mono,
         ] {
             let config = Config {
                 theme,
@@ -223,6 +252,136 @@ mod tests {
             &config,
         );
         assert!(matches!(app.view, View::Menu));
+        Ok(())
+    }
+
+    #[test]
+    fn grouped_menu_clicks_and_settings_keyboard_follow_visible_rows() -> Result<()> {
+        let host = Host::fixture(crate::os::Platform::MacOS, &["brew"]);
+        let config = Config::default();
+        let mut app = App::new(false, Duration::from_secs(1));
+        let mut terminal = Terminal::new(TestBackend::new(52, 18))?;
+        terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+        let settings = app.menu_rows[7];
+        let group = app.menu_rows[6].y - 1;
+        let click = |row| crossterm::event::MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: settings.x + 2,
+            row,
+            modifiers: KeyModifiers::NONE,
+        };
+        app.mouse(click(group), &host, &config);
+        assert!(matches!(app.view, View::Menu));
+        app.mouse(click(settings.y), &host, &config);
+        assert!(matches!(app.view, View::Settings));
+        let key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+        app.key(key(KeyCode::Tab), &host, &config);
+        app.key(key(KeyCode::Enter), &host, &config);
+        assert!(matches!(app.view, View::Themes(_)));
+        app.key(key(KeyCode::Down), &host, &config);
+        assert!(matches!(
+            app.key(key(KeyCode::Enter), &host, &config),
+            Decision::SetTheme(crate::config::Theme::Parchment)
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn guide_returns_to_the_current_field_without_editing_it() -> Result<()> {
+        let host = Host::fixture(crate::os::Platform::MacOS, &["brew"]);
+        let config = Config::default();
+        let mut app = App::new(false, Duration::from_secs(1));
+        app.open(5, &host, &config);
+        app.paste("rapport");
+        let key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+        app.key(key(KeyCode::F(1)), &host, &config);
+        app.paste("à ignorer");
+        app.key(key(KeyCode::Enter), &host, &config);
+        assert_eq!(app.guide_page, Some(1));
+        app.key(key(KeyCode::Esc), &host, &config);
+        assert_eq!(app.guide_page, None);
+        assert!(matches!(&app.view, View::Input { value, .. } if value == "rapport"));
+        Ok(())
+    }
+
+    #[test]
+    fn wrapped_content_reaches_its_end_and_copies_the_original_lines() -> Result<()> {
+        let host = Host::fixture(crate::os::Platform::MacOS, &["brew"]);
+        let config = Config::default();
+        let mut app = App::new(false, Duration::from_secs(1));
+        let mut terminal = Terminal::new(TestBackend::new(52, 18))?;
+        let content = format!("{}dernier mot", "Un texte à lire. ".repeat(120));
+        app.output("Lecture", &content);
+        let key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+        app.key(key(KeyCode::Char('w')), &host, &config);
+        terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+        app.key(key(KeyCode::End), &host, &config);
+        terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+        let text: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|cell| cell.symbol())
+            .collect();
+        assert!(text.contains("dernier mot"));
+        assert!(matches!(app.view, View::Output { wrap: true, scroll, .. } if scroll > 0));
+        assert!(
+            matches!(app.key(key(KeyCode::Char('y')), &host, &config), Decision::Copy(copied) if copied == content)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn find_in_reader_reveals_matches_and_keeps_copied_text_intact() -> Result<()> {
+        let host = Host::fixture(crate::os::Platform::MacOS, &["brew"]);
+        let config = Config::default();
+        let mut app = App::new(false, Duration::from_secs(1));
+        let mut terminal = Terminal::new(TestBackend::new(52, 18))?;
+        let content = format!(
+            "    1 │ AIGUILLE\n    2 │ {}aiguille{}",
+            "x".repeat(300),
+            "z".repeat(900)
+        );
+        app.output("Lecture", &content);
+        if let View::Output {
+            reader,
+            wrap,
+            numbered,
+            ..
+        } = &mut app.view
+        {
+            (*reader, *wrap, *numbered) = (true, true, true);
+        }
+        terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+        let area = app.reader_find_area;
+        app.mouse(
+            crossterm::event::MouseEvent {
+                kind: MouseEventKind::Down(MouseButton::Left),
+                column: area.x,
+                row: area.y,
+                modifiers: KeyModifiers::NONE,
+            },
+            &host,
+            &config,
+        );
+        let key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+        app.paste("aiguille");
+        app.key(key(KeyCode::Enter), &host, &config);
+        for action in ['n', 'w'] {
+            app.key(key(KeyCode::Char(action)), &host, &config);
+            terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+            let cells = &terminal.backend().buffer().content;
+            assert!(cells.iter().any(|cell| cell.symbol() == "a"
+                && cell.modifier.contains(ratatui::style::Modifier::UNDERLINED)));
+            assert!(matches!(&app.view, View::Output { search, .. }
+                if search.hits.len() == 2 && search.index == 1));
+        }
+        app.key(key(KeyCode::Char('/')), &host, &config);
+        app.key(key(KeyCode::Esc), &host, &config);
+        assert!(
+            matches!(app.key(key(KeyCode::Char('y')), &host, &config), Decision::Copy(copied) if copied == content)
+        );
         Ok(())
     }
 
