@@ -2,6 +2,18 @@
 
 Sayf rassemble la gestion des paquets, la lecture et la recherche de fichiers et un moniteur système dans une interface de terminal. `sayf` et `sf` exposent les mêmes commandes.
 
+## Installer sur macOS
+
+Avec Homebrew, lancez ces commandes dans le terminal.
+
+```sh
+brew tap justakhiraa/sayf https://github.com/JustAkhiraa/Sayf.git
+brew install justakhiraa/sayf/sayf
+sf --version
+```
+
+Homebrew installe `sf` et `sayf` dans son dossier de commandes. Tapez `sf` pour ouvrir le Cockpit.
+
 ## Construire et lancer
 
 Si vous utilisez l’archive macOS déjà compilée, extrayez-la, ouvrez un terminal dans son dossier et lancez :
@@ -24,6 +36,8 @@ Sous Windows, le binaire est `target\release\sf.exe`. Pour installer les deux no
 ```sh
 cargo install --locked --path .
 ```
+
+Avec Cargo, le dossier des binaires doit figurer dans le `PATH` du terminal. Sur macOS et Linux, le chemin par défaut est `~/.cargo/bin`. Vous pouvez vérifier l'installation avec `~/.cargo/bin/sf --version`.
 
 Le gestionnaire de paquets de la plateforme doit déjà être installé et présent dans le `PATH`. Git est facultatif ; sans lui, la liste des fichiers reste utilisable.
 
