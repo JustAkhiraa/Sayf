@@ -168,6 +168,9 @@ enum Action {
         /// Rechercher le texte tel qu’il est saisi
         #[arg(long)]
         literal: bool,
+        /// Limiter la recherche aux fichiers d’une extension, par exemple txt
+        #[arg(long = "ext", value_name = "EXTENSION")]
+        extension: Option<String>,
     },
     /// Afficher le moniteur système
     S {
@@ -550,6 +553,7 @@ fn run(cli: Cli) -> Result<()> {
             hidden,
             ignore_case,
             literal,
+            extension,
         }) => {
             ensure!(
                 modules.search,
@@ -566,6 +570,7 @@ fn run(cli: Cli) -> Result<()> {
                 chemin.as_deref().unwrap_or(std::path::Path::new(".")),
                 hidden,
                 ignore_case,
+                extension.as_deref(),
                 terminal::color_enabled(stdout.is_terminal()).then_some(config.theme),
                 stdout,
             )

@@ -315,6 +315,11 @@ fn files_list_read_and_search() -> anyhow::Result<()> {
     assert!(!hits.contains("ignored.txt"));
     assert!(!hits.contains(".secret.txt"));
     assert!(!hits.contains("binary.dat"));
+    fs::create_dir(root.join("nested"))?;
+    fs::write(root.join("nested/extra.LOG"), "needle")?;
+    let filtered = successful(run(&["f", "--ext", ".log", "needle"])?)?;
+    assert!(filtered.contains("extra.LOG:1:needle"));
+    assert!(!filtered.contains("open.txt"));
     fs::write(root.join("pattern.txt"), "needle[1]\nneedle1\n")?;
     let literal = successful(run(&["f", "--literal", "needle[1]"])?)?;
     assert!(literal.contains("pattern.txt:1:needle[1]"));

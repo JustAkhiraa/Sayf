@@ -32,24 +32,33 @@ pub fn find(
     root: &Path,
     hidden: bool,
     ignore_case: bool,
+    extension: Option<&str>,
     color: Option<Theme>,
     out: impl Write + Send,
 ) -> Result<()> {
     let out = Mutex::new(out);
-    visit(pattern, root, hidden, ignore_case, &|| false, |hit| {
-        let mut out = out
-            .lock()
-            .map_err(|_| io::Error::other("Verrou de sortie"))?;
-        if color.is_none() {
-            return writeln!(out, "{}", hit.display());
-        }
-        let path = hit.path.to_string_lossy();
-        let label = paint(path.escape_debug(), Ink::Accent, color);
-        match hit.line {
-            Some(line) => writeln!(out, "{label}:{line}:{}", hit.text.escape_debug()),
-            None => writeln!(out, "{label}"),
-        }
-    })
+    visit(
+        pattern,
+        root,
+        hidden,
+        ignore_case,
+        extension,
+        &|| false,
+        |hit| {
+            let mut out = out
+                .lock()
+                .map_err(|_| io::Error::other("Verrou de sortie"))?;
+            if color.is_none() {
+                return writeln!(out, "{}", hit.display());
+            }
+            let path = hit.path.to_string_lossy();
+            let label = paint(path.escape_debug(), Ink::Accent, color);
+            match hit.line {
+                Some(line) => writeln!(out, "{label}:{line}:{}", hit.text.escape_debug()),
+                None => writeln!(out, "{label}"),
+            }
+        },
+    )
 }
 
 pub fn visit(
@@ -57,6 +66,7 @@ pub fn visit(
     root: &Path,
     hidden: bool,
     ignore_case: bool,
+    extension: Option<&str>,
     cancelled: &(dyn Fn() -> bool + Sync),
     emit: impl Fn(Hit) -> std::io::Result<()> + Sync,
 ) -> Result<()> {
@@ -64,6 +74,10 @@ pub fn visit(
         .case_insensitive(ignore_case)
         .build()
         .context("Expression régulière invalide")?;
+    let extension = extension
+        .map(|value| value.trim().trim_start_matches('.'))
+        .filter(|value| !value.is_empty())
+        .map(str::to_lowercase);
     fs::symlink_metadata(root).with_context(|| format!("Impossible de lire {}", root.display()))?;
     let mut walk = WalkBuilder::new(root);
     walk.hidden(!hidden)
@@ -76,9 +90,17 @@ pub fn visit(
             if cancelled() {
                 return WalkState::Quit;
             }
-            let result = entry
-                .map_err(anyhow::Error::from)
-                .and_then(|entry| search_entry(entry, &pattern, &emit, cancelled));
+            let result = entry.map_err(anyhow::Error::from).and_then(|entry| {
+                if let Some(extension) = &extension
+                    && (!entry.file_type().is_some_and(|kind| kind.is_file())
+                        || !entry.path().extension().is_some_and(|value| {
+                            value.to_string_lossy().to_lowercase() == *extension
+                        }))
+                {
+                    return Ok(());
+                }
+                search_entry(entry, &pattern, &emit, cancelled)
+            });
             if let Err(failure) = result {
                 error
                     .lock()

@@ -174,6 +174,7 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
                 ("hidden", "Include hidden entries"),
                 ("ignore_case", "Ignore letter case"),
                 ("literal", "Search for the exact text entered"),
+                ("extension", "Limit results to a file extension"),
             ],
         ),
         (

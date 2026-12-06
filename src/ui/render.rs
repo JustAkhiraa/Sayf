@@ -45,7 +45,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     app.results_area = Rect::default();
     app.system_controls = Rect::default();
     app.plan_options = [Rect::default(); 4];
-    app.search_controls = [Rect::default(); 4];
+    app.search_controls = [Rect::default(); 5];
     app.read_controls = [Rect::default(); 3];
     app.usable = area.width >= 50 && area.height >= 16;
     if !app.usable {
@@ -500,7 +500,9 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             let input_block = rounded_block(&palette);
             let inside = input_block.inner(input);
             let tail = tail_input(value, inside.width.saturating_sub(1) as usize);
-            let caret = if matches!(kind, InputKind::Search) && app.search_options.edit_root {
+            let caret = if matches!(kind, InputKind::Search)
+                && (app.search_options.edit_root || app.search_options.edit_extension)
+            {
                 ""
             } else {
                 "▏"
@@ -512,7 +514,8 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             let mut lines = vec![Line::from(kind.help(lang)), Line::from("")];
             let mut help = help;
             if matches!(kind, InputKind::Search) {
-                let [directory, mode, flags, rest] = Layout::vertical([
+                let [directory, extension, mode, flags, rest] = Layout::vertical([
+                    Constraint::Length(1),
                     Constraint::Length(1),
                     Constraint::Length(1),
                     Constraint::Length(1),
@@ -522,7 +525,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 help = rest;
                 let [hidden, ignore_case] =
                     Layout::horizontal([Constraint::Fill(1); 2]).areas(flags);
-                app.search_controls = [directory, hidden, ignore_case, mode];
+                app.search_controls = [directory, hidden, ignore_case, mode, extension];
                 let options = &app.search_options;
                 let mode_label = if options.regex {
                     lang.text("Expression régulière", "Regular expression")
@@ -562,6 +565,21 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                     ))
                     .style(accent),
                     directory,
+                );
+                let ext = if options.extension.is_empty() && !options.edit_extension {
+                    lang.text("toutes", "any")
+                } else {
+                    &options.extension
+                };
+                let focus = if options.edit_extension { "▏" } else { "" };
+                frame.render_widget(
+                    Paragraph::new(format!(
+                        "[Ctrl+T] {} · {}{focus}",
+                        lang.text("Extension", "Extension"),
+                        tail_input(ext, extension.width.saturating_sub(24) as usize)
+                    ))
+                    .style(accent),
+                    extension,
                 );
                 for (rect, enabled, label) in [
                     (

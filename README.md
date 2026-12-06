@@ -63,6 +63,7 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | `sf f 'motif' [chemin]` | Chercher une expression régulière dans les noms et le contenu |
 | `sf f --literal 'note[1]' [chemin]` | Chercher le texte exact, crochets compris |
 | `sf f --hidden 'motif' [chemin]` | Inclure les entrées masquées |
+| `sf f --ext rs 'motif' [chemin]` | Rechercher uniquement dans les fichiers Rust |
 | `sf s` | Ouvrir le moniteur CPU, mémoire, disques et réseau |
 | `sf s --once` | Écrire un relevé texte unique |
 | `sf s --interval 500` | Rafraîchir le moniteur toutes les 500 ms |
@@ -96,7 +97,7 @@ L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Ta
 - Saisir un chemin ou une expression, puis valider avec `Entrée`. Les chemins peuvent contenir des espaces. `Ctrl+U` efface la saisie ; le collage est accepté.
 - Dans l’explorateur, `Entrée` ou un clic ouvre un dossier ou un fichier. `Retour arrière` remonte et `A` bascule les fichiers masqués. `D` ouvre le diff Git du fichier sélectionné, `T` l’arborescence et `L` la liste détaillée.
 - Dans l’explorateur, `/` filtre les noms à mesure que vous tapez. `Entrée` garde le filtre et `Échap` annule la saisie. `S` change le tri entre nom, taille, date de modification et extension.
-- La recherche du Cockpit utilise le texte simple par défaut. `Ctrl+E` active les expressions régulières. `Tab` sélectionne le champ du dossier, `Ctrl+G` inclut les entrées masquées et `Ctrl+R` ignore la casse.
+- La recherche du Cockpit utilise le texte simple par défaut. `Ctrl+E` active les expressions régulières. `Tab` sélectionne le champ du dossier, `Ctrl+G` inclut les entrées masquées et `Ctrl+R` ignore la casse et `Ctrl+T` filtre par extension.
 - Ouvrez un résultat avec `Entrée` ou un clic. Le lecteur marque la ligne trouvée d’un `›` et montre jusqu’à trois lignes avant celle-ci. `Échap` retrouve le résultat sélectionné. Un second `Échap` permet de modifier la recherche en conservant le texte saisi.
 - Le lecteur affiche les longues lignes sur plusieurs rangées. Appuyez sur `L` pour limiter la largeur à 72 colonnes ou sur `W` pour basculer entre le retour à la ligne et le défilement horizontal. Avant d’ouvrir un fichier, `Ctrl+N`, `Ctrl+K` et `Ctrl+G` règlent les numéros, la coloration et les marqueurs Git.
 - Dans le lecteur, `/` ou `Ctrl+F` cherche du texte dans l’aperçu ouvert, en ignorant la casse. `Entrée` lance la recherche, `n` passe à l’occurrence suivante et `N` revient à la précédente. Le compteur indique votre position parmi les résultats. Pour effacer la recherche, ouvrez-la de nouveau et validez un champ vide.

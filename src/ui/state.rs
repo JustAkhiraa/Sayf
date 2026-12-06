@@ -318,12 +318,24 @@ impl Default for ReadOptions {
 pub(super) struct SearchOptions {
     pub(super) root: String,
     pub(super) edit_root: bool,
+    pub(super) extension: String,
+    pub(super) edit_extension: bool,
     pub(super) hidden: bool,
     pub(super) ignore_case: bool,
     pub(super) regex: bool,
 }
 
 impl SearchOptions {
+    fn field<'a>(&'a mut self, query: &'a mut String) -> &'a mut String {
+        if self.edit_root {
+            &mut self.root
+        } else if self.edit_extension {
+            &mut self.extension
+        } else {
+            query
+        }
+    }
+
     fn directory(&self) -> &Path {
         if self.root.is_empty() {
             Path::new(".")
@@ -358,7 +370,7 @@ pub(super) struct App {
     pub(super) system_controls: Rect,
     pub(super) plan_options: [Rect; 4],
     pub(super) search_options: SearchOptions,
-    pub(super) search_controls: [Rect; 4],
+    pub(super) search_controls: [Rect; 5],
     pub(super) read_controls: [Rect; 3],
     pub(super) reader: ReadOptions,
     pub(super) code: Option<Vec<Line<'static>>>,
@@ -397,7 +409,7 @@ impl App {
             system_controls: Rect::default(),
             plan_options: [Rect::default(); 4],
             search_options: SearchOptions::default(),
-            search_controls: [Rect::default(); 4],
+            search_controls: [Rect::default(); 5],
             read_controls: [Rect::default(); 3],
             reader: ReadOptions::default(),
             code: None,
@@ -728,6 +740,7 @@ impl App {
             && let Some(value) = results.query.take()
         {
             self.search_options.edit_root = false;
+            self.search_options.edit_extension = false;
             self.view = View::Input {
                 kind: InputKind::Search,
                 value,
@@ -771,8 +784,8 @@ impl App {
             return;
         }
         if let View::Input { kind, value, error } = &mut self.view {
-            let value = if matches!(kind, InputKind::Search) && self.search_options.edit_root {
-                &mut self.search_options.root
+            let value = if matches!(kind, InputKind::Search) {
+                self.search_options.field(value)
             } else {
                 value
             };
@@ -831,6 +844,7 @@ impl App {
                 (KeyCode::Char('g'), KeyModifiers::CONTROL),
                 (KeyCode::Char('r'), KeyModifiers::CONTROL),
                 (KeyCode::Char('e'), KeyModifiers::CONTROL),
+                (KeyCode::Char('t'), KeyModifiers::CONTROL),
             ][index];
             return self.key(KeyEvent::new(code, modifiers), host, config);
         }
@@ -1420,6 +1434,7 @@ impl App {
                 if matches!(kind, InputKind::Search) {
                     if key.code == KeyCode::Tab {
                         options.edit_root = !options.edit_root;
+                        options.edit_extension = false;
                         return Decision::Continue;
                     }
                     if key.modifiers.contains(KeyModifiers::CONTROL) {
@@ -1430,12 +1445,17 @@ impl App {
                                 options.regex = !options.regex;
                                 *error = None;
                             }
+                            KeyCode::Char('t') => {
+                                options.edit_extension = !options.edit_extension;
+                                options.edit_root = false;
+                                *error = None;
+                            }
                             _ => {}
                         }
                     }
                 }
-                let value = if matches!(kind, InputKind::Search) && options.edit_root {
-                    &mut options.root
+                let value = if matches!(kind, InputKind::Search) {
+                    options.field(value)
                 } else {
                     value
                 };
@@ -1701,6 +1721,7 @@ fn collect_matches(
         options.directory(),
         options.hidden,
         options.ignore_case,
+        Some(&options.extension),
         &|| cancel.load(Ordering::Relaxed) || limited.load(Ordering::Relaxed),
         |hit| {
             let mut used = bytes.lock().expect("Verrou de taille");

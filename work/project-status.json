@@ -1,6 +1,6 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-06T21:58:00+01:00",
+  "updated_at": "2026-12-06T22:07:14+01:00",
   "steps": [
     {
       "id": "packages",
@@ -62,7 +62,7 @@
       "id": "tests",
       "title": "Tests automatiques et terminal réel",
       "state": "done",
-      "detail": "30 tests Rust et Clippy passent sur macOS. Le pseudo-terminal vérifie le guide, l’ajout et le retrait des favoris après redémarrage, la prévisualisation et la persistance du thème, avec et sans couleurs.",
+      "detail": "31 tests Rust passent sur macOS. La version 0.2.0 est validée par GitHub Actions sur Linux, macOS et Windows. Le suivi local inclut aussi le filtre de recherche par extension testé avec et sans couleurs.",
       "files": [
         "tests/cli.rs",
         "scripts/terminal_smoke.py"
@@ -308,8 +308,8 @@
     {
       "id": "git_ci_trigger",
       "title": "Initialisation Git et exécution de la CI distante",
-      "state": "external",
-      "detail": "Le dossier ne contient aucun dépôt Git ni URL distante. Le déclenchement de la CI et la publication du Tap nécessitent un dépôt GitHub configuré.",
+      "state": "done",
+      "detail": "CI GitHub réussie sur les trois systèmes pour le commit c0ab271 de Sayf 0.2.0.",
       "files": [
         ".github/workflows/ci.yml",
         "docs/VALIDATION.md"
@@ -344,8 +344,8 @@
     {
       "id": "native_linux",
       "title": "Exécution native sur Linux",
-      "state": "external",
-      "detail": "Les plans Linux sont testés et la CI est configurée. Docker est installé, mais cette session ne peut pas accéder à son socket ; les tests natifs Linux ne peuvent pas être exécutés ici.",
+      "state": "done",
+      "detail": "Compilation, Clippy, tests et parcours terminal réussis sur le runner Ubuntu GitHub pour la version 0.2.0.",
       "files": [
         ".github/workflows/ci.yml"
       ]
@@ -353,8 +353,8 @@
     {
       "id": "native_windows",
       "title": "Exécution native sur Windows",
-      "state": "external",
-      "detail": "Compilation vérifiée depuis macOS. Tests natifs à exécuter sur Windows ou via la CI ; aucun résultat natif n’est revendiqué.",
+      "state": "done",
+      "detail": "Compilation, Clippy et tests réussis sous Windows GitHub Actions pour la version 0.2.0. L’aide affiche les mêmes noms de commandes sous Windows et sur les autres plateformes.",
       "files": [
         ".github/workflows/ci.yml"
       ]
@@ -370,6 +370,30 @@
     }
   ],
   "history": [
+    {
+      "time": "2026-12-06T22:07:14+01:00",
+      "title": "Exécution native sur Windows",
+      "state": "done",
+      "detail": "Compilation, Clippy et tests réussis sous Windows GitHub Actions pour la version 0.2.0. L’aide affiche les mêmes noms de commandes sous Windows et sur les autres plateformes."
+    },
+    {
+      "time": "2026-12-06T22:07:14+01:00",
+      "title": "Exécution native sur Linux",
+      "state": "done",
+      "detail": "Compilation, Clippy, tests et parcours terminal réussis sur le runner Ubuntu GitHub pour la version 0.2.0."
+    },
+    {
+      "time": "2026-12-06T22:07:14+01:00",
+      "title": "Initialisation Git et exécution de la CI distante",
+      "state": "done",
+      "detail": "CI GitHub réussie sur les trois systèmes pour le commit c0ab271 de Sayf 0.2.0."
+    },
+    {
+      "time": "2026-12-06T22:07:14+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "31 tests Rust passent sur macOS. La version 0.2.0 est validée par GitHub Actions sur Linux, macOS et Windows. Le suivi local inclut aussi le filtre de recherche par extension testé avec et sans couleurs."
+    },
     {
       "time": "2026-12-06T21:58:00+01:00",
       "title": "Cockpit fonctionnel",
