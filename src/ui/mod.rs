@@ -1,3 +1,4 @@
+mod explorer;
 mod guide;
 mod home;
 mod reader_search;

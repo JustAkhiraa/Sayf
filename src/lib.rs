@@ -198,6 +198,12 @@ pub fn main() -> ExitCode {
 
 fn parse_cli() -> Result<Cli> {
     let mut args: Vec<_> = std::env::args_os().collect();
+    #[cfg(windows)]
+    if let Some(program) = args.first_mut()
+        && let Some(name) = std::path::Path::new(&*program).file_stem()
+    {
+        *program = name.to_owned();
+    }
     normalize_help(&mut args);
     let name = args.get(1).and_then(|arg| arg.to_str()).unwrap_or_default();
     let error = match Cli::try_parse_from(&args) {

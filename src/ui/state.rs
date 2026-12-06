@@ -1,4 +1,4 @@
-use super::{reader_search::ReaderSearch, widgets::safe_text};
+use super::{explorer::Explorer, reader_search::ReaderSearch, widgets::safe_text};
 use crate::{
     config::{Config, Lang, Module, Theme, VfMode},
     modules::{assistant, diagnostics, files, pkg, search, sys},
@@ -209,50 +209,6 @@ pub(super) fn palette_matches(
         .into_iter()
         .enumerate()
         .filter(move |(_, title)| title.to_lowercase().contains(&query))
-}
-
-pub(super) struct Explorer {
-    pub(super) root: PathBuf,
-    pub(super) entries: Vec<PathBuf>,
-    pub(super) selection: ListState,
-    pub(super) hidden: bool,
-}
-
-impl Explorer {
-    fn open(root: PathBuf, hidden: bool) -> Result<Self> {
-        let entries = files::directory_entries(&root, hidden)?;
-        let selection = ListState::default().with_selected((!entries.is_empty()).then_some(0));
-        Ok(Self {
-            root,
-            entries,
-            selection,
-            hidden,
-        })
-    }
-
-    fn active_file(&self) -> Option<PathBuf> {
-        self.entries
-            .get(self.selection.selected()?)
-            .filter(|path| path.is_file())
-            .cloned()
-    }
-
-    fn destination(&mut self, key: KeyCode) -> Option<(PathBuf, bool)> {
-        match key {
-            KeyCode::Up => self.selection.select_previous(),
-            KeyCode::Down => self.selection.select_next(),
-            KeyCode::Backspace => return Some((self.root.parent()?.to_owned(), self.hidden)),
-            KeyCode::Char('a' | 'A') => return Some((self.root.clone(), !self.hidden)),
-            KeyCode::Enter => {
-                return Some((
-                    self.entries.get(self.selection.selected()?)?.clone(),
-                    self.hidden,
-                ));
-            }
-            _ => {}
-        }
-        None
-    }
 }
 
 pub(super) struct SearchResults {
@@ -793,6 +749,12 @@ impl App {
         if self.guide_page.is_some() {
             return;
         }
+        if let View::Explorer(explorer) = &mut self.view
+            && explorer.draft.is_some()
+        {
+            explorer.append_filter(text);
+            return;
+        }
         if let View::Output { search, .. } = &mut self.view
             && search.draft.is_some()
         {
@@ -1002,7 +964,15 @@ impl App {
                 .map_err(anyhow::Error::from)
                 .and_then(|path| Explorer::open(path, hidden))
             {
-                Ok(explorer) => self.view = View::Explorer(explorer),
+                Ok(mut explorer) => {
+                    if let View::Explorer(previous) = &self.view {
+                        if previous.root == explorer.root {
+                            explorer.set_filter(previous.filter.clone());
+                        }
+                        explorer.apply_sort(previous.sort);
+                    }
+                    self.view = View::Explorer(explorer);
+                }
                 Err(error) => self.explorer_message(&format!("{error:#}")),
             }
         } else if path.is_file() {
@@ -1133,6 +1103,14 @@ impl App {
         }
         if key.code == KeyCode::F(1) && self.usable && !self.standalone {
             self.guide_page = Some(0);
+            return Decision::Continue;
+        }
+        if let View::Explorer(explorer) = &mut self.view
+            && explorer.draft.is_some()
+        {
+            if self.usable || key.code == KeyCode::Esc {
+                explorer.edit_filter(key);
+            }
             return Decision::Continue;
         }
         if let View::Output {

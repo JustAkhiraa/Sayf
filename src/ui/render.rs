@@ -218,6 +218,38 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             let area = block.inner(body);
             frame.render_widget(block, body);
             app.explorer_area = area;
+            let status = Rect::new(header.x, header.y + 1, header.width, 1);
+            let guide = if let Some(draft) = &explorer.draft {
+                let label = lang.text("Filtrer par nom", "Filter by name");
+                let tail = tail_input(
+                    draft,
+                    usize::from(status.width).saturating_sub(Line::from(label).width() + 4),
+                );
+                format!("{label} · {tail}▏")
+            } else if explorer.filter.is_empty() {
+                format!(
+                    "{} · {} {}",
+                    lang.text("[/] Filtrer", "[/] Filter"),
+                    lang.text("[S] Tri", "[S] Sort"),
+                    explorer.sort.label(lang)
+                )
+            } else {
+                let label = format!(
+                    "{} · {} · {}",
+                    lang.text("[/] Filtre", "[/] Filter"),
+                    explorer.entries.len(),
+                    explorer.sort.label(lang)
+                );
+                let tail = tail_input(
+                    &explorer.filter,
+                    usize::from(status.width)
+                        .saturating_sub(Line::from(label.as_str()).width() + 3),
+                );
+                format!("{label} · {tail}")
+            };
+            if app.notice.is_none() {
+                frame.render_widget(Paragraph::new(guide).style(accent), status);
+            }
             let entries = explorer.entries.iter().map(|path| {
                 let icon = if path.is_dir() { "▸" } else { "·" };
                 let star = if pinned(path) { "★" } else { "" };
@@ -236,13 +268,44 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 area,
                 &mut explorer.selection,
             );
-            (
-                lang.text("[Échap] Retour\n[⌫] Remonter", "[Esc] Back\n[⌫] Parent"),
-                lang.text(
-                    "[Entrée] Ouvrir\n[A] Masqués [D] Diff [T] Arbre [L] Détails",
-                    "[Enter] Open\n[A] Hidden [D] Diff [T] Tree [L] Details",
-                ),
-            )
+            if explorer.entries.is_empty() {
+                frame.render_widget(
+                    Paragraph::new(
+                        if explorer
+                            .draft
+                            .as_deref()
+                            .unwrap_or(&explorer.filter)
+                            .is_empty()
+                        {
+                            lang.text(
+                                "Aucun fichier visible dans ce dossier.",
+                                "No visible files in this folder.",
+                            )
+                        } else {
+                            lang.text(
+                                "Aucun nom ne correspond au filtre.",
+                                "No names match the filter.",
+                            )
+                        },
+                    )
+                    .wrap(Wrap { trim: true }),
+                    area,
+                );
+            }
+            if explorer.draft.is_some() {
+                (
+                    lang.text("[Échap] Annuler", "[Esc] Cancel"),
+                    lang.text("[Entrée] Garder le filtre", "[Enter] Keep filter"),
+                )
+            } else {
+                (
+                    lang.text("[Échap] Retour\n[⌫] Remonter", "[Esc] Back\n[⌫] Parent"),
+                    lang.text(
+                        "[Entrée] Ouvrir\n[B] Favori · [Maj+B] Dossier",
+                        "[Enter] Open\n[B] Favorite · [Shift+B] Folder",
+                    ),
+                )
+            }
         }
         View::Settings => {
             let language = lang.label();

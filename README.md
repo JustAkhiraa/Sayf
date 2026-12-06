@@ -14,6 +14,8 @@ sf --version
 
 Homebrew installe `sf` et `sayf` dans son dossier de commandes. Tapez `sf` pour ouvrir le Cockpit.
 
+Pour mettre à jour une installation Homebrew existante, lancez `brew update` puis `brew upgrade justakhiraa/sayf/sayf`.
+
 ## Construire et lancer
 
 Si vous utilisez l’archive macOS déjà compilée, extrayez-la, ouvrez un terminal dans son dossier et lancez :
@@ -93,6 +95,7 @@ L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Ta
 - **Thèmes.** Dans Paramètres, `T` ouvre le sélecteur. Les flèches changent l’aperçu, `Entrée` enregistre le choix et `Échap` annule. Les thèmes Contraste fort et Monochrome sont disponibles.
 - Saisir un chemin ou une expression, puis valider avec `Entrée`. Les chemins peuvent contenir des espaces. `Ctrl+U` efface la saisie ; le collage est accepté.
 - Dans l’explorateur, `Entrée` ou un clic ouvre un dossier ou un fichier. `Retour arrière` remonte et `A` bascule les fichiers masqués. `D` ouvre le diff Git du fichier sélectionné, `T` l’arborescence et `L` la liste détaillée.
+- Dans l’explorateur, `/` filtre les noms à mesure que vous tapez. `Entrée` garde le filtre et `Échap` annule la saisie. `S` change le tri entre nom, taille, date de modification et extension.
 - La recherche du Cockpit utilise le texte simple par défaut. `Ctrl+E` active les expressions régulières. `Tab` sélectionne le champ du dossier, `Ctrl+G` inclut les entrées masquées et `Ctrl+R` ignore la casse.
 - Ouvrez un résultat avec `Entrée` ou un clic. Le lecteur marque la ligne trouvée d’un `›` et montre jusqu’à trois lignes avant celle-ci. `Échap` retrouve le résultat sélectionné. Un second `Échap` permet de modifier la recherche en conservant le texte saisi.
 - Le lecteur affiche les longues lignes sur plusieurs rangées. Appuyez sur `L` pour limiter la largeur à 72 colonnes ou sur `W` pour basculer entre le retour à la ligne et le défilement horizontal. Avant d’ouvrir un fichier, `Ctrl+N`, `Ctrl+K` et `Ctrl+G` règlent les numéros, la coloration et les marqueurs Git.

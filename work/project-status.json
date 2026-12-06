@@ -1,6 +1,6 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-06T15:17:14+01:00",
+  "updated_at": "2026-12-06T21:58:00+01:00",
   "steps": [
     {
       "id": "packages",
@@ -34,7 +34,7 @@
       "id": "cockpit",
       "title": "Cockpit fonctionnel",
       "state": "done",
-      "detail": "Le Cockpit propose la recherche dans l’aperçu, des favoris persistants pour les fichiers et dossiers, un guide F1 et un mode guidé, ainsi que les thèmes Contraste fort et Monochrome avec aperçu avant validation. Les parcours existants de recherche et de simulation restent disponibles.",
+      "detail": "Favoris persistants, recherche dans le lecteur, guide et thèmes d’accessibilité. L’explorateur filtre les noms à la frappe et trie par nom, taille, date ou extension.",
       "files": [
         "src/ui/mod.rs",
         "scripts/terminal_smoke.py"
@@ -370,6 +370,12 @@
     }
   ],
   "history": [
+    {
+      "time": "2026-12-06T21:58:00+01:00",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Favoris persistants, recherche dans le lecteur, guide et thèmes d’accessibilité. L’explorateur filtre les noms à la frappe et trie par nom, taille, date ou extension."
+    },
     {
       "time": "2026-12-06T15:17:14+01:00",
       "title": "Tests automatiques et terminal réel",
