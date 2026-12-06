@@ -1,0 +1,32 @@
+[package]
+name = "sayf"
+version = "0.1.0"
+edition = "2024"
+default-run = "sayf"
+autobins = false
+
+[[bin]]
+name = "sayf"
+path = "src/main.rs"
+
+[[bin]]
+name = "sf"
+path = "src/bin/sf.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.23"
+thiserror = "2"
+clap = { version = "4.5", features = ["derive"] }
+clap_complete = "4.5"
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+toml = "1"
+toml_edit = "0.25"
+which = "8"
+sysinfo = "0.33"
+ignore = "0.4"
+regex = "1"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }

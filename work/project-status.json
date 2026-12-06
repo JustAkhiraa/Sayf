@@ -1,0 +1,752 @@
+{
+  "title": "Sayf · suivi du projet",
+  "updated_at": "2026-12-06T11:47:54+01:00",
+  "steps": [
+    {
+      "id": "packages",
+      "title": "Gestion des paquets",
+      "state": "done",
+      "detail": "Installation, suppression et mise à jour ; plusieurs paquets, simulation et sortie détaillée. Plans testés pour Debian, Fedora, Arch, NixOS, macOS et Windows.",
+      "files": [
+        "src/modules/pkg.rs",
+        "src/lib.rs"
+      ]
+    },
+    {
+      "id": "git",
+      "title": "Statut Git dans la liste des fichiers",
+      "state": "done",
+      "detail": "États de l’index et de l’arbre de travail, noms avec espaces, renommages et synthèse des dossiers. Sortie simple conservée dans les pipes.",
+      "files": [
+        "src/modules/files.rs"
+      ]
+    },
+    {
+      "id": "syntax",
+      "title": "Coloration syntaxique",
+      "state": "done",
+      "detail": "Syntect, numéros de ligne, thèmes sombre et clair, NO_COLOR, couleurs 24 bits ou 256 couleurs et lecture brute avec --plain.",
+      "files": [
+        "src/modules/files.rs"
+      ]
+    },
+    {
+      "id": "cockpit",
+      "title": "Cockpit fonctionnel",
+      "state": "done",
+      "detail": "Menu clavier et souris, saisie, résultats, lectures et recherche annulables, confirmation des opérations sur les paquets et restauration du terminal.",
+      "files": [
+        "src/ui/mod.rs",
+        "scripts/terminal_smoke.py"
+      ]
+    },
+    {
+      "id": "monitor",
+      "title": "Moniteur système",
+      "state": "done",
+      "detail": "CPU, mémoire, swap, disques, réseau, pause, intervalle configurable et relevé texte unique avec --once.",
+      "files": [
+        "src/modules/sys.rs"
+      ]
+    },
+    {
+      "id": "monitor_width",
+      "title": "Lisibilité des longues lignes du moniteur",
+      "state": "done",
+      "detail": "Défilement horizontal et vertical disponible, raccourcis lisibles sur deux lignes. Vérification visuelle et test automatique à 52 × 18 avec de longs noms de volumes et d’interfaces.",
+      "files": [
+        "src/ui/mod.rs"
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "20 tests Rust passent sur macOS après la reprise, ainsi que Clippy et le parcours en pseudo-terminal. Les simulations Homebrew i et rm affichent les plans attendus.",
+      "files": [
+        "tests/cli.rs",
+        "scripts/terminal_smoke.py"
+      ]
+    },
+    {
+      "id": "windows_check",
+      "title": "Vérification de compilation Windows",
+      "state": "done",
+      "detail": "cargo check passe pour x86_64-pc-windows-gnu. Ce contrôle ne remplace pas l’exécution sur Windows.",
+      "files": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "docs",
+      "title": "Documentation et suivi HTML",
+      "state": "done",
+      "detail": "SUIVI.html et GUIDE.html sont créés, reliés, consultables hors ligne et vérifiés dans le navigateur. Le guide couvre les commandes, la configuration, le Cockpit, les moteurs et la maintenance ; un script maintient les deux fichiers.",
+      "files": [
+        "docs/SUIVI.html",
+        "docs/GUIDE.html",
+        "README.md"
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Compilation de distribution macOS",
+      "state": "done",
+      "detail": "Les exécutables optimisés sf et sayf sont compilés sans avertissement. Le parcours en pseudo-terminal passe sur le binaire release ; les deux simulations Homebrew, le relevé système et la copie brute des fichiers sont validés.",
+      "files": [
+        "Cargo.toml"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Revue finale de l’interface",
+      "state": "done",
+      "detail": "Les deux corrections examinées sont validées avec le verdict ship : mesures accessibles sur les lignes longues et clics des indications de défilement sans effet sur Retour/Pause. Revue fondée sur les captures actualisées et le code.",
+      "files": [
+        "src/ui/mod.rs",
+        "src/ui/theme.rs"
+      ]
+    },
+    {
+      "id": "archives",
+      "title": "Archives et bilan de validation",
+      "state": "done",
+      "detail": "Archives macOS arm64 et sources reconstruites avec la recherche à la ligne, les réglages, les instantanés de rendu, le générateur Homebrew et le guide actualisé.",
+      "files": [
+        "docs/VALIDATION.md",
+        "scripts/package.py"
+      ]
+    },
+    {
+      "id": "cli_theme",
+      "title": "Commande sf theme pour basculer le thème",
+      "state": "done",
+      "detail": "sf theme affiche le thème actif. Les valeurs obsidian et parchment modifient uniquement le thème et conservent les commentaires, les réglages existants et les liens symboliques.",
+      "files": [
+        "src/lib.rs",
+        "src/config.rs"
+      ]
+    },
+    {
+      "id": "config_aliases",
+      "title": "Alias dynamiques [aliases] dans config.toml",
+      "state": "done",
+      "detail": "Alias configurables comme ll = [\"l\", \"-l\"]. Les arguments supplémentaires sont transmis et les commandes intégrées restent prioritaires. Les 21 tests Rust, Clippy et le parcours en pseudo-terminal passent sur macOS.",
+      "files": [
+        "src/config.rs",
+        "src/lib.rs"
+      ]
+    },
+    {
+      "id": "files_tree_icons",
+      "title": "Vue en arbre (-t), permissions et icônes dans sf l",
+      "state": "done",
+      "detail": "sf l -t affiche les sous-dossiers sans suivre les liens symboliques. Le format détaillé affiche les permissions, les icônes de type et le statut Git. La sortie simple reste disponible.",
+      "files": [
+        "src/modules/files.rs",
+        "src/lib.rs"
+      ]
+    },
+    {
+      "id": "read_git_markers",
+      "title": "Marqueurs Git dans la marge du lecteur sf c",
+      "state": "done",
+      "detail": "Le lecteur marque les ajouts, modifications et suppressions par rapport à HEAD. Disponible dans le terminal, le Cockpit et via sf c --git en redirection. Les 21 tests Rust, Clippy et le parcours en pseudo-terminal passent sur macOS.",
+      "files": [
+        "src/modules/files.rs"
+      ]
+    },
+    {
+      "id": "ui_widgets_gauges",
+      "title": "Cockpit avancé : jauges, sparklines, palette, accents secondaires et erreurs encadrées",
+      "state": "done",
+      "detail": "Jauges CPU, RAM et disque, historique CPU/RAM, palette Ctrl+P, accents secondaires, indicateur de chargement et encadré des vingt dernières lignes de stderr en cas d’échec.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/ui/widgets.rs",
+        "src/ui/render.rs",
+        "src/ui/theme.rs",
+        "src/modules/pkg.rs"
+      ]
+    },
+    {
+      "id": "i18n_lang",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Dix langues dans le sélecteur. Les menus, l’aide et les noms de commandes s’adaptent à la langue choisie. L’autocomplétion et les suggestions utilisent les noms actifs. Les messages techniques non couverts utilisent le français ou l’anglais.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/config.rs",
+        "src/lib.rs",
+        "src/ui/state.rs"
+      ]
+    },
+    {
+      "id": "cmd_info_sword",
+      "title": "Commande sf info avec épée arabe (Sayf) et fiche système",
+      "state": "done",
+      "detail": "Fiche système et silhouette Sayf disponibles via sf info et À propos dans le Cockpit. Couleurs TrueColor dans le terminal compatible.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/lib.rs",
+        "src/ui/render.rs",
+        "src/ui/widgets.rs"
+      ]
+    },
+    {
+      "id": "mode_vf",
+      "title": "Mode Commandes 100 % VF (sf vf et wrappers shell nala maj / sup)",
+      "state": "done",
+      "detail": "sf fr on active les noms français en plus des noms courts. sf fr strict impose les noms français pour les commandes concernées. L’ancien nom sf vf reste accepté. Réglage disponible dans le Cockpit et scripts Bash, zsh et PowerShell générés.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/config.rs",
+        "src/lib.rs"
+      ]
+    },
+    {
+      "id": "cockpit_menus_options",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "done",
+      "detail": "Le Cockpit propose options cliquables des plans paquets, réglages des modules, historique, recherche configurable, arborescence et affichage détaillé, options du lecteur et moniteur filtrable.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/ui/state.rs",
+        "src/ui/render.rs",
+        "src/ui/widgets.rs"
+      ]
+    },
+    {
+      "id": "cockpit_workflows",
+      "title": "Enchaînements Cockpit (Recherche → Lecture → Diff Git), historique et copie OSC 52",
+      "state": "done",
+      "detail": "Recherche vers le lecteur à la ligne exacte, retour aux résultats, diff depuis l’explorateur, historique de session et copie OSC 52.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/ui/state.rs",
+        "src/modules/files.rs",
+        "src/modules/search.rs"
+      ]
+    },
+    {
+      "id": "cmd_doctor",
+      "title": "Commande sf doctor (diagnostic santé OS, moteurs et configuration)",
+      "state": "done",
+      "detail": "Aperçu des plans et consultation des mises à jour avec Homebrew, Nala, pacman, DNF ou WinGet. Le profil Nix ne dispose pas de commande de consultation intégrée.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/os.rs",
+        "src/lib.rs"
+      ]
+    },
+    {
+      "id": "completions_visual_tests",
+      "title": "Autocomplétion shell (clap_complete) et tests de non-régression visuels",
+      "state": "done",
+      "detail": "Complétions Bash, zsh, fish et PowerShell avec mode VF, plus huit comparaisons de rendu sur les deux thèmes.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/lib.rs",
+        "src/ui/mod.rs",
+        "Cargo.toml"
+      ]
+    },
+    {
+      "id": "dist_flake_releases",
+      "title": "Distribution Nix (flake.nix), releases multi-OS et Homebrew Tap",
+      "state": "doing",
+      "detail": "Release GitHub préparée pour Linux, Windows, macOS Intel et Apple Silicon, avec formule Homebrew générée des archives. Validation Nix et exécution distante en attente.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "cmd_assistant",
+      "title": "Assistant de commandes en langage naturel (sf ? / sf ask / sf aide)",
+      "state": "done",
+      "detail": "Assistant local prêt à l’emploi, avec suggestions et aperçus des opérations sur fichiers. L’intégration IA optionnelle est reportée pour garder une utilisation sans service ni configuration supplémentaire.",
+      "files": [
+        "docs/PROPOSITIONS_V0.2.md",
+        "src/lib.rs",
+        "src/ui/state.rs",
+        "src/ui/render.rs"
+      ]
+    },
+    {
+      "id": "pkg_refinements",
+      "title": "Compléments gestionnaires (brew cleanup, replis yay/dnf, recherche parallèle)",
+      "state": "done",
+      "detail": "Le plan macOS inclut brew cleanup. Les replis yay et dnf sont disponibles. La recherche utilise jusqu’à huit travailleurs et écrit chaque résultat sur une ligne complète.",
+      "files": [
+        "src/modules/pkg.rs",
+        "src/os.rs",
+        "src/modules/search.rs"
+      ]
+    },
+    {
+      "id": "example_config",
+      "title": "Modèle de configuration commenté",
+      "state": "done",
+      "detail": "Le modèle config.example.toml est disponible à la racine. Son format TOML et son lien depuis le guide ont été vérifiés. Il est inclus dans le script de distribution.",
+      "files": [
+        "config.example.toml",
+        "docs/GUIDE.html"
+      ]
+    },
+    {
+      "id": "errors_and_example_config",
+      "title": "Erreurs typées dans la configuration et la détection",
+      "state": "done",
+      "detail": "Les échecs de résolution ou de lecture de la configuration et la lecture d’os-release exposent leurs causes avec des erreurs typées thiserror.",
+      "files": [
+        "src/os.rs",
+        "src/config.rs",
+        "Cargo.toml"
+      ]
+    },
+    {
+      "id": "git_ci_trigger",
+      "title": "Initialisation Git et exécution de la CI distante",
+      "state": "external",
+      "detail": "Le dossier ne contient aucun dépôt Git ni URL distante. Le déclenchement de la CI et la publication du Tap nécessitent un dépôt GitHub configuré.",
+      "files": [
+        ".github/workflows/ci.yml",
+        "docs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "repo_reorg",
+      "title": "Réorganisation du dépôt depuis la racine (PARA / GTD)",
+      "state": "done",
+      "detail": "Projet remonté à la racine Sayf/, doublon AGENT.md supprimé, documentation regroupée dans docs/, anciens brouillons archivés/nettoyés, scripts update_docs.py et package.py adaptés.",
+      "files": [
+        "AGENT.md",
+        "CLAUDE.md",
+        "scripts/update_docs.py",
+        "scripts/package.py"
+      ]
+    },
+    {
+      "id": "architecture_patterns",
+      "title": "Découpage UI (state/render/widgets) et cache LazyLock Syntect",
+      "state": "done",
+      "detail": "Le découpage du Cockpit en state.rs, render.rs et widgets.rs et le cache Syntect ont été vérifiés à la reprise sur macOS. Les 19 tests d’origine et le parcours en pseudo-terminal passent.",
+      "files": [
+        "src/ui/mod.rs",
+        "src/ui/state.rs",
+        "src/ui/render.rs",
+        "src/ui/widgets.rs",
+        "src/modules/files.rs",
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "id": "native_linux",
+      "title": "Exécution native sur Linux",
+      "state": "external",
+      "detail": "Les plans Linux sont testés et la CI est configurée. Docker est installé, mais cette session ne peut pas accéder à son socket ; les tests natifs Linux ne peuvent pas être exécutés ici.",
+      "files": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "native_windows",
+      "title": "Exécution native sur Windows",
+      "state": "external",
+      "detail": "Compilation vérifiée depuis macOS. Tests natifs à exécuter sur Windows ou via la CI ; aucun résultat natif n’est revendiqué.",
+      "files": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "real_managers",
+      "title": "Intégration avec les gestionnaires réels",
+      "state": "external",
+      "detail": "Le diagnostic a interrogé le vrai Homebrew en lecture seule. Les changements de paquets ont été testés avec des gestionnaires factices et restent à valider sur des environnements de test adaptés.",
+      "files": [
+        "docs/VALIDATION.md"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "time": "2026-12-06T11:47:54+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Dix langues dans le sélecteur. Les menus, l’aide et les noms de commandes s’adaptent à la langue choisie. L’autocomplétion et les suggestions utilisent les noms actifs. Les messages techniques non couverts utilisent le français ou l’anglais."
+    },
+    {
+      "time": "2026-12-06T11:44:29+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Dix langues disponibles, avec sélecteur au clavier et à la souris. Les menus et l’aide CLI sont traduits. Les textes secondaires non couverts utilisent l’anglais et certains diagnostics internes restent en français."
+    },
+    {
+      "time": "2026-12-06T11:39:09+01:00",
+      "title": "Mode Commandes 100 % VF (sf vf et wrappers shell nala maj / sup)",
+      "state": "done",
+      "detail": "sf fr on active les noms français en plus des noms courts. sf fr strict impose les noms français pour les commandes concernées. L’ancien nom sf vf reste accepté. Réglage disponible dans le Cockpit et scripts Bash, zsh et PowerShell générés."
+    },
+    {
+      "time": "2026-12-06T11:39:09+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Menu et aide en français par défaut. sf aide ouvre l’aide générale. Avec sf fr on, sf aide lire et sf lire --aide affichent celle du lecteur. Certains messages techniques restent à localiser."
+    },
+    {
+      "time": "2026-12-06T11:38:48+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Menu et aide en français par défaut. sf aide affiche l’aide générale. Avec le mode VF, sf aide lire et sf lire --aide affichent celle du lecteur. Certains messages techniques et libellés de paquets restent à localiser."
+    },
+    {
+      "time": "2026-12-06T11:27:53+01:00",
+      "title": "Assistant de commandes en langage naturel (sf ? / sf ask / sf aide)",
+      "state": "done",
+      "detail": "Assistant local prêt à l’emploi, avec suggestions et aperçus des opérations sur fichiers. L’intégration IA optionnelle est reportée pour garder une utilisation sans service ni configuration supplémentaire."
+    },
+    {
+      "time": "2026-12-06T11:27:53+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Menu et aide en français par défaut, y compris les titres, annotations et noms français en mode VF. Les menus, la palette et les aides existent aussi en anglais. Certains messages techniques et libellés de paquets restent à localiser."
+    },
+    {
+      "time": "2026-12-06T11:15:37+01:00",
+      "title": "Archives et bilan de validation",
+      "state": "done",
+      "detail": "Archives macOS arm64 et sources reconstruites avec la recherche à la ligne, les réglages, les instantanés de rendu, le générateur Homebrew et le guide actualisé."
+    },
+    {
+      "time": "2026-12-06T11:14:49+01:00",
+      "title": "Intégration avec les gestionnaires réels",
+      "state": "external",
+      "detail": "Le diagnostic a interrogé le vrai Homebrew en lecture seule. Les changements de paquets ont été testés avec des gestionnaires factices et restent à valider sur des environnements de test adaptés."
+    },
+    {
+      "time": "2026-12-06T11:14:49+01:00",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "done",
+      "detail": "Le Cockpit propose options cliquables des plans paquets, réglages des modules, historique, recherche configurable, arborescence et affichage détaillé, options du lecteur et moniteur filtrable."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Initialisation Git et exécution de la CI distante",
+      "state": "external",
+      "detail": "Le dossier ne contient aucun dépôt Git ni URL distante. Le déclenchement de la CI et la publication du Tap nécessitent un dépôt GitHub configuré."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Assistant de commandes en langage naturel (sf ? / sf ask / sf aide)",
+      "state": "doing",
+      "detail": "Suggestions et aperçus locaux, avec tri chronologique et filtre pour le renommage, liste des cibles pour la suppression. Les opérations sur fichiers sont en aperçu et le moteur IA optionnel reste à intégrer."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Distribution Nix (flake.nix), releases multi-OS et Homebrew Tap",
+      "state": "doing",
+      "detail": "Release GitHub préparée pour Linux, Windows, macOS Intel et Apple Silicon, avec formule Homebrew générée des archives. Validation Nix et exécution distante en attente."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Autocomplétion shell (clap_complete) et tests de non-régression visuels",
+      "state": "done",
+      "detail": "Complétions Bash, zsh, fish et PowerShell avec mode VF, plus huit comparaisons de rendu sur les deux thèmes."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Commande sf doctor (diagnostic santé OS, moteurs et configuration)",
+      "state": "done",
+      "detail": "Aperçu des plans et consultation des mises à jour avec Homebrew, Nala, pacman, DNF ou WinGet. Le profil Nix ne dispose pas de commande de consultation intégrée."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "doing",
+      "detail": "Options cliquables des plans paquets, réglages des modules, historique, recherche configurable et moniteur filtrable. Les options de présentation du lecteur restent à exposer dans le Cockpit."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Mode Commandes 100 % VF (sf vf et wrappers shell nala maj / sup)",
+      "state": "done",
+      "detail": "Paramètres Cockpit et CLI pour basculer le mode VF. Scripts Bash, zsh et PowerShell générés. PowerShell natif reste à vérifier avec la CI."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "Menu, recherche, palette, formulaires, moniteur, préférences et aide CLI en français/anglais. Certains messages techniques et libellés de paquets restent à localiser."
+    },
+    {
+      "time": "2026-12-06T11:13:18+01:00",
+      "title": "Enchaînements Cockpit (Recherche → Lecture → Diff Git), historique et copie OSC 52",
+      "state": "done",
+      "detail": "Recherche vers le lecteur à la ligne exacte, retour aux résultats, diff depuis l’explorateur, historique de session et copie OSC 52."
+    },
+    {
+      "time": "2026-12-06T10:59:34+01:00",
+      "title": "Archives et bilan de validation",
+      "state": "done",
+      "detail": "Archives macOS arm64 et sources reconstruites après les contrôles de la version release. Les fichiers ZIP contiennent le guide et le suivi actualisés."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Assistant de commandes en langage naturel (sf ? / sf ask / sf aide)",
+      "state": "doing",
+      "detail": "Suggestions hors ligne via sf ask, sf aide et le Cockpit. Les actions sur les paquets proposent une simulation. Recettes paramétriques, aperçu de changements de fichiers et moteur IA optionnel restent à réaliser."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Autocomplétion shell (clap_complete) et tests de non-régression visuels",
+      "state": "doing",
+      "detail": "Scripts générés pour zsh, bash, fish et PowerShell. Les formes VF sont intégrées. Les comparaisons de snapshots visuels restent à automatiser."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Cockpit avancé : jauges, sparklines, palette, accents secondaires et erreurs encadrées",
+      "state": "done",
+      "detail": "Jauges CPU, RAM et disque, historique CPU/RAM, palette Ctrl+P, accents secondaires, indicateur de chargement et encadré des vingt dernières lignes de stderr en cas d’échec."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Enchaînements Cockpit (Recherche → Lecture → Diff Git), historique et copie OSC 52",
+      "state": "doing",
+      "detail": "Un fichier s’ouvre depuis l’explorateur et D affiche le diff Git coloré. L’ouverture depuis un résultat de recherche à la ligne exacte, l’historique et la copie OSC 52 restent à réaliser."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "doing",
+      "detail": "Palette de commandes, explorateur cliquable, navigation dans les dossiers, bascule des masqués, réglages langue/thème et fiche À propos. Panneaux complets, options et filtres du moniteur à compléter."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Mode Commandes 100 % VF (sf vf et wrappers shell nala maj / sup)",
+      "state": "doing",
+      "detail": "Modes off, mixte et strict sur les commandes natives. Raccourcis Bash/zsh à charger dans un shell interactif. Les wrappers PowerShell et la bascule VF depuis le Cockpit restent à réaliser."
+    },
+    {
+      "time": "2026-12-06T10:59:12+01:00",
+      "title": "Choix de la langue (sf lang et menu Paramètres)",
+      "state": "doing",
+      "detail": "sf lang fr/en persiste la langue. Les paramètres du Cockpit permettent de basculer immédiatement le menu, la palette et les réglages. Traduction des autres écrans, aides et erreurs à poursuivre."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Initialisation Git et exécution de la CI distante",
+      "state": "doing",
+      "detail": "Antigravity a relu le workflow et confirmé les tests macOS et la compilation croisée Windows. Le déclenchement distant attend un dépôt GitHub."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Distribution Nix (flake.nix), releases multi-OS et Homebrew Tap",
+      "state": "doing",
+      "detail": "Flake Nix et workflow de brouillon de release ajoutés. Validation Nix, premier pipeline GitHub et distribution Homebrew Tap en attente."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Autocomplétion shell (clap_complete) et tests de non-régression visuels",
+      "state": "doing",
+      "detail": "Scripts générés pour zsh, bash, fish et PowerShell. Intégration VF et snapshots visuels à compléter."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Cockpit avancé : jauges, sparklines, palette, accents secondaires et erreurs encadrées",
+      "state": "doing",
+      "detail": "Jauges CPU, RAM et disque, historique CPU/RAM et palette Ctrl+P disponibles. Animation de chargement et encadré stderr à terminer."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Commande sf doctor (diagnostic santé OS, moteurs et configuration)",
+      "state": "doing",
+      "detail": "Contrôle de la configuration et des outils, prévisualisation du plan et consultation des mises à jour Homebrew. Consultation des mises à jour des autres gestionnaires à compléter."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Commande sf info avec épée arabe (Sayf) et fiche système",
+      "state": "done",
+      "detail": "Fiche système et silhouette Sayf disponibles via sf info et À propos dans le Cockpit. Couleurs TrueColor dans le terminal compatible."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Erreurs typées dans la configuration et la détection",
+      "state": "done",
+      "detail": "Les échecs de résolution ou de lecture de la configuration et la lecture d’os-release exposent leurs causes avec des erreurs typées thiserror."
+    },
+    {
+      "time": "2026-12-06T10:51:07+01:00",
+      "title": "Compléments gestionnaires (brew cleanup, replis yay/dnf, recherche parallèle)",
+      "state": "done",
+      "detail": "Le plan macOS inclut brew cleanup. Les replis yay et dnf sont disponibles. La recherche utilise jusqu’à huit travailleurs et écrit chaque résultat sur une ligne complète."
+    },
+    {
+      "time": "2026-12-06T10:35:32+01:00",
+      "title": "Marqueurs Git dans la marge du lecteur sf c",
+      "state": "done",
+      "detail": "Le lecteur marque les ajouts, modifications et suppressions par rapport à HEAD. Disponible dans le terminal, le Cockpit et via sf c --git en redirection. Les 21 tests Rust, Clippy et le parcours en pseudo-terminal passent sur macOS."
+    },
+    {
+      "time": "2026-12-06T10:35:32+01:00",
+      "title": "Vue en arbre (-t), permissions et icônes dans sf l",
+      "state": "done",
+      "detail": "sf l -t affiche les sous-dossiers sans suivre les liens symboliques. Le format détaillé affiche les permissions, les icônes de type et le statut Git. La sortie simple reste disponible."
+    },
+    {
+      "time": "2026-12-06T10:30:12+01:00",
+      "title": "Alias dynamiques [aliases] dans config.toml",
+      "state": "done",
+      "detail": "Alias configurables comme ll = [\"l\", \"-l\"]. Les arguments supplémentaires sont transmis et les commandes intégrées restent prioritaires. Les 21 tests Rust, Clippy et le parcours en pseudo-terminal passent sur macOS."
+    },
+    {
+      "time": "2026-12-06T09:52:14+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "20 tests Rust passent sur macOS après la reprise, ainsi que Clippy et le parcours en pseudo-terminal. Les simulations Homebrew i et rm affichent les plans attendus."
+    },
+    {
+      "time": "2026-12-06T09:52:14+01:00",
+      "title": "Découpage UI (state/render/widgets) et cache LazyLock Syntect",
+      "state": "done",
+      "detail": "Le découpage du Cockpit en state.rs, render.rs et widgets.rs et le cache Syntect ont été vérifiés à la reprise sur macOS. Les 19 tests d’origine et le parcours en pseudo-terminal passent."
+    },
+    {
+      "time": "2026-12-06T09:52:14+01:00",
+      "title": "Commande sf theme pour basculer le thème",
+      "state": "done",
+      "detail": "sf theme affiche le thème actif. Les valeurs obsidian et parchment modifient uniquement le thème et conservent les commentaires, les réglages existants et les liens symboliques."
+    },
+    {
+      "time": "2026-12-06T09:51:02+01:00",
+      "title": "Modèle de configuration commenté",
+      "state": "done",
+      "detail": "Le modèle config.example.toml est disponible à la racine. Son format TOML et son lien depuis le guide ont été vérifiés. Il est inclus dans le script de distribution."
+    },
+    {
+      "time": "2026-12-06T09:49:51+01:00",
+      "title": "Commande sf theme pour basculer le thème",
+      "state": "doing",
+      "detail": "Reprise après la réorganisation du dépôt. Implémentation de la lecture et du changement de thème depuis la CLI, avec conservation du reste de la configuration."
+    },
+    {
+      "time": "2026-12-05T21:37:30+01:00",
+      "title": "Assistant de commandes (sf ? / sf aide) ajouté",
+      "state": "todo",
+      "detail": "Ajout dans docs/PROPOSITIONS_V0.2.md et le suivi du chantier cmd_assistant : moteur hybride (commandes Sayf, recettes paramétriques hors-ligne, pont IA optionnel) avec prévisualisation avant/après et niveau de risque."
+    },
+    {
+      "time": "2026-12-05T21:34:15+01:00",
+      "title": "Idées complémentaires ajoutées à la feuille de route",
+      "state": "todo",
+      "detail": "Ajout dans docs/PROPOSITIONS_V0.2.md et le suivi de 4 chantiers complémentaires : enchaînements Cockpit (Recherche→Lecture→Diff Git, historique récent, copie OSC 52), `sf doctor`, autocomplétion `clap_complete` + snapshots visuels, et `flake.nix` / releases multi-OS."
+    },
+    {
+      "time": "2026-12-05T21:30:35+01:00",
+      "title": "Propositions v0.2+ consignées",
+      "state": "todo",
+      "detail": "Rédaction de docs/PROPOSITIONS_V0.2.md et ajout au suivi des chantiers i18n_lang, cmd_info_sword, mode_vf et cockpit_menus_options (refonte graphique, choix de langue, sf info avec épée arabe, mode VF intégral et sous-menus cliquables)."
+    },
+    {
+      "time": "2026-12-05T21:22:03+01:00",
+      "title": "Découpage UI (state/render/widgets) et cache LazyLock Syntect",
+      "state": "done",
+      "detail": "src/ui/mod.rs scindé en state.rs, render.rs et widgets.rs ; SyntaxSet et ThemeSet passés en LazyLock immuable en lecture seule dans src/modules/files.rs. fmt, clippy (-D warnings), 19 tests et smoke test PTY validés."
+    },
+    {
+      "time": "2026-12-05T21:22:03+01:00",
+      "title": "Réorganisation du dépôt depuis la racine (PARA / GTD)",
+      "state": "done",
+      "detail": "Projet remonté à la racine Sayf/, doublon AGENT.md supprimé, documentation regroupée dans docs/, anciens brouillons archivés/nettoyés, scripts update_docs.py et package.py adaptés."
+    },
+    {
+      "time": "2026-12-05T21:16:40+01:00",
+      "title": "Directives produit, architecture et plan de rangement",
+      "state": "todo",
+      "detail": "Ajout des règles Emotional Design (Don Norman), Hooked (Nir Eyal), organisation PARA/GTD/Atomic Habits et design patterns / singletons dans AGENT.md et CLAUDE.md ; création de RANGEMENT.md à la racine et ajout des chantiers repo_reorg et architecture_patterns dans le suivi."
+    },
+    {
+      "time": "2026-12-05T21:11:30+01:00",
+      "title": "Feuille de route post-v0.1.0",
+      "state": "todo",
+      "detail": "Ajout de 8 chantiers à faire dans le suivi : écarts fonctionnels restants par rapport à AGENT.md (sf theme, [aliases], vue arbre -t et icônes, marqueurs Git dans sf c, Cockpit avancé, compléments gestionnaires, config.example.toml / thiserror) et mise sous Git avec exécution de la CI."
+    },
+    {
+      "time": "2026-12-05T20:35:33+01:00",
+      "title": "Archives et bilan de validation",
+      "state": "done",
+      "detail": "Archives macOS arm64 et sources créées. Intégrité ZIP vérifiée, exécutables extraits lancés avec succès et empreintes SHA-256 produites. Les archives incluent les deux fichiers HTML et le bilan de validation."
+    },
+    {
+      "time": "2026-12-05T20:34:23+01:00",
+      "title": "Archives et bilan de validation",
+      "state": "doing",
+      "detail": "Création des archives macOS arm64 et des sources, avec documentation HTML, bilan de validation et empreintes SHA-256."
+    },
+    {
+      "time": "2026-12-05T20:34:23+01:00",
+      "title": "Compilation de distribution macOS",
+      "state": "done",
+      "detail": "Les exécutables optimisés sf et sayf sont compilés sans avertissement. Le parcours en pseudo-terminal passe sur le binaire release ; les deux simulations Homebrew, le relevé système et la copie brute des fichiers sont validés."
+    },
+    {
+      "time": "2026-12-05T20:33:45+01:00",
+      "title": "Revue finale de l’interface",
+      "state": "done",
+      "detail": "Les deux corrections examinées sont validées avec le verdict ship : mesures accessibles sur les lignes longues et clics des indications de défilement sans effet sur Retour/Pause. Revue fondée sur les captures actualisées et le code."
+    },
+    {
+      "time": "2026-12-05T20:32:48+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "19 tests Rust réussis : 11 tests unitaires et 8 tests d’intégration. Le nouveau test envoie les clics des raccourcis du moniteur dans le véritable gestionnaire de souris et vérifie que seules les actions de la première ligne restent cliquables."
+    },
+    {
+      "time": "2026-12-05T20:31:27+01:00",
+      "title": "Revue finale de l’interface",
+      "state": "doing",
+      "detail": "La lisibilité des longues lignes est validée. La relecture a trouvé un clic mal associé sur les nouveaux raccourcis du pied de page ; correction de la zone cliquable en cours."
+    },
+    {
+      "time": "2026-12-05T20:30:02+01:00",
+      "title": "Lisibilité des longues lignes du moniteur",
+      "state": "done",
+      "detail": "Défilement horizontal et vertical disponible, raccourcis lisibles sur deux lignes. Vérification visuelle et test automatique à 52 × 18 avec de longs noms de volumes et d’interfaces."
+    },
+    {
+      "time": "2026-12-05T20:29:33+01:00",
+      "title": "Exécution native sur Linux",
+      "state": "external",
+      "detail": "Les plans Linux sont testés et la CI est configurée. Docker est installé, mais cette session ne peut pas accéder à son socket ; les tests natifs Linux ne peuvent pas être exécutés ici."
+    },
+    {
+      "time": "2026-12-05T20:29:33+01:00",
+      "title": "Lisibilité des longues lignes du moniteur",
+      "state": "doing",
+      "detail": "Les mesures sont accessibles et le test à 52 × 18 passe. Ajustement final de la présentation des raccourcis sur deux lignes avant relecture."
+    },
+    {
+      "time": "2026-12-05T20:29:11+01:00",
+      "title": "Tests automatiques et terminal réel",
+      "state": "done",
+      "detail": "18 tests Rust réussis, dont le nouveau test à 52 × 18. Le parcours en pseudo-terminal couvre lecture, recherche, souris, exécution factice, annulation, pause, sortie et restauration des réglages."
+    },
+    {
+      "time": "2026-12-05T20:29:11+01:00",
+      "title": "Lisibilité des longues lignes du moniteur",
+      "state": "done",
+      "detail": "Défilement horizontal ajouté au moniteur, avec raccourcis visibles. Un test à 52 × 18 vérifie que les capacités et débits restent accessibles malgré de longs noms de volumes et d’interfaces."
+    },
+    {
+      "time": "2026-12-05T20:28:50+01:00",
+      "title": "Documentation et suivi HTML",
+      "state": "done",
+      "detail": "SUIVI.html et GUIDE.html sont créés, reliés, consultables hors ligne et vérifiés dans le navigateur. Le guide couvre les commandes, la configuration, le Cockpit, les moteurs et la maintenance ; un script maintient les deux fichiers."
+    },
+    {
+      "time": "2026-12-05T20:23:15+01:00",
+      "title": "Documentation et suivi HTML",
+      "state": "doing",
+      "detail": "Les deux fichiers HTML sont créés et reliés entre eux. Vérification du contenu, des liens et de la présentation en cours."
+    }
+  ]
+}

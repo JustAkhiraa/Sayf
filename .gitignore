@@ -1,0 +1,5 @@
+/target/
+/dist/
+/docs/review/
+__pycache__/
+.DS_Store

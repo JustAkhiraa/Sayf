@@ -1,0 +1,18 @@
+╭ Sayf · Cockpit ──────────────────────────────────╮
+│MacOS · Obsidian                                  │
+│                                                  │
+│➜ 1  Mettre à jour                                │
+│  2  Installer                                    │
+│  3  Supprimer                                    │
+│  4  Lister les fichiers                          │
+│  5  Lire un fichier                              │
+│  6  Rechercher                                   │
+│  7  Moniteur système                             │
+│  8  Paramètres                                   │
+│  9  À propos                                     │
+│Mettre à jour                                     │
+│                                                  │
+│Prévisualiser les mises à jour des paquets avant  │
+│[Q] Quitter            [Entrée] Ouvrir            │
+│[Ctrl+P] Palette · [H]                            │
+╰──────────────────────────────────────────────────╯

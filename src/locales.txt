@@ -1,0 +1,109 @@
+# English | Español | Deutsch | Italiano | العربية | Русский | Português | 简体中文 | 日本語
+Update|Actualizar|Aktualisieren|Aggiorna|تحديث|Обновить|Atualizar|更新|更新
+Install|Instalar|Installieren|Installa|تثبيت|Установить|Instalar|安装|インストール
+Remove|Eliminar|Entfernen|Rimuovi|إزالة|Удалить|Remover|移除|削除
+List files|Listar archivos|Dateien auflisten|Elenca file|عرض الملفات|Список файлов|Listar arquivos|列出文件|ファイル一覧
+Read a file|Leer un archivo|Datei lesen|Leggi un file|قراءة ملف|Читать файл|Ler um arquivo|读取文件|ファイルを読む
+Search|Buscar|Suchen|Cerca|بحث|Поиск|Buscar|搜索|検索
+System monitor|Monitor del sistema|Systemmonitor|Monitor di sistema|مراقب النظام|Системный монитор|Monitor do sistema|系统监视器|システムモニター
+Settings|Configuración|Einstellungen|Impostazioni|الإعدادات|Настройки|Configurações|设置|設定
+About|Acerca de|Über Sayf|Informazioni|حول Sayf|О программе|Sobre|关于|バージョン情報
+Language|Idioma|Sprache|Lingua|اللغة|Язык|Idioma|语言|言語
+Theme|Tema|Design|Tema|المظهر|Тема|Tema|主题|テーマ
+French commands|Comandos en francés|Französische Befehle|Comandi in francese|أوامر بالفرنسية|Французские команды|Comandos em francês|法语命令|フランス語コマンド
+Preview package updates before running them.|Revisa las actualizaciones antes de aplicarlas.|Paketaktualisierungen vor der Ausführung prüfen.|Controlla gli aggiornamenti prima di applicarli.|عاين تحديثات الحزم قبل تنفيذها.|Просмотрите обновления перед запуском.|Confira as atualizações antes de aplicá-las.|执行前预览软件包更新。|実行前にパッケージ更新を確認します。
+Install one or more packages with the system package manager.|Instala uno o más paquetes con el gestor del sistema.|Pakete mit der Paketverwaltung des Systems installieren.|Installa uno o più pacchetti con il gestore di sistema.|ثبّت حزمة أو أكثر بمدير حزم النظام.|Установите пакеты через системный менеджер пакетов.|Instale pacotes com o gerenciador do sistema.|使用系统软件包管理器安装软件包。|システムのパッケージマネージャーでインストールします。
+Preview and remove the selected packages.|Revisa y elimina los paquetes seleccionados.|Ausgewählte Pakete prüfen und entfernen.|Controlla e rimuovi i pacchetti selezionati.|عاين الحزم المحددة ثم أزلها.|Просмотрите и удалите выбранные пакеты.|Confira e remova os pacotes selecionados.|预览并移除选中的软件包。|選択したパッケージを確認して削除します。
+Browse file names, sizes and Git status.|Explora los nombres, tamaños y estados de Git.|Dateinamen, Größen und Git-Status anzeigen.|Sfoglia nomi, dimensioni e stato Git.|تصفّح أسماء الملفات وأحجامها وحالة Git.|Просмотрите имена, размеры и статус Git.|Veja nomes, tamanhos e estado no Git.|浏览文件名、大小和 Git 状态。|名前、サイズ、Git の状態を確認します。
+Open a file with line numbers.|Abre un archivo con números de línea.|Datei mit Zeilennummern öffnen.|Apri un file con i numeri di riga.|افتح ملفًا مع أرقام الأسطر.|Откройте файл с номерами строк.|Abra um arquivo com números de linha.|打开文件并显示行号。|行番号付きでファイルを開きます。
+Search names and file contents in the current folder.|Busca en nombres y contenido de la carpeta actual.|Namen und Inhalte im aktuellen Ordner durchsuchen.|Cerca nei nomi e nei contenuti della cartella corrente.|ابحث في أسماء الملفات ومحتوياتها في المجلد الحالي.|Поиск по именам и содержимому в текущей папке.|Busque nos nomes e no conteúdo da pasta atual.|搜索当前文件夹中的文件名和内容。|現在のフォルダーで名前と内容を検索します。
+Monitor CPU, memory, disks and network interfaces.|Supervisa CPU, memoria, discos y red.|CPU, Speicher, Laufwerke und Netzwerk überwachen.|Monitora CPU, memoria, dischi e rete.|راقب المعالج والذاكرة والأقراص والشبكة.|Следите за процессором, памятью, дисками и сетью.|Monitore CPU, memória, discos e rede.|监视处理器、内存、磁盘和网络。|CPU、メモリ、ディスク、ネットワークを監視します。
+Change the Cockpit language and theme.|Cambia el idioma y el tema del panel.|Sprache und Design der Übersicht ändern.|Cambia la lingua e il tema del pannello.|غيّر لغة لوحة التحكم ومظهرها.|Измените язык и тему интерфейса.|Altere o idioma e o tema do painel.|更改界面语言和主题。|画面の言語とテーマを変更します。
+View system and configuration information.|Consulta el sistema y la configuración.|System- und Konfigurationsinformationen anzeigen.|Visualizza le informazioni di sistema e configurazione.|اعرض معلومات النظام والإعدادات.|Просмотрите сведения о системе и конфигурации.|Veja informações do sistema e da configuração.|查看系统和配置信息。|システムと設定の情報を表示します。
+Press Enter or click to open|Pulsa Intro o haz clic para abrir|Eingabetaste drücken oder klicken|Premi Invio o fai clic per aprire|اضغط Enter أو انقر للفتح|Нажмите Enter или щёлкните для открытия|Pressione Enter ou clique para abrir|按回车或点击打开|Enter キーまたはクリックで開く
+[Enter] Open|[Intro] Abrir|[Enter] Öffnen|[Invio] Apri|[Enter] فتح|[Enter] Открыть|[Enter] Abrir|[Enter] 打开|[Enter] 開く
+[Enter] Select|[Intro] Elegir|[Enter] Auswählen|[Invio] Seleziona|[Enter] اختيار|[Enter] Выбрать|[Enter] Selecionar|[Enter] 选择|[Enter] 選択
+[Esc] Back|[Esc] Volver|[Esc] Zurück|[Esc] Indietro|[Esc] رجوع|[Esc] Назад|[Esc] Voltar|[Esc] 返回|[Esc] 戻る
+[Esc] Cancel|[Esc] Cancelar|[Esc] Abbrechen|[Esc] Annulla|[Esc] إلغاء|[Esc] Отмена|[Esc] Cancelar|[Esc] 取消|[Esc] キャンセル
+[Enter] Continue|[Intro] Continuar|[Enter] Weiter|[Invio] Continua|[Enter] متابعة|[Enter] Продолжить|[Enter] Continuar|[Enter] 继续|[Enter] 続行
+[Q] Quit\n[Ctrl+P] Palette|[Q] Salir\n[Ctrl+P] Comandos|[Q] Beenden\n[Ctrl+P] Befehle|[Q] Esci\n[Ctrl+P] Comandi|[Q] خروج\n[Ctrl+P] الأوامر|[Q] Выход\n[Ctrl+P] Команды|[Q] Sair\n[Ctrl+P] Comandos|[Q] 退出\n[Ctrl+P] 命令|[Q] 終了\n[Ctrl+P] コマンド
+Find a command|Buscar un comando|Befehl suchen|Cerca un comando|البحث عن أمر|Поиск команды|Buscar um comando|查找命令|コマンドを探す
+No command found|No se encontró ningún comando|Kein Befehl gefunden|Nessun comando trovato|لم يُعثر على أمر|Команды не найдены|Nenhum comando encontrado|未找到命令|コマンドが見つかりません
+Recent files|Archivos recientes|Letzte Dateien|File recenti|الملفات الأخيرة|Недавние файлы|Arquivos recentes|最近的文件|最近使ったファイル
+Results|Resultados|Ergebnisse|Risultati|النتائج|Результаты|Resultados|结果|結果
+Results · preview limited|Resultados · vista limitada|Ergebnisse · begrenzte Vorschau|Risultati · anteprima limitata|النتائج · معاينة محدودة|Результаты · ограниченный просмотр|Resultados · visualização limitada|结果 · 预览有限|結果 · プレビュー制限あり
+No results|Sin resultados|Keine Ergebnisse|Nessun risultato|لا توجد نتائج|Нет результатов|Sem resultados|无结果|結果なし
+Directory|Carpeta|Ordner|Cartella|مجلد|Папка|Pasta|文件夹|フォルダー
+Directory tree|Árbol de carpetas|Verzeichnisbaum|Albero delle cartelle|شجرة المجلدات|Дерево каталогов|Árvore de pastas|目录树|ディレクトリツリー
+File details|Detalles de archivos|Dateidetails|Dettagli dei file|تفاصيل الملفات|Сведения о файлах|Detalhes dos arquivos|文件详情|ファイルの詳細
+Install packages|Instalar paquetes|Pakete installieren|Installa pacchetti|تثبيت الحزم|Установить пакеты|Instalar pacotes|安装软件包|パッケージをインストール
+Remove packages|Eliminar paquetes|Pakete entfernen|Rimuovi pacchetti|إزالة الحزم|Удалить пакеты|Remover pacotes|移除软件包|パッケージを削除
+List a directory|Listar una carpeta|Ordner auflisten|Elenca una cartella|عرض محتويات مجلد|Содержимое каталога|Listar uma pasta|列出目录|フォルダーの一覧
+Review the commands|Revisar los comandos|Befehle prüfen|Controlla i comandi|مراجعة الأوامر|Проверить команды|Conferir os comandos|检查命令|コマンドを確認
+Dry run|Simulación|Testlauf|Simulazione|محاكاة|Пробный запуск|Simulação|试运行|試行
+Sayf · Terminal utilities in one executable|Sayf · Utilidades de terminal en un solo ejecutable|Sayf · Terminalwerkzeuge in einem Programm|Sayf · Strumenti da terminale in un unico eseguibile|Sayf · أدوات الطرفية في برنامج واحد|Sayf · Терминальные утилиты в одном исполняемом файле|Sayf · Utilitários de terminal em um único executável|Sayf · 集成终端工具|Sayf · ターミナルツールを一つに
+Usage|Uso|Aufruf|Uso|الاستخدام|Использование|Uso|用法|使い方
+Commands|Comandos|Befehle|Comandi|الأوامر|Команды|Comandos|命令|コマンド
+COMMAND|COMANDO|BEFEHL|COMANDO|أمر|КОМАНДА|COMANDO|命令|コマンド
+Arguments|Argumentos|Argumente|Argomenti|الوسائط|Аргументы|Argumentos|参数|引数
+Options|Opciones|Optionen|Opzioni|الخيارات|Параметры|Opções|选项|オプション
+Print help|Mostrar la ayuda|Hilfe anzeigen|Mostra la guida|عرض المساعدة|Показать справку|Mostrar ajuda|显示帮助|ヘルプを表示
+Print version|Mostrar la versión|Version anzeigen|Mostra la versione|عرض الإصدار|Показать версию|Mostrar versão|显示版本|バージョンを表示
+Print this message or the help of the given subcommand(s)|Mostrar la ayuda general o la de un comando|Allgemeine Hilfe oder Hilfe zu einem Befehl anzeigen|Mostra la guida generale o quella di un comando|عرض المساعدة العامة أو مساعدة أمر محدد|Показать общую справку или справку по команде|Mostrar a ajuda geral ou de um comando|显示总帮助或指定命令的帮助|全体または指定コマンドのヘルプを表示
+possible values|valores posibles|mögliche Werte|valori possibili|القيم الممكنة|допустимые значения|valores possíveis|可用值|指定可能な値
+default|predeterminado|Standardwert|valore predefinito|القيمة الافتراضية|по умолчанию|padrão|默认值|既定値
+aliases|alias|Aliasse|alias|أسماء بديلة|псевдонимы|aliases|别名|別名
+Suggest a Sayf command or preview a file operation|Sugiere un comando o previsualiza una operación con archivos|Befehl vorschlagen oder eine Dateioperation in der Vorschau anzeigen|Suggerisce un comando o mostra l’anteprima di un’operazione sui file|اقتراح أمر أو معاينة عملية على الملفات|Предложить команду или просмотреть файловую операцию|Sugere um comando ou mostra a prévia de uma operação em arquivos|建议命令或预览文件操作|コマンドの提案やファイル操作のプレビュー
+Configure French command names|Configura los nombres de comandos en francés|Französische Befehlsnamen konfigurieren|Configura i nomi dei comandi in francese|ضبط أسماء الأوامر بالفرنسية|Настроить французские имена команд|Configura os nomes de comandos em francês|配置法语命令名称|フランス語のコマンド名を設定
+Show system and configuration information|Muestra el sistema y la configuración|System und Konfiguration anzeigen|Mostra il sistema e la configurazione|عرض معلومات النظام والإعدادات|Показать сведения о системе и настройках|Mostra o sistema e a configuração|显示系统和配置信息|システムと設定の情報を表示
+Check tools and the update plan|Comprueba las herramientas y el plan de actualización|Werkzeuge und Aktualisierungsplan prüfen|Verifica gli strumenti e il piano di aggiornamento|فحص الأدوات وخطة التحديث|Проверить инструменты и план обновления|Verifica as ferramentas e o plano de atualização|检查工具和更新计划|ツールと更新計画を確認
+Generate shell completions|Genera el autocompletado del intérprete|Shell-Vervollständigung erzeugen|Genera il completamento della shell|إنشاء إكمال تلقائي للصدفة|Создать автодополнение для оболочки|Gera o preenchimento automático do shell|生成 Shell 补全|シェル補完を生成
+Show or set the interface language|Muestra o cambia el idioma de la interfaz|Sprache anzeigen oder ändern|Mostra o imposta la lingua dell’interfaccia|عرض لغة الواجهة أو تغييرها|Показать или изменить язык интерфейса|Mostra ou altera o idioma da interface|显示或设置界面语言|表示言語を確認または設定
+Show or set the color theme|Muestra o cambia el tema de color|Farbschema anzeigen oder ändern|Mostra o imposta il tema dei colori|عرض سمة الألوان أو تغييرها|Показать или изменить цветовую тему|Mostra ou altera o tema de cores|显示或设置配色主题|配色テーマを確認または設定
+Update packages on this platform|Actualiza los paquetes del sistema|Pakete des Systems aktualisieren|Aggiorna i pacchetti di sistema|تحديث حزم النظام|Обновить пакеты системы|Atualiza os pacotes do sistema|更新系统软件包|システムのパッケージを更新
+Search file names and contents|Busca nombres y contenido de archivos|Dateinamen und Inhalte durchsuchen|Cerca nei nomi e nei contenuti dei file|البحث في أسماء الملفات ومحتوياتها|Поиск по именам и содержимому файлов|Busca nomes e conteúdo de arquivos|搜索文件名和内容|ファイル名と内容を検索
+Show system activity|Muestra la actividad del sistema|Systemaktivität anzeigen|Mostra l’attività di sistema|عرض نشاط النظام|Показать активность системы|Mostra a atividade do sistema|显示系统活动|システムの動作状況を表示
+Show the plan without executing commands|Muestra el plan sin ejecutar comandos|Plan ohne Befehlsausführung anzeigen|Mostra il piano senza eseguire comandi|عرض الخطة دون تنفيذ الأوامر|Показать план без выполнения команд|Mostra o plano sem executar comandos|显示计划而不执行命令|コマンドを実行せずに計画を表示
+Show the package manager output|Muestra la salida del gestor de paquetes|Ausgabe der Paketverwaltung anzeigen|Mostra l’output del gestore dei pacchetti|عرض مخرجات مدير الحزم|Показать вывод менеджера пакетов|Mostra a saída do gerenciador de pacotes|显示软件包管理器的输出|パッケージマネージャーの出力を表示
+Include hidden entries|Incluye elementos ocultos|Versteckte Einträge einbeziehen|Includi elementi nascosti|تضمين العناصر المخفية|Включить скрытые элементы|Inclui entradas ocultas|包括隐藏项目|隠し項目を含める
+Show sizes, types and Git status|Muestra tamaños, tipos y estado de Git|Größe, Typ und Git-Status anzeigen|Mostra dimensioni, tipi e stato Git|عرض الأحجام والأنواع وحالة Git|Показать размеры, типы и статус Git|Mostra tamanhos, tipos e estado no Git|显示大小、类型和 Git 状态|サイズ、種類、Git の状態を表示
+Display files and folders as a tree|Muestra archivos y carpetas en un árbol|Dateien und Ordner als Baum anzeigen|Mostra file e cartelle ad albero|عرض الملفات والمجلدات على شكل شجرة|Показать файлы и папки в виде дерева|Mostra arquivos e pastas em árvore|以树形显示文件和文件夹|ファイルとフォルダーをツリー表示
+Show line numbers|Muestra los números de línea|Zeilennummern anzeigen|Mostra i numeri di riga|عرض أرقام الأسطر|Показать номера строк|Mostra números de linha|显示行号|行番号を表示
+Copy the original bytes|Copia los bytes originales|Originalbytes kopieren|Copia i byte originali|نسخ البايتات الأصلية|Копировать исходные байты|Copia os bytes originais|复制原始字节|元のバイト列をコピー
+Show changes from the last Git commit|Muestra los cambios desde el último commit de Git|Änderungen seit dem letzten Git-Commit anzeigen|Mostra le modifiche dall’ultimo commit Git|عرض التغييرات منذ آخر إيداع في Git|Показать изменения после последнего коммита Git|Mostra alterações desde o último commit do Git|显示自上次 Git 提交以来的更改|最新の Git コミットからの変更を表示
+Syntax colors (NO_COLOR takes precedence)|Colores de sintaxis (NO_COLOR tiene prioridad)|Syntaxfarben (NO_COLOR hat Vorrang)|Colori della sintassi (NO_COLOR ha la precedenza)|ألوان الصيغة (الأولوية لـ NO_COLOR)|Подсветка синтаксиса (приоритет у NO_COLOR)|Cores da sintaxe (NO_COLOR tem prioridade)|语法配色（NO_COLOR 优先）|構文の配色（NO_COLOR が優先）
+Ignore letter case|Ignora mayúsculas y minúsculas|Groß-/Kleinschreibung ignorieren|Ignora maiuscole e minuscole|تجاهل حالة الأحرف|Игнорировать регистр|Ignora maiúsculas e minúsculas|忽略大小写|大文字と小文字を区別しない
+Print a single snapshot|Muestra una sola captura|Einzelne Momentaufnahme ausgeben|Mostra una singola rilevazione|عرض لقطة واحدة|Вывести один снимок|Mostra uma única captura|输出一次状态快照|スナップショットを一度だけ出力
+Refresh interval in milliseconds|Intervalo de actualización en milisegundos|Aktualisierungsintervall in Millisekunden|Intervallo di aggiornamento in millisecondi|فاصل التحديث بالمللي ثانية|Интервал обновления в миллисекундах|Intervalo de atualização em milissegundos|刷新间隔（毫秒）|更新間隔（ミリ秒）
+Check for available package updates|Busca actualizaciones de paquetes|Verfügbare Paketaktualisierungen prüfen|Verifica gli aggiornamenti dei pacchetti|التحقق من تحديثات الحزم|Проверить доступные обновления пакетов|Verifica atualizações de pacotes|检查可用的软件包更新|利用可能なパッケージ更新を確認
+Directory to inspect for a file preview|Carpeta que se examinará para la vista previa|Ordner für die Dateivorschau|Cartella da esaminare per l’anteprima|المجلد المطلوب فحصه للمعاينة|Каталог для предварительного просмотра|Pasta para examinar na visualização|要预览的目录|プレビュー対象のフォルダー
+Prefix for chronological renaming|Prefijo para renombrar por orden cronológico|Präfix für chronologisches Umbenennen|Prefisso per la rinomina cronologica|بادئة لإعادة التسمية زمنيًا|Префикс для хронологического переименования|Prefixo para renomear em ordem cronológica|按时间重命名的前缀|日時順の名前変更に使う接頭辞
+Regular expression applied to file names|Expresión regular aplicada a los nombres de archivos|Regulärer Ausdruck für Dateinamen|Espressione regolare applicata ai nomi dei file|تعبير نمطي لأسماء الملفات|Регулярное выражение для имён файлов|Expressão regular aplicada aos nomes de arquivos|用于匹配文件名的正则表达式|ファイル名に適用する正規表現
+· disabled| · desactivado| · deaktiviert| · disattivato| · معطل| · отключено| · desativado| · 已禁用| · 無効
+[Enter] Read\n[Y] Copy|[Intro] Leer\n[Y] Copiar|[Enter] Lesen\n[Y] Kopieren|[Invio] Leggi\n[Y] Copia|[Enter] قراءة\n[Y] نسخ|[Enter] Читать\n[Y] Копировать|[Enter] Ler\n[Y] Copiar|[Enter] 读取\n[Y] 复制|[Enter] 読む\n[Y] コピー
+[Esc] Back\n[⌫] Parent|[Esc] Volver\n[⌫] Carpeta superior|[Esc] Zurück\n[⌫] Übergeordnet|[Esc] Indietro\n[⌫] Cartella superiore|[Esc] رجوع\n[⌫] المجلد الأعلى|[Esc] Назад\n[⌫] Вверх|[Esc] Voltar\n[⌫] Pasta superior|[Esc] 返回\n[⌫] 上一级|[Esc] 戻る\n[⌫] 親フォルダー
+[↑↓←→] Scroll\n[Y] Copy|[↑↓←→] Desplazar\n[Y] Copiar|[↑↓←→] Scrollen\n[Y] Kopieren|[↑↓←→] Scorri\n[Y] Copia|[↑↓←→] تمرير\n[Y] نسخ|[↑↓←→] Прокрутка\n[Y] Копировать|[↑↓←→] Rolar\n[Y] Copiar|[↑↓←→] 滚动\n[Y] 复制|[↑↓←→] スクロール\n[Y] コピー
+Reading…\nPress Esc to cancel.|Leyendo…\nPulsa Esc para cancelar.|Wird gelesen…\nEsc zum Abbrechen.|Lettura…\nPremi Esc per annullare.|جارٍ القراءة…\nاضغط Esc للإلغاء.|Чтение…\nНажмите Esc для отмены.|Lendo…\nPressione Esc para cancelar.|正在读取…\n按 Esc 取消。|読み込み中…\nEsc キーでキャンセル。
+No files selected.|No se seleccionaron archivos.|Keine Dateien ausgewählt.|Nessun file selezionato.|لم تُحدّد أي ملفات.|Файлы не выбраны.|Nenhum arquivo selecionado.|未选择文件。|ファイルが選択されていません。
+[O] Execute|[O] Ejecutar|[O] Ausführen|[O] Esegui|[O] تنفيذ|[O] Выполнить|[O] Executar|[O] 执行|[O] 実行
+[O] Preview|[O] Simular|[O] Vorschau|[O] Simula|[O] معاينة|[O] Предпросмотр|[O] Simular|[O] 预览|[O] プレビュー
+System · paused|Sistema · en pausa|System · pausiert|Sistema · in pausa|النظام · متوقف مؤقتًا|Система · пауза|Sistema · em pausa|系统 · 已暂停|システム · 一時停止
+System · live|Sistema · en directo|System · live|Sistema · in tempo reale|النظام · مباشر|Система · в реальном времени|Sistema · ao vivo|系统 · 实时|システム · ライブ
+Sampling the CPU…|Midiendo la CPU…|CPU wird gemessen…|Misurazione CPU…|جارٍ قياس المعالج…|Измерение загрузки ЦП…|Medindo a CPU…|正在采样 CPU…|CPU を測定中…
+Memory|Memoria|Speicher|Memoria|الذاكرة|Память|Memória|内存|メモリ
+Uptime|Tiempo de actividad|Betriebszeit|Tempo di attività|مدة التشغيل|Время работы|Tempo de atividade|运行时间|稼働時間
+cores|núcleos|Kerne|core|أنوية|ядер|núcleos|核心|コア
+All|Todo|Alle|Tutto|الكل|Всё|Tudo|全部|すべて
+Disks|Discos|Laufwerke|Dischi|الأقراص|Диски|Discos|磁盘|ディスク
+Network|Red|Netzwerk|Rete|الشبكة|Сеть|Rede|网络|ネットワーク
+DISKS · used / capacity|DISCOS · uso / capacidad|LAUFWERKE · belegt / Kapazität|DISCHI · usato / capacità|الأقراص · المستخدم / السعة|ДИСКИ · занято / ёмкость|DISCOS · uso / capacidade|磁盘 · 已用 / 容量|ディスク · 使用量 / 容量
+NETWORK · received / sent per second|RED · recepción / envío por segundo|NETZWERK · empfangen / gesendet pro Sekunde|RETE · ricezione / invio al secondo|الشبكة · استقبال / إرسال في الثانية|СЕТЬ · получено / отправлено в секунду|REDE · recebido / enviado por segundo|网络 · 每秒接收 / 发送|ネットワーク · 毎秒の受信 / 送信
+No volumes available|No hay volúmenes disponibles|Keine Laufwerke verfügbar|Nessun volume disponibile|لا توجد وحدات تخزين متاحة|Нет доступных томов|Nenhum volume disponível|没有可用卷|利用可能なボリュームはありません
+No interfaces available|No hay interfaces disponibles|Keine Schnittstellen verfügbar|Nessuna interfaccia disponibile|لا توجد واجهات متاحة|Нет доступных интерфейсов|Nenhuma interface disponível|没有可用接口|利用可能なインターフェースはありません
+Enter a value to continue.|Introduce un valor para continuar.|Gib einen Wert ein, um fortzufahren.|Inserisci un valore per continuare.|أدخل قيمة للمتابعة.|Введите значение для продолжения.|Digite um valor para continuar.|请输入值以继续。|続行するには値を入力してください。
+Describe an action, for example: show RAM|Describe una acción, por ejemplo: ver la RAM|Beschreibe eine Aktion, z. B. RAM anzeigen|Descrivi un’azione, ad esempio: mostra la RAM|صف إجراءً، مثل عرض الذاكرة|Опишите действие, например: показать память|Descreva uma ação, por exemplo: mostrar a RAM|描述要执行的操作，例如查看内存|操作を入力してください。例: メモリを表示
+Select a file tracked by Git.|Selecciona un archivo bajo seguimiento de Git.|Wähle eine von Git verfolgte Datei.|Seleziona un file tracciato da Git.|حدد ملفًا يتتبعه Git.|Выберите файл, отслеживаемый Git.|Selecione um arquivo rastreado pelo Git.|请选择 Git 跟踪的文件。|Git が追跡するファイルを選択してください。
+Space-separated package names, for example: ripgrep fd|Nombres de paquetes separados por espacios, como ripgrep fd|Paketnamen mit Leerzeichen trennen, z. B. ripgrep fd|Nomi separati da spazi, ad esempio ripgrep fd|أسماء الحزم مفصولة بمسافات، مثل ripgrep fd|Имена пакетов через пробел, например ripgrep fd|Nomes de pacotes separados por espaços, como ripgrep fd|软件包名称以空格分隔，例如 ripgrep fd|パッケージ名を空白で区切ります。例: ripgrep fd
+Directory path. Leave empty for the current directory.|Ruta de la carpeta. Déjala vacía para usar la actual.|Ordnerpfad. Leer lassen für den aktuellen Ordner.|Percorso della cartella. Lascia vuoto per usare quella corrente.|مسار المجلد. اتركه فارغًا لاستخدام المجلد الحالي.|Путь к папке. Оставьте пустым для текущей папки.|Caminho da pasta. Deixe em branco para usar a atual.|文件夹路径。留空使用当前文件夹。|フォルダーのパス。空欄なら現在のフォルダーを使用します。
+File path. Spaces are part of the path.|Ruta del archivo. Los espacios forman parte de la ruta.|Dateipfad. Leerzeichen gehören zum Pfad.|Percorso del file. Gli spazi fanno parte del percorso.|مسار الملف. المسافات جزء من المسار.|Путь к файлу. Пробелы — часть пути.|Caminho do arquivo. Espaços fazem parte do caminho.|文件路径。空格是路径的一部分。|ファイルのパス。空白もパスに含まれます。
+Regular expression. Search the current directory, excluding hidden files.|Expresión regular. Busca en la carpeta actual, salvo archivos ocultos.|Regulärer Ausdruck. Aktuellen Ordner ohne versteckte Dateien durchsuchen.|Espressione regolare. Cerca nella cartella corrente, esclusi i file nascosti.|تعبير نمطي للبحث في المجلد الحالي دون الملفات المخفية.|Регулярное выражение для поиска в текущей папке, кроме скрытых файлов.|Expressão regular na pasta atual, exceto arquivos ocultos.|正则表达式。在当前文件夹中搜索，排除隐藏文件。|正規表現で現在のフォルダーを検索します。隠しファイルは除外されます。

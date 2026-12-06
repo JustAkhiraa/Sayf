@@ -1,0 +1,21 @@
+# Modèle de ~/.config/sayf/config.toml
+# Sous Windows, utiliser %USERPROFILE%\.config\sayf\config.toml.
+# Un XDG_CONFIG_HOME absolu remplace le dossier de base.
+
+# Valeurs disponibles : obsidian (sombre) et parchment (clair).
+theme = "obsidian"
+lang = "fr"
+vf_mode = "off"
+
+[modules]
+pkg = true
+files = true
+search = true
+sys = true
+
+[packages]
+# NixOS uniquement. Chemin absolu du flake utilisé par sf u.
+# nix_flake = "/etc/nixos"
+# Les commandes intégrées restent prioritaires sur les raccourcis.
+[aliases]
+ll = ["l", "-l"]

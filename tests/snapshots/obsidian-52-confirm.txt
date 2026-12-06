@@ -1,0 +1,18 @@
+╭ Sayf · Cockpit ──────────────────────────────────╮
+│MacOS · Obsidian                                  │
+│                                                  │
+│                                                  │
+│3 [ ] Simulation         4 [x] Détails            │
+│Vérifier les commandes                            │
+│                                                  │
+│➜ Installer les paquets                           │
+│  "brew" ["install", "--", "ripgrep", "fd"]       │
+│                                                  │
+│Ces commandes modifieront les paquets.            │
+│O : exécuter · Échap : annuler · flèches : défiler│
+│                                                  │
+│                                                  │
+│                                                  │
+│[Échap] Annuler        [O] Exécuter               │
+│                                                  │
+╰──────────────────────────────────────────────────╯
