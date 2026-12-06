@@ -225,6 +225,7 @@ def cockpit(expect, send):
     expect('Simulation · aucune modification')
     expect('➜ 1/1')
     send(b'\x1b')
+    expect('Vérifier les commandes')
     expect('[O] Simuler')
     send(b'3')
     expect('[O] Exécuter')
