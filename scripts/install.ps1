@@ -18,9 +18,29 @@
         }
         $zip = Join-Path $temp $archive
         Invoke-WebRequest -UseBasicParsing "$base/download/v$version/$archive" -OutFile $zip -TimeoutSec 120
-        if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $digest) { throw 'SHA-256 mismatch.' }
-        Expand-Archive -LiteralPath $zip -DestinationPath $temp
-        $dir = Join-Path $temp ([IO.Path]::GetFileNameWithoutExtension($archive))
+        $sha = [Security.Cryptography.SHA256]::Create()
+        $stream = [IO.File]::OpenRead($zip)
+        try {
+            $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+        } finally {
+            $stream.Dispose()
+            $sha.Dispose()
+        }
+        if ($actual -ne $digest) { throw 'SHA-256 mismatch.' }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $prefix = [IO.Path]::GetFileNameWithoutExtension($archive)
+        $dir = Join-Path $temp $prefix
+        [IO.Directory]::CreateDirectory($dir) | Out-Null
+        $bundle = [IO.Compression.ZipFile]::OpenRead($zip)
+        try {
+            foreach ($exe in 'sf.exe','sayf.exe') {
+                $entry = $bundle.GetEntry("$prefix/$exe")
+                if (-not $entry) { throw "Missing $exe" }
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $dir $exe))
+            }
+        } finally {
+            $bundle.Dispose()
+        }
         $check = & (Join-Path $dir 'sf.exe') --version
         if ($LASTEXITCODE -ne 0 -or ($check -split ' ')[-1] -ne $version) { throw 'Invalid Sayf version.' }
         $moved = @()
