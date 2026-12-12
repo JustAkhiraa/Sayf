@@ -5,8 +5,8 @@ use super::{
     widgets::{render_footer, rounded_block, safe_text, section_block, shell_block, tail_input},
 };
 use crate::{
-    config::{Config, Lang, Module, Theme},
-    modules::{pkg::PlanOption, sys},
+    config::{Config, Lang, Module},
+    modules::pkg::PlanOption,
     os::Host,
 };
 use ratatui::{
@@ -14,16 +14,12 @@ use ratatui::{
     layout::{Constraint, Layout, Rect},
     style::{Modifier, Style},
     text::{Line, Span, Text},
-    widgets::{LineGauge, List, ListItem, Paragraph, Sparkline, Wrap},
+    widgets::{List, ListItem, Paragraph, Wrap},
 };
 
 pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Config) {
     let theme = match &app.view {
-        View::Themes(selection) => selection
-            .selected()
-            .and_then(|index| Theme::ALL.get(index))
-            .copied()
-            .unwrap_or(config.theme),
+        View::Themes(picker) => picker.preview(),
         _ => config.theme,
     };
     let palette = Palette::from_theme(theme);
@@ -105,7 +101,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             ""
         }
     });
-    if !description.is_empty() {
+    if !description.is_empty() && !matches!(app.view, View::System(_)) {
         header_lines.push(Line::from(description));
     }
     if matches!(app.view, View::Menu)
@@ -370,25 +366,14 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 lang.text("[Entrée] Modifier", "[Enter] Change"),
             )
         }
-        View::Themes(selection) => {
-            let block = section_block(
-                lang.text(" Thèmes · aperçu ", " Themes · preview "),
-                &palette,
-            );
-            let area = block.inner(body);
-            app.themes_area = area;
-            frame.render_widget(block, body);
-            let entries = Theme::ALL.map(|entry| ListItem::new(entry.label(lang)));
-            frame.render_stateful_widget(
-                List::new(entries)
-                    .highlight_symbol("› ")
-                    .highlight_style(accent.add_modifier(Modifier::BOLD | Modifier::REVERSED)),
-                area,
-                selection,
-            );
+        View::Themes(picker) => {
+            app.themes_area = picker.draw(frame, body, config.theme, lang, &palette);
             (
                 lang.text("[Échap] Annuler\n[↑↓] Aperçu", "[Esc] Cancel\n[↑↓] Preview"),
-                lang.text("[Entrée] Appliquer", "[Enter] Apply"),
+                lang.text(
+                    "[Entrée] Appliquer\n[←→] Filtrer",
+                    "[Enter] Apply\n[←→] Filter",
+                ),
             )
         }
         View::Favorites(selection) => {
@@ -858,7 +843,11 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                             Paragraph::new(format!(
                                 "{} [{mark}] {}",
                                 index + 1,
-                                option.label(lang)
+                                if option == PlanOption::Secondary && plan.mac_tasks().is_some() {
+                                    "Mac App Store"
+                                } else {
+                                    option.label(lang)
+                                }
                             ))
                             .style(accent),
                             rect,
@@ -887,96 +876,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 ..header
             };
             app.system_controls = controls;
-            let [interval, filter] =
-                Layout::horizontal([Constraint::Fill(1), Constraint::Fill(1)]).areas(controls);
-            frame.render_widget(
-                Paragraph::new(format!("[I] {} ms", system.interval.as_millis())).style(accent),
-                interval,
-            );
-            frame.render_widget(
-                Paragraph::new(format!("[F] {}", system.section.label(lang))).style(accent),
-                filter,
-            );
-            let mut measures = body;
-            if matches!(system.section, sys::Section::All | sys::Section::Core)
-                && body.width >= 64
-                && body.height >= 10
-                && let Some(snapshot) = &system.snapshot
-            {
-                let [graphs, rest] =
-                    Layout::vertical([Constraint::Length(3), Constraint::Min(1)]).areas(body);
-                measures = rest;
-                let [gauges, histories] =
-                    Layout::horizontal([Constraint::Percentage(59), Constraint::Percentage(41)])
-                        .areas(graphs);
-                let meter_areas: [Rect; 3] =
-                    Layout::vertical([Constraint::Length(1); 3]).areas(gauges);
-                let memory = sys::percent(snapshot.memory_used, snapshot.memory_total);
-                let disks = snapshot
-                    .disks
-                    .iter()
-                    .map(|disk| sys::percent(disk.used, disk.total))
-                    .max();
-                let metrics = [
-                    ("CPU", Some(snapshot.cpu.clamp(0.0, 100.0) as u64)),
-                    ("RAM", Some(memory)),
-                    ("Disque max", disks),
-                ];
-                let graph_style = Style::default().fg(palette.secondary);
-                for ((name, value), area) in metrics.into_iter().zip(meter_areas) {
-                    let label = value.map_or_else(
-                        || format!("{name} · —"),
-                        |value| format!("{name} · {value}%"),
-                    );
-                    frame.render_widget(
-                        LineGauge::default()
-                            .label(label)
-                            .ratio(value.unwrap_or_default() as f64 / 100.0)
-                            .filled_style(graph_style),
-                        area,
-                    );
-                }
-                let [legend, cpu, memory] =
-                    Layout::vertical([Constraint::Length(1); 3]).areas(histories);
-                frame.render_widget(
-                    Paragraph::new("Historique CPU / RAM").style(graph_style),
-                    legend,
-                );
-                for (area, history) in
-                    [(cpu, &system.cpu_history), (memory, &system.memory_history)]
-                {
-                    let samples = history
-                        .iter()
-                        .skip(history.len().saturating_sub(usize::from(area.width)))
-                        .copied()
-                        .collect::<Vec<_>>();
-                    frame.render_widget(
-                        Sparkline::default()
-                            .data(&samples)
-                            .max(100)
-                            .style(graph_style),
-                        area,
-                    );
-                }
-            }
-            let text = system.snapshot.as_ref().map_or_else(
-                || {
-                    lang.text("Mesure du CPU en cours…", "Sampling the CPU…")
-                        .into()
-                },
-                |snapshot| snapshot.lines(system.section, lang).join("\n"),
-            );
-            let status = if system.paused {
-                lang.text(" Système · en pause ", " System · paused ")
-            } else {
-                lang.text(" Système · en direct ", " System · live ")
-            };
-            frame.render_widget(
-                Paragraph::new(text)
-                    .block(section_block(status, &palette))
-                    .scroll((system.scroll, system.horizontal)),
-                measures,
-            );
+            super::monitor::draw(frame, controls, body, system, lang, &palette);
             (
                 if app.standalone {
                     "[Échap] Quitter\n[↑↓] Défiler"

@@ -500,9 +500,10 @@ fn highlight(
 ) -> Result<()> {
     let syntaxes = &*SYNTAXES;
     let themes = &*THEMES;
-    let name = match theme {
-        Theme::Obsidian | Theme::Contrast | Theme::Mono => "base16-ocean.dark",
-        Theme::Parchment => "InspiredGitHub",
+    let name = if theme.is_light() {
+        "InspiredGitHub"
+    } else {
+        "base16-ocean.dark"
     };
     let theme = themes
         .themes

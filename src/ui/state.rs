@@ -243,7 +243,7 @@ pub(super) enum View {
     Catalog,
     Menu,
     Settings,
-    Themes(ListState),
+    Themes(super::theme::Picker),
     Languages(ListState),
     Favorites(ListState),
     Explorer(Explorer),
@@ -940,11 +940,9 @@ impl App {
                 let View::Themes(selection) = &mut self.view else {
                     return Decision::Continue;
                 };
-                let index = selection.offset() + usize::from(mouse.row - self.themes_area.y);
-                if index >= Theme::ALL.len() {
+                if !selection.click(mouse.row - self.themes_area.y) {
                     return Decision::Continue;
                 }
-                selection.select(Some(index));
                 Some(KeyCode::Enter)
             }
             MouseEventKind::Down(MouseButton::Left) if self.favorites_area.contains(position) => {
@@ -1325,29 +1323,19 @@ impl App {
                     );
                 }
                 KeyCode::Char('t' | 'T') => {
-                    let index = Theme::ALL
-                        .iter()
-                        .position(|theme| theme.name() == config.theme.name());
-                    self.view = View::Themes(ListState::default().with_selected(index));
+                    self.view = View::Themes(super::theme::Picker::new(config.theme, config.lang));
                 }
                 KeyCode::Char('g' | 'G') => return Decision::SetGuided(!config.guided),
                 _ => {}
             },
-            View::Themes(selection) => match key.code {
-                KeyCode::Up => selection.select_previous(),
-                KeyCode::Down => selection.select_next(),
-                KeyCode::Enter => {
-                    if let Some(theme) = selection
-                        .selected()
-                        .and_then(|index| Theme::ALL.get(index))
-                        .copied()
-                    {
-                        self.view = View::Settings;
-                        return Decision::SetTheme(theme);
-                    }
+            View::Themes(picker) => {
+                if key.code == KeyCode::Enter {
+                    let theme = picker.preview();
+                    self.view = View::Settings;
+                    return Decision::SetTheme(theme);
                 }
-                _ => {}
-            },
+                picker.navigate(key.code, config.lang)
+            }
             View::Favorites(selection) => match key.code {
                 KeyCode::Up => selection.select_previous(),
                 KeyCode::Down => selection.select_next(),

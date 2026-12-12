@@ -5,33 +5,67 @@ pub fn color_enabled(tty: bool) -> bool {
     tty && !std::env::var_os("NO_COLOR").is_some_and(|value| !value.is_empty())
 }
 
+pub fn truecolor() -> bool {
+    std::env::var("COLORTERM").is_ok_and(|value| matches!(value.as_str(), "truecolor" | "24bit"))
+}
+
+// Use the xterm colour cube on terminals without 24-bit colour.
+pub fn indexed([r, g, b]: [u8; 3]) -> u8 {
+    fn level(v: u8) -> u8 {
+        if v < 48 {
+            0
+        } else if v < 115 {
+            1
+        } else {
+            (v - 35) / 40
+        }
+    }
+    if r.abs_diff(g) <= 12 && g.abs_diff(b) <= 12 && (8..=238).contains(&g) {
+        232 + (g - 3) / 10
+    } else {
+        16 + 36 * level(r) + 6 * level(g) + level(b)
+    }
+}
+
+pub fn rgb(value: u32) -> [u8; 3] {
+    let [_, r, g, b] = value.to_be_bytes();
+    [r, g, b]
+}
+
 pub enum Ink {
     Accent,
     Success,
+    Error,
 }
 
 pub fn paint(text: impl fmt::Display, ink: Ink, theme: Option<Theme>) -> impl fmt::Display {
-    let style = match (ink, theme) {
-        (_, None | Some(Theme::Mono)) => "",
-        (Ink::Accent, Some(Theme::Contrast)) => "\x1b[1;93m",
-        (Ink::Success, Some(Theme::Contrast)) => "\x1b[1;96m",
-        (Ink::Accent, Some(Theme::Obsidian)) => "\x1b[1;38;5;117m",
-        (Ink::Accent, Some(Theme::Parchment)) => "\x1b[1;38;5;25m",
-        (Ink::Success, Some(Theme::Obsidian)) => "\x1b[1;38;5;114m",
-        (Ink::Success, Some(Theme::Parchment)) => "\x1b[1;38;5;28m",
-    };
-    let reset = if style.is_empty() { "" } else { "\x1b[0m" };
-    Painted { text, style, reset }
+    Painted { text, ink, theme }
 }
 
 struct Painted<T> {
     text: T,
-    style: &'static str,
-    reset: &'static str,
+    ink: Ink,
+    theme: Option<Theme>,
 }
 
 impl<T: fmt::Display> fmt::Display for Painted<T> {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(out, "{}{}{}", self.style, self.text, self.reset)
+        let Some(theme) = self.theme.filter(|theme| theme.allows_color()) else {
+            return self.text.fmt(out);
+        };
+        let [r, g, b] = rgb(match self.ink {
+            Ink::Accent => theme.colors()[3],
+            Ink::Success if theme == Theme::Contrast => 0x66ffff,
+            Ink::Success if theme.is_light() => 0x12613e,
+            Ink::Success => 0x70e2ae,
+            Ink::Error if theme.is_light() => 0x991b1b,
+            Ink::Error => 0xff928c,
+        });
+        if truecolor() {
+            write!(out, "\x1b[1;38;2;{r};{g};{b}m")?;
+        } else {
+            write!(out, "\x1b[1;38;5;{}m", indexed([r, g, b]))?;
+        }
+        write!(out, "{}\x1b[0m", self.text)
     }
 }

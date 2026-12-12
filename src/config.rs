@@ -101,39 +101,175 @@ impl Lang {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, clap::ValueEnum)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Family {
+    Dark,
+    Light,
+    Accessible,
+}
+
+impl Family {
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Dark => lang.text("Sombre", "Dark"),
+            Self::Light => lang.text("Clair", "Light"),
+            Self::Accessible => lang.text("Contraste", "Contrast"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub enum Theme {
     #[default]
     Obsidian,
+    Aurora,
+    Boreal,
+    Cobalt,
+    Ember,
+    Forest,
+    Midnight,
+    Orchid,
+    Plum,
     Parchment,
+    Linen,
+    Glacier,
+    Mint,
+    Petal,
+    Lavender,
+    Sand,
     Contrast,
+    Snow,
+    Amber,
     Mono,
 }
 
 impl Theme {
-    pub const ALL: [Self; 4] = [Self::Obsidian, Self::Parchment, Self::Contrast, Self::Mono];
-
+    pub const ALL: [Self; 20] = [
+        Self::Obsidian,
+        Self::Aurora,
+        Self::Boreal,
+        Self::Cobalt,
+        Self::Ember,
+        Self::Forest,
+        Self::Midnight,
+        Self::Orchid,
+        Self::Plum,
+        Self::Parchment,
+        Self::Linen,
+        Self::Glacier,
+        Self::Mint,
+        Self::Petal,
+        Self::Lavender,
+        Self::Sand,
+        Self::Contrast,
+        Self::Snow,
+        Self::Amber,
+        Self::Mono,
+    ];
     pub fn name(self) -> &'static str {
         match self {
             Self::Obsidian => "obsidian",
+            Self::Aurora => "aurora",
+            Self::Boreal => "boreal",
+            Self::Cobalt => "cobalt",
+            Self::Ember => "ember",
+            Self::Forest => "forest",
+            Self::Midnight => "midnight",
+            Self::Orchid => "orchid",
+            Self::Plum => "plum",
             Self::Parchment => "parchment",
+            Self::Linen => "linen",
+            Self::Glacier => "glacier",
+            Self::Mint => "mint",
+            Self::Petal => "petal",
+            Self::Lavender => "lavender",
+            Self::Sand => "sand",
             Self::Contrast => "contrast",
+            Self::Snow => "snow",
+            Self::Amber => "amber",
             Self::Mono => "mono",
         }
     }
-
     pub fn label(self, lang: Lang) -> &'static str {
         match self {
             Self::Obsidian => lang.text("Obsidienne", "Obsidian"),
+            Self::Aurora => lang.text("Aurore", "Aurora"),
+            Self::Boreal => lang.text("Boréal", "Boreal"),
+            Self::Cobalt => lang.text("Cobalt", "Cobalt"),
+            Self::Ember => lang.text("Braise", "Ember"),
+            Self::Forest => lang.text("Forêt", "Forest"),
+            Self::Midnight => lang.text("Minuit", "Midnight"),
+            Self::Orchid => lang.text("Orchidée", "Orchid"),
+            Self::Plum => lang.text("Prune", "Plum"),
             Self::Parchment => lang.text("Papier", "Parchment"),
+            Self::Linen => lang.text("Lin", "Linen"),
+            Self::Glacier => lang.text("Glacier", "Glacier"),
+            Self::Mint => lang.text("Menthe", "Mint"),
+            Self::Petal => lang.text("Pétale", "Petal"),
+            Self::Lavender => lang.text("Lavande", "Lavender"),
+            Self::Sand => lang.text("Sable", "Sand"),
             Self::Contrast => lang.text("Contraste fort", "High contrast"),
+            Self::Snow => lang.text("Neige", "Snow"),
+            Self::Amber => lang.text("Ambre", "Amber"),
             Self::Mono => lang.text("Monochrome", "Monochrome"),
         }
     }
 
+    pub fn family(self) -> Family {
+        match self {
+            Self::Obsidian
+            | Self::Aurora
+            | Self::Boreal
+            | Self::Cobalt
+            | Self::Ember
+            | Self::Forest
+            | Self::Midnight
+            | Self::Orchid
+            | Self::Plum => Family::Dark,
+            Self::Parchment
+            | Self::Linen
+            | Self::Glacier
+            | Self::Mint
+            | Self::Petal
+            | Self::Lavender
+            | Self::Sand => Family::Light,
+            Self::Contrast | Self::Snow | Self::Amber | Self::Mono => Family::Accessible,
+        }
+    }
+
+    pub fn is_light(self) -> bool {
+        self.family() == Family::Light || self == Self::Snow
+    }
+
     pub fn allows_color(self) -> bool {
-        !matches!(self, Self::Mono)
+        self != Self::Mono
+    }
+
+    // Background, text, primary accent and secondary accent.
+    pub fn colors(self) -> [u32; 4] {
+        match self {
+            Self::Obsidian => [0x0f111a, 0xe2e8f0, 0xf9bf5e, 0x38bdf8],
+            Self::Aurora => [0x121429, 0xe8eeff, 0xc5a3ff, 0x5debd1],
+            Self::Boreal => [0x112324, 0xedfaf5, 0x85edbd, 0x94cafa],
+            Self::Cobalt => [0x081c39, 0xe5f3ff, 0x77ceff, 0xffcc77],
+            Self::Ember => [0x241615, 0xffeee2, 0xff9874, 0xffd671],
+            Self::Forest => [0x102117, 0xe2f5df, 0xc7e881, 0x59ddba],
+            Self::Midnight => [0x080e1c, 0xe0ecff, 0x9db3ff, 0x6ae4fb],
+            Self::Orchid => [0x241629, 0xffeaff, 0xfda4d7, 0xc1b0ff],
+            Self::Plum => [0x261727, 0xffe7ee, 0xffa4b2, 0xffc985],
+            Self::Parchment => [0xfdf5e6, 0x1e293b, 0x782343, 0x1d4ed8],
+            Self::Linen => [0xf7f2e9, 0x322920, 0x814100, 0x216150],
+            Self::Glacier => [0xeff8ff, 0x142945, 0x1d4c96, 0x006365],
+            Self::Mint => [0xedfbf3, 0x17392a, 0x14603c, 0x5d377e],
+            Self::Petal => [0xfff0f5, 0x421f30, 0x992859, 0x6741a4],
+            Self::Lavender => [0xf5f2ff, 0x251848, 0x5933a0, 0x146076],
+            Self::Sand => [0xfcf4dc, 0x3b3020, 0x8c390b, 0x355876],
+            Self::Contrast => [0x000000, 0xffffff, 0xffff55, 0x66ffff],
+            Self::Snow => [0xffffff, 0x000000, 0x000080, 0x790025],
+            Self::Amber => [0x000000, 0xfff4ca, 0xffc843, 0xffe498],
+            Self::Mono => [0x000000, 0xffffff, 0xffffff, 0xffffff],
+        }
     }
 }
 

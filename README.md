@@ -38,7 +38,11 @@ Dans le Cockpit, ouvrez **2 · Installer**. Votre sélection est vide au démarr
 
 Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
 
-Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de paquets natifs Linux. La disponibilité réelle dépend aussi des versions du système, des dépôts configurés et du matériel. Pour les entrées web ou les paquets absents du gestionnaire, le site officiel peut être ouvert avec F7. La commande `sf u` affiche une progression compacte pour les mises à jour WinGet. Utilisez `sf u --verbose` pour le journal brut.
+Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de paquets natifs Linux. La disponibilité réelle dépend aussi des versions du système, des dépôts configurés et du matériel. Pour les entrées web ou les paquets absents du gestionnaire, le site officiel peut être ouvert avec F7.
+
+## Suivre les mises à jour
+
+Sur Mac, `sf u` et le Cockpit affichent la progression des étapes sélectionnées. Une ligne par étape indique les changements signalés par Homebrew et le Mac App Store. Le bilan peut afficher les versions ou l’espace libéré. « Aucun changement signalé » signifie que la commande a réussi sans indiquer de mise à jour. Sous Windows, WinGet affiche aussi sa progression compacte par défaut. Activez `4 · Détails` avant de confirmer ou lancez `sf u --verbose` pour voir le journal complet.
 
 ## Installer sur macOS avec Homebrew
 
@@ -131,7 +135,7 @@ L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Ta
 
 - **Guide.** `F1` ouvre un parcours en quatre écrans. Dans Paramètres, `G` active les indications contextuelles.
 - **Favoris.** Dans l’explorateur ou les résultats, `B` ajoute ou retire la sélection. Dans l’explorateur, `Maj+B` ajoute ou retire le dossier courant. Depuis l’accueil, `F2` affiche les favoris enregistrés. `B` ou `Suppr` y retire un raccourci sans effacer le fichier ou le dossier.
-- **Thèmes.** Dans Paramètres, `T` ouvre le sélecteur. Les flèches changent l’aperçu, `Entrée` enregistre le choix et `Échap` annule. Les thèmes Contraste fort et Monochrome sont disponibles.
+- **Thèmes.** Dans Paramètres, `T` ouvre le sélecteur. Les 20 thèmes sont classés par famille, avec 9 sombres, 7 clairs et 4 à contraste renforcé ou monochromes. `←` et `→` filtrent les familles. `S` alterne entre le classement par famille et le tri de A à Z. `↑` et `↓` changent l’aperçu. `Entrée` enregistre le choix et `Échap` annule. Tapez `sf theme --help` pour les identifiants en ligne de commande.
 - Saisir un chemin ou une expression, puis valider avec `Entrée`. Les chemins peuvent contenir des espaces. `Ctrl+U` efface la saisie ; le collage est accepté.
 - Dans l’explorateur, `Entrée` ou un clic ouvre un dossier ou un fichier. `Retour arrière` remonte et `A` bascule les fichiers masqués. `D` ouvre le diff Git du fichier sélectionné, `T` l’arborescence et `L` la liste détaillée.
 - Dans l’explorateur, `/` filtre les noms à mesure que vous tapez. `Entrée` garde le filtre et `Échap` annule la saisie. `S` change le tri entre nom, taille, date de modification et extension.
@@ -143,7 +147,7 @@ L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Ta
 - `Échap` revient au menu ou annule une lecture/recherche en cours. `Q` quitte le menu et revient en arrière depuis une vue de résultats. Dans une saisie, `q` est une lettre ordinaire.
 - Les flèches et `Page préc.` / `Page suiv.` font défiler les résultats. `←` / `→` permettent de lire les lignes longues. La molette fait défiler verticalement.
 - Une opération sur les paquets présente un plan numéroté. Depuis la simulation, `Échap` revient au plan avec ses options. **`O` ou le bouton « Exécuter » lance l’opération** uniquement lorsque la simulation est désactivée. Le bilan indique le nombre d’étapes réussies. En cas d’échec, le Cockpit affiche aussi les 20 dernières lignes de la sortie d’erreur.
-- Dans le moniteur, `Espace` met les mesures en pause ou les reprend. `I` change l’intervalle et `F` change le filtre. Les flèches permettent de parcourir les mesures. `Ctrl+C` quitte l’application en restaurant les réglages du terminal.
+- Dans le moniteur, les jauges CPU et mémoire affichent les valeurs actuelles et, si la place le permet, les dernières mesures. La vue d’ensemble regroupe les interfaces au repos. Ouvrez la vue Réseau avec `F` pour les afficher individuellement. `Espace` met les mesures en pause ou les reprend. `I` change l’intervalle et `F` change le filtre. Les flèches permettent de parcourir les mesures. `Ctrl+C` quitte l’application en restaurant les réglages du terminal.
 
 Le Cockpit nécessite au moins 52 colonnes et 18 lignes. Les aperçus de fichiers et de résultats sont limités à 512 Kio ; utiliser la CLI pour une sortie complète. La recherche et les lectures s’exécutent en arrière-plan pour conserver la navigation et l’annulation.
 
@@ -200,7 +204,7 @@ Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%
 La section `[aliases]` permet de créer des raccourcis vers les commandes intégrées. Avec `ll = ["l", "-l"]`, `sf ll Documents` équivaut à `sf l -l Documents`. Chaque argument occupe une entrée du tableau, y compris les chemins contenant des espaces. Les commandes intégrées restent prioritaires. Sayf ajoute les arguments saisis après ceux du tableau et applique les validations de la commande d’origine.
 
 ```toml
-theme = "obsidian" # parchment, contrast ou mono
+theme = "obsidian" # sf theme --help pour tous les noms
 guided = false
 favorites = []
 

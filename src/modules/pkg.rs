@@ -1,3 +1,4 @@
+pub mod mac;
 use crate::{
     config::{Packages, Theme},
     os::{Host, Platform},
@@ -109,6 +110,26 @@ impl UpdatePlan {
 
     pub fn preview(&self) -> String {
         let total = self.step_count();
+        if self.mac_tasks().is_some() {
+            return self
+                .planned()
+                .enumerate()
+                .map(|(i, step)| {
+                    let args = self
+                        .args(step)
+                        .map(|a| a.to_string_lossy())
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    format!(
+                        "  {}  {}\n     {} {args}",
+                        i + 1,
+                        step.label,
+                        step.program.display()
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n\n");
+        }
         self.planned()
             .enumerate()
             .map(|(index, step)| {
@@ -487,7 +508,11 @@ pub fn update_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
     }
     Ok(UpdatePlan {
         parallel_tail: host.platform == Platform::MacOS && host.tool("mas").is_some(),
-        options: default_options(),
+        options: if matches!(host.platform, Platform::MacOS | Platform::Windows) {
+            vec![PlanOption::Secondary, PlanOption::Cleanup]
+        } else {
+            default_options()
+        },
         steps,
     })
 }

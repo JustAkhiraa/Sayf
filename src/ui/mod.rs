@@ -2,10 +2,12 @@ mod catalog;
 mod explorer;
 mod guide;
 mod home;
+mod monitor;
 mod reader_search;
 mod render;
 mod state;
 pub(crate) mod theme;
+pub(crate) mod updates;
 mod widgets;
 
 use crate::{config::Config, os::Host};
@@ -161,24 +163,41 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             }
             Decision::Execute(plan) => {
                 app.from_catalog = false;
-                let mut diagnostics = VecDeque::new();
-                let mut completed = 0;
-                let total = plan.step_count();
-                match plan.run_in_cockpit(&mut diagnostics, &mut completed, config.theme) {
-                    Ok(()) if plan.compact_upgrade() => println!("✓ Opération terminée"),
-                    Ok(()) => println!("✓ Opération terminée · {completed}/{total}"),
-                    Err(error) => {
-                        eprintln!("✗ {error:#}\n{completed}/{total} étapes réussies.");
-                        let details = diagnostics.into_iter().collect::<Vec<_>>().join("\n");
-                        app.output(
-                            "Erreur du gestionnaire",
-                            &format!(
-                                "{completed}/{total} étapes réussies.\n\n{error:#}\n\n{details}"
-                            ),
-                        );
+                if !plan.enabled(crate::modules::pkg::PlanOption::Verbose)
+                    && plan.mac_tasks().is_some()
+                    && !plan.enabled(crate::modules::pkg::PlanOption::Simulation)
+                {
+                    if let Err(error) = updates::run(&plan, config, true) {
+                        eprintln!("✗ {error:#}");
+                    }
+                } else {
+                    let mut diagnostics = VecDeque::new();
+                    let mut completed = 0;
+                    let total = plan.step_count();
+                    match plan.run_in_cockpit(&mut diagnostics, &mut completed, config.theme) {
+                        Ok(()) if plan.compact_upgrade() => println!("✓ Opération terminée"),
+                        Ok(()) => println!("✓ Opération terminée · {completed}/{total}"),
+                        Err(error) => {
+                            eprintln!("✗ {error:#}\n{completed}/{total} étapes réussies.");
+                            let details = diagnostics.into_iter().collect::<Vec<_>>().join("\n");
+                            app.output(
+                                "Erreur du gestionnaire",
+                                &format!(
+                                    "{completed}/{total} étapes réussies.\n\n{error:#}\n\n{details}"
+                                ),
+                            );
+                        }
                     }
                 }
-                print!("\nEntrée pour revenir au Cockpit… ");
+                print!(
+                    "\n  {}  {} ",
+                    crate::terminal::paint(
+                        config.lang.text("[Entrée]", "[Enter]"),
+                        crate::terminal::Ink::Accent,
+                        crate::terminal::color_enabled(true).then_some(config.theme)
+                    ),
+                    config.lang.text("Retour au Cockpit", "Back to Cockpit")
+                );
                 io::stdout().flush()?;
                 let mut line = String::new();
                 ensure!(
@@ -288,10 +307,12 @@ mod tests {
         app.key(key(KeyCode::Tab), &host, &config);
         app.key(key(KeyCode::Enter), &host, &config);
         assert!(matches!(app.view, View::Themes(_)));
-        app.key(key(KeyCode::Down), &host, &config);
+        app.key(key(KeyCode::Right), &host, &config);
+        app.key(key(KeyCode::Right), &host, &config);
+        app.key(key(KeyCode::Home), &host, &config);
         assert!(matches!(
             app.key(key(KeyCode::Enter), &host, &config),
-            Decision::SetTheme(crate::config::Theme::Parchment)
+            Decision::SetTheme(crate::config::Theme::Glacier)
         ));
         Ok(())
     }
@@ -465,6 +486,8 @@ mod tests {
                                     transmitted: 4096,
                                 }],
                             });
+                            system.cpu_history.extend([18,30,61,72,48,29,55,34,40,52,61,40,19,23]);
+                            system.memory_history.extend([22,23,26,28,30,36,39,41,40,38,38,37,37,37]);
                             if state == "system-scrolled" {
                                 system.horizontal = 40;
                             }

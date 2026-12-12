@@ -429,7 +429,7 @@ fn run(cli: Cli) -> Result<()> {
             let tty = io::stdout().is_terminal();
             let wide = tty && crossterm::terminal::size().is_ok_and(|(width, _)| width >= 64);
             let color = tty
-                && ui::theme::truecolor()
+                && terminal::truecolor()
                 && !ui::theme::no_color()
                 && config.theme.allows_color();
             println!(
@@ -474,6 +474,9 @@ fn run(cli: Cli) -> Result<()> {
             ensure!(modules.pkg, "Le module pkg est désactivé dans config.toml");
             let host = os::Host::detect()?;
             let plan = modules::pkg::update_plan(&host, &config.packages)?;
+            if !dry_run && !verbose && io::stdout().is_terminal() && plan.mac_tasks().is_some() {
+                return ui::updates::run(&plan, &config, false);
+            }
             println!(
                 "{} · {}",
                 if dry_run {

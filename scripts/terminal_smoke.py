@@ -89,7 +89,7 @@ def run_session(root, args, exercise):
         os.close(gate_read)
         os.chdir(root)
         env = os.environ.copy()
-        env.update(TERM='xterm-256color', COLORTERM='truecolor', XDG_CONFIG_HOME=str(root / 'config'), PATH=str(root / 'bin'), SAYF_TEST_LOG=str(root / 'commands.log'))
+        env.update(SAYF_NO_UPDATE='1', HOME=str(root), TERM='xterm-256color', COLORTERM='truecolor', XDG_CONFIG_HOME=str(root / 'config'), PATH=str(root / 'bin'), SAYF_TEST_LOG=str(root / 'commands.log'))
         os.execve(BINARY, [str(BINARY), *args], env)
     os.close(gate_read)
     original = termios.tcgetattr(fd)
@@ -223,6 +223,9 @@ def cockpit(expect, send):
     expect('Mettre à jour')
     send(b'2')
     expect('Installer · Catalogue')
+    expect('0 cochées')
+    send(b'\x1b[19~')
+    expect('0 cochées')
     send(b'paint.net')
     expect('paint.net')
     send(b'\x15artcraft')
@@ -254,6 +257,13 @@ def cockpit(expect, send):
     expect('Mettre à jour')
     send(b'7')
     expect('CPU')
+    expect('Mémoire')
+    send(b'f')
+    expect('CPU/RAM')
+    send(b'f')
+    expect('[F] Disques')
+    send(b'f')
+    expect('[F] Réseau')
     send(b' ')
     expect('en pause')
     send(b' ')
@@ -267,12 +277,22 @@ def cockpit(expect, send):
     expect('Mode guidé · actif')
     send(b't')
     expect('Thèmes · aperçu')
-    send(b'\x1b[B\x1b[B')
-    expect('› Contraste fort')
+    expect('Tous (20)')
+    send(b'\t')
+    expect('Sombre (9)')
+    send(b'\t')
+    expect('Clair (7)')
+    send(b'\ts')
+    expect('Tri · A–Z')
+    expect('Contraste (4)')
+    expect('Contraste fort')
     send(b'\x1b')
     expect('Thème · Obsidienne')
     send(b't')
-    send(b'\x1b[B\x1b[B\x1b[B\r')
+    expect('Thèmes · aperçu')
+    send(b'\x1b[D')
+    expect('Contraste (4)')
+    send(b'\x1b[B\x1b[B\r')
     expect('Thème · Monochrome')
     send(b'v')
     expect('Mode FR · mixte')
@@ -317,6 +337,72 @@ def favorites(expect, send):
     send(b'q')
 
 
+def mac_cockpit(expect, send):
+    expect('Mettre à jour')
+    send(b'1')
+    expect('4 [ ] Détails')
+    send(b'o')
+    expect('Retour au Cockpit')
+    expect('Terminé')
+    expect('Déjà à jour')
+    expect('git  1.0 → 2.0')
+    expect('12MB libérés')
+    expect('Aucun changement signalé')
+    expect('4/4')
+    send(b'\r')
+    expect('Mettre à jour')
+    send(b'1')
+    expect('Vérifier les commandes')
+    send(b'12')
+    expect('1 [ ] Mac App Store')
+    expect('2 [ ] Nettoyage')
+    send(b'o')
+    expect('Retour au Cockpit')
+    expect('2/2')
+    send(b'\r')
+    expect('Mettre à jour')
+    send(b'q')
+
+
+def mac_failure(expect, send):
+    expect('Mettre à jour')
+    send(b'1')
+    expect('Vérifier les commandes')
+    send(b'o')
+    expect('Retour au Cockpit')
+    expect('Échec')
+    expect('Error: test offline')
+    expect('Ignoré')
+    send(b'\r')
+    expect('Mettre à jour')
+    send(b'q')
+
+
+def mac_updates(root):
+    brew = root / 'bin' / 'brew'
+    brew.write_text("""#!/bin/sh
+echo "$1" >> "$SAYF_TEST_LOG"
+case "$1" in
+ update) echo '==> Updating Homebrew...' >&2; echo 'Already up-to-date.' ;;
+ upgrade) echo '==> Upgrading git'; echo '  1.0 -> 2.0' ;;
+ cleanup) echo '==> This operation has freed approximately 12MB of disk space.' ;;
+ *) exit 5 ;;
+esac
+""")
+    mas = root / 'bin' / 'mas'
+    mas.write_text('#!/bin/sh\necho "mas $1" >> "$SAYF_TEST_LOG"\n')
+    mas.chmod(0o755)
+    log = root / 'commands.log'
+    run_session(root, [], mac_cockpit)
+    assert log.read_text().splitlines() == ['update', 'upgrade', 'cleanup', 'mas upgrade', 'update', 'upgrade']
+    run_session(root, ['u'], lambda expect, send: expect('Terminé'))
+    run_session(root, ['u', '--verbose'], lambda expect, send: expect('Updating Homebrew...'))
+    brew.write_text('#!/bin/sh\necho "Error: test offline" >&2\nexit 1\n')
+    before = log.read_text()
+    run_session(root, [], mac_failure)
+    assert log.read_text() == before
+
+
 with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     root = Path(directory)
     (root / 'bin').mkdir()
@@ -326,6 +412,10 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
         path = root / 'bin' / manager
         path.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$SAYF_TEST_LOG"\nexit 0\n')
         path.chmod(0o755)
+    if sys.platform == 'darwin':
+        mac_updates(root)
+        path = root / 'bin' / 'brew'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$SAYF_TEST_LOG"\nexit 0\n')
     run_session(root, [], cockpit)
     arguments = (root / 'commands.log').read_text()
     assert arguments.count('ripgrep') == 1, 'Cancelled removal was executed'
