@@ -66,12 +66,12 @@ impl Host {
 
         let names: &[&str] = match platform {
             Platform::Debian => &["nala", "flatpak", "sudo"],
-            Platform::NixOS => &["nix", "nixos-rebuild", "sudo"],
-            Platform::Arch => &["paru", "yay", "pacman", "sudo"],
-            Platform::Fedora => &["dnf5", "dnf", "sudo"],
+            Platform::NixOS => &["nix", "nixos-rebuild", "sudo", "flatpak"],
+            Platform::Arch => &["paru", "yay", "pacman", "sudo", "flatpak"],
+            Platform::Fedora => &["dnf5", "dnf", "sudo", "flatpak"],
             Platform::MacOS => &["brew", "mas"],
             Platform::Windows => &["winget", "scoop", "pwsh", "powershell"],
-            Platform::Other => &[],
+            Platform::Other => &["flatpak"],
         };
 
         let managers = names

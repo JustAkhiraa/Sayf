@@ -1,0 +1,145 @@
+# id|nom|catégorie|libre|recherche|WinGet|Homebrew (préfixe + pour une formule)|Flathub|site
+vlc|VLC|Multimédia|1|video musique lecteur|VideoLAN.VLC|vlc|org.videolan.VLC|
+7zip|7-Zip|Archives|1|zip rar compression nanozip|7zip.7zip|+sevenzip||
+firefox|Firefox|Navigation|1|mozilla web navigateur|Mozilla.Firefox|firefox|org.mozilla.firefox|
+brave|Brave|Navigation|1|web navigateur|Brave.Brave|brave-browser|com.brave.Browser|
+discord|Discord|Social|0|chat vocal|Discord.Discord|discord|com.discordapp.Discord|
+telegram|Telegram|Social|1|messagerie|Telegram.TelegramDesktop|telegram|org.telegram.desktop|
+vscode|Visual Studio Code|Développement|0|vscode dev editeur|Microsoft.VisualStudioCode|visual-studio-code|com.visualstudio.code|
+libreoffice|LibreOffice|Bureautique|1|word excel writer calc|TheDocumentFoundation.LibreOffice|libreoffice|org.libreoffice.LibreOffice|
+blender|Blender|Création|1|3d animation modelisation|BlenderFoundation.Blender|blender|org.blender.Blender|
+paintnet|paint.net|Création|0|paint dot net dessin photo|dotPDN.PaintDotNet|||
+claude|Claude|IA|0|anthropic chatbot|Anthropic.Claude|claude||https://claude.ai/download
+chatgpt|ChatGPT|IA|0|openai assistant chatbot|OpenAI.ChatGPT|chatgpt||https://chatgpt.com/download/
+gemini|Gemini CLI|IA|1|google assistant terminal||+gemini-cli||https://github.com/google-gemini/gemini-cli
+ollama|Ollama|IA|1|llm local modeles|Ollama.Ollama|+ollama||https://ollama.com/download
+lmstudio|LM Studio|IA|0|llm local modeles|ElementLabs.LMStudio|lm-studio||https://lmstudio.ai/download
+jan|Jan|IA|1|local modeles llm|Jan.Jan|jan||https://jan.ai/
+onlyoffice|ONLYOFFICE Desktop Editors|Bureautique|1|word excel documents|ONLYOFFICE.DesktopEditors|onlyoffice|org.onlyoffice.desktopeditors|
+collabora|Collabora Office|Bureautique|1|collbraoffice suite documents|||com.collaboraoffice.Office|https://www.collaboraonline.com/collabora-office/
+nanozip|NanoZip|Archives|0|zip compression||||
+peazip|PeaZip|Archives|1|zip rar compression|Giorgiotani.Peazip||io.github.peazip.PeaZip|
+keka|Keka|Archives|0|zip rar compression||keka||
+bandizip|Bandizip|Archives|0|zip rar compression|Bandisoft.Bandizip|||
+chrome|Google Chrome|Navigation|0|web navigateur|Google.Chrome|google-chrome|com.google.Chrome|
+edge|Microsoft Edge|Navigation|0|web navigateur|Microsoft.Edge|microsoft-edge|com.microsoft.Edge|
+vivaldi|Vivaldi|Navigation|0|web navigateur|Vivaldi.Vivaldi|vivaldi|com.vivaldi.Vivaldi|
+opera|Opera|Navigation|0|web navigateur|Opera.Opera|opera|com.opera.Opera|
+tor|Tor Browser|Navigation|1|vie privee navigateur|TorProject.TorBrowser|tor-browser|org.torproject.torbrowser-launcher|
+signal|Signal|Social|1|chat messagerie|OpenWhisperSystems.Signal|signal|org.signal.Signal|
+slack|Slack|Social|0|chat travail|SlackTechnologies.Slack|slack|com.slack.Slack|
+zoom|Zoom|Social|0|visio reunion|Zoom.Zoom|zoom|us.zoom.Zoom|
+teams|Microsoft Teams|Social|0|visio reunion|Microsoft.Teams|microsoft-teams||
+element|Element|Social|1|matrix chat|Element.Element|element|im.riot.Riot|
+thunderbird|Thunderbird|Bureautique|1|mail courriel mozilla|Mozilla.Thunderbird|thunderbird|org.mozilla.thunderbird|
+obsidian|Obsidian|Notes|0|markdown wiki|Obsidian.Obsidian|obsidian|md.obsidian.Obsidian|
+joplin|Joplin|Notes|1|markdown wiki|Joplin.Joplin|joplin|net.cozic.joplin_desktop|
+notion|Notion|Notes|0|wiki documents|Notion.Notion|notion||
+zotero|Zotero|Bureautique|1|references bibliographie|DigitalScholar.Zotero|zotero|org.zotero.Zotero|
+sumatra|SumatraPDF|Bureautique|1|lecteur pdf|SumatraPDF.SumatraPDF|||
+calibre|Calibre|Bureautique|1|epub ebook livres|calibre.calibre|calibre|com.calibre_ebook.calibre|
+gimp|GIMP|Création|1|retouche photo dessin|GIMP.GIMP|gimp|org.gimp.GIMP|
+krita|Krita|Création|1|peinture dessin illustration|KDE.Krita|krita|org.kde.krita|
+inkscape|Inkscape|Création|1|svg vectoriel dessin|Inkscape.Inkscape|inkscape|org.inkscape.Inkscape|
+darktable|darktable|Création|1|raw photo|darktable.darktable||org.darktable.Darktable|
+freecad|FreeCAD|Création|1|cao 3d design|FreeCAD.FreeCAD|freecad|org.freecad.FreeCAD|
+figma|Figma|Création|0|design interface|Figma.Figma|figma||
+audacity|Audacity|Multimédia|1|audio musique|Audacity.Audacity|audacity|org.audacityteam.Audacity|
+obs|OBS Studio|Multimédia|1|stream capture video|OBSProject.OBSStudio|obs|com.obsproject.Studio|
+handbrake|HandBrake|Multimédia|1|video convertir|HandBrake.HandBrake|handbrake-app|fr.handbrake.ghb|
+kdenlive|Kdenlive|Multimédia|1|montage video|KDE.Kdenlive|kdenlive|org.kde.kdenlive|
+shotcut|Shotcut|Multimédia|1|montage video|Meltytech.Shotcut|shotcut|org.shotcut.Shotcut|
+spotify|Spotify|Multimédia|0|musique|Spotify.Spotify|spotify|com.spotify.Client|
+ffmpeg|FFmpeg|Multimédia|1|video terminal|Gyan.FFmpeg|+ffmpeg||
+bitwarden|Bitwarden|Cybersécurité|1|mots de passe coffre|Bitwarden.Bitwarden|bitwarden|com.bitwarden.desktop|
+keepassxc|KeePassXC|Cybersécurité|1|coffre mots de passe|KeePassXCTeam.KeePassXC|keepassxc|org.keepassxc.KeePassXC|
+cryptomator|Cryptomator|Cybersécurité|1|chiffrement coffre|Cryptomator.Cryptomator|cryptomator|org.cryptomator.Cryptomator|
+veracrypt|VeraCrypt|Cybersécurité|1|chiffrement disque|IDRIX.VeraCrypt|veracrypt||
+wireguard|WireGuard|Cybersécurité|1|vpn reseau|WireGuard.WireGuard|||https://www.wireguard.com/install/
+protonvpn|Proton VPN|Cybersécurité|1|vpn reseau|Proton.ProtonVPN|protonvpn|com.protonvpn.www|
+git|Git|Développement|1|dev version terminal|Git.Git|+git||
+github|GitHub Desktop|Développement|1|dev git|GitHub.GitHubDesktop|github||
+vscodium|VSCodium|Développement|1|dev editeur vscode|VSCodium.VSCodium|vscodium|com.vscodium.codium|
+sublime|Sublime Text|Développement|0|dev editeur|SublimeHQ.SublimeText.4|sublime-text|com.sublimehq.SublimeText|
+notepad|Notepad++|Développement|1|dev editeur texte|Notepad++.Notepad++|||
+neovim|Neovim|Développement|1|dev editeur terminal|Neovim.Neovim|+neovim||
+node|Node.js LTS|Développement|1|dev javascript npm|OpenJS.NodeJS.LTS|||https://nodejs.org/
+python|Python 3|Développement|1|dev programmation|Python.Python.3.14|+python@3.14||https://www.python.org/downloads/
+go|Go|Développement|1|dev golang|GoLang.Go|+go||
+rustup|Rustup|Développement|1|dev rust cargo|Rustlang.Rustup|+rustup||
+docker|Docker Desktop|Développement|0|dev conteneurs|Docker.DockerDesktop|docker-desktop||https://www.docker.com/products/docker-desktop/
+postman|Postman|Développement|0|dev api|Postman.Postman|postman|com.getpostman.Postman|
+dbeaver|DBeaver Community|Développement|1|dev sql database|DBeaver.DBeaver.Community|dbeaver-community|io.dbeaver.DBeaverCommunity|
+ripgrep|ripgrep|Terminal|1|rg recherche|BurntSushi.ripgrep.MSVC|+ripgrep||
+fd|fd|Terminal|1|recherche|sharkdp.fd|+fd||
+bat|bat|Terminal|1|lecteur code|sharkdp.bat|+bat||
+jq|jq|Terminal|1|json|jqlang.jq|+jq||
+wezterm|WezTerm|Terminal|1|shell console|wez.wezterm|wezterm|org.wezfurlong.wezterm|
+windows-terminal|Windows Terminal|Terminal|1|shell console|Microsoft.WindowsTerminal|||
+powertoys|PowerToys|Utilitaires|1|microsoft outils|Microsoft.PowerToys|||
+rectangle|Rectangle|Utilitaires|1|fenetres mac||rectangle||
+sharex|ShareX|Utilitaires|1|capture ecran|ShareX.ShareX|||
+flameshot|Flameshot|Utilitaires|1|capture ecran|Flameshot.Flameshot||org.flameshot.Flameshot|
+localsend|LocalSend|Transfert|1|partage fichiers|LocalSend.LocalSend|localsend|org.localsend.localsend_app|
+syncthing|Syncthing|Transfert|1|synchronisation|Syncthing.Syncthing|+syncthing|me.kozec.syncthingtk|
+nextcloud|Nextcloud|Transfert|1|synchronisation cloud|Nextcloud.NextcloudDesktop|nextcloud|com.nextcloud.desktopclient.nextcloud|
+steam|Steam|Jeux|0|gaming valve|Valve.Steam|steam|com.valvesoftware.Steam|
+godot|Godot Engine|Jeux|1|dev moteur jeu|GodotEngine.GodotEngine|godot|org.godotengine.Godot|
+artcraft|ArtCraft Studio|ArtCraft|1|ia video image|ArtCraft.ArtCraft|artcraft||https://getartcraft.com/download
+photocraft|PhotoCraft|ArtCraft|1|launcher photo|ArtCraft.PhotoCraft|photocraft||https://getartcraft.com/apps
+vectorcraft|VectorCraft|ArtCraft|1|launcher vectoriel|ArtCraft.VectorCraft|vectorcraft||https://getartcraft.com/apps
+filmcraft|FilmCraft|ArtCraft|1|launcher video|ArtCraft.FilmCraft|filmcraft||https://getartcraft.com/apps
+lightcraft|LightCraft|ArtCraft|1|launcher photographie|ArtCraft.LightCraft|lightcraft||https://getartcraft.com/apps
+pdfcraft|PdfCraft|ArtCraft|1|launcher pdf|ArtCraft.PdfCraft|pdfcraft||https://getartcraft.com/apps
+effectcraft|EffectCraft|ArtCraft|1|launcher effets|ArtCraft.EffectCraft|effectcraft||https://getartcraft.com/apps
+anicraft|AniCraft|ArtCraft|1|launcher animation||anicraft||https://getartcraft.com/apps
+designcraft|DesignCraft|ArtCraft|1|launcher edition|ArtCraft.DesignCraft|designcraft||https://getartcraft.com/apps
+figcraft|FigCraft|ArtCraft|1|launcher interface||figcraft||https://getartcraft.com/apps
+texturecraft|TextureCraft|ArtCraft|1|launcher texture|ArtCraft.TextureCraft|texturecraft||https://getartcraft.com/apps
+materialcraft|MaterialCraft|ArtCraft|1|launcher materiaux|ArtCraft.MaterialCraft|materialcraft||https://getartcraft.com/apps
+soundcraft|SoundCraft|ArtCraft|1|launcher audio|ArtCraft.SoundCraft|soundcraft||https://getartcraft.com/apps
+wordcraft|WordCraft|ArtCraft|1|launcher texte|ArtCraft.WordCraft|wordcraft||https://getartcraft.com/apps
+deckcraft|DeckCraft|ArtCraft|1|launcher presentations|ArtCraft.DeckCraft|deckcraft||https://getartcraft.com/apps
+cadcraft|CADCraft|ArtCraft|1|launcher cao|ArtCraft.CadCraft|cadcraft||https://getartcraft.com/apps
+gridcraft|GridCraft|ArtCraft|1|launcher tableur|ArtCraft.GridCraft|gridcraft||https://getartcraft.com/apps
+arduino|Arduino IDE|Électronique|1|dev microcontroleur carte|ArduinoSA.IDE.stable|arduino-ide|cc.arduino.IDE2|
+etcher|balenaEtcher|Utilitaires|1|usb iso flash|Balena.Etcher|etcher||
+alttab|AltTab|Utilitaires|1|fenetres mac||alt-tab||
+epic|Epic Games Launcher|Jeux|0|epicgame fortnite|EpicGames.EpicGamesLauncher|epic-games||
+gog|GOG Galaxy|Jeux|0|gaming|GOG.Galaxy|gog-galaxy||
+heroic|Heroic Games Launcher|Jeux|1|epicgame gog amazon|HeroicGamesLauncher.HeroicGamesLauncher|heroic|com.heroicgameslauncher.hgl|
+meet|Google Meet|Social|0|visio reunion web||||https://meet.google.com/
+mos|Mos|Utilitaires|1|souris defilement mac||mos||
+sequelace|Sequel Ace|Développement|1|mysql mariadb sql dev||sequel-ace||
+qbittorrent|qBittorrent|Transfert|1|qbittorent torrent p2p|qBittorrent.qBittorrent||org.qbittorrent.qBittorrent|https://www.qbittorrent.org/download
+protonmail|Proton Mail|Bureautique|1|courriel email|Proton.ProtonMail|proton-mail||https://mail.proton.me/
+protondrive|Proton Drive|Transfert|0|cloud fichiers|Proton.ProtonDrive|proton-drive||https://drive.proton.me/
+protonpass|Proton Pass|Cybersécurité|1|mots de passe|Proton.ProtonPass|proton-pass||https://pass.proton.me/
+protoncalendar|Proton Calendar|Bureautique|0|agenda calendrier web||||https://calendar.proton.me/
+kicad|KiCad|Électronique|1|circuit pcb|KiCad.KiCad|kicad|org.kicad.KiCad|
+gemini-desktop|Google Gemini|IA|0|assistant chatbot|Google.GeminiDesktop|google-gemini||https://gemini.google.com/
+protonmeet|Proton Meet|Social|0|visio reunion|Proton.ProtonMeet|proton-meet||https://meet.proton.me/
+protonauth|Proton Authenticator|Cybersécurité|1|2fa|Proton.ProtonAuthenticator|||https://proton.me/authenticator
+protonbridge|Proton Mail Bridge|Bureautique|1|email|Proton.ProtonMailBridge|proton-mail-bridge||https://proton.me/mail/bridge
+craftlauncher|ArtCraft Launcher|ArtCraft|1|lanceur|ArtCraft.CraftLauncher|artcraft-launcher||https://getartcraft.com/apps
+craftanything|Craft Anything|ArtCraft|1|creation|ArtCraft.CraftAnything|craft-anything||https://getartcraft.com/apps
+node-current|Node.js|Développement|1|javascript dev npm|OpenJS.NodeJS|+node||https://nodejs.org/
+python310|Python 3.10|Développement|1|dev programmation|Python.Python.3.10|||https://www.python.org/downloads/
+mariadb|MariaDB Server|Développement|1|dev sql database|MariaDB.Server|+mariadb||
+wireshark|Wireshark|Réseau|1|analyse reseau|WiresharkFoundation.Wireshark|wireshark-app|org.wireshark.Wireshark|
+virtualbox|VirtualBox|Virtualisation|1|vm machines virtuelles|Oracle.VirtualBox|virtualbox||https://www.virtualbox.org/wiki/Downloads
+vmplayer|VMware Workstation Player|Virtualisation|0|vm machines virtuelles||||
+packettracer|Cisco Packet Tracer|Réseau|0|simulateur reseau||||https://www.netacad.com/
+crystaldisk|CrystalDiskInfo|Utilitaires|1|sante disque smart|CrystalDewWorld.CrystalDiskInfo|||
+nanazip|NanaZip|Archives|1|nanozip 7zip compression|M2Team.NanaZip|||
+putty|PuTTY|Réseau|1|ssh terminal|PuTTY.PuTTY|+putty||
+spacedesk|spacedesk Viewer Beta|Réseau|0|ecran moniteur|Datronicsoft.SpacedeskViewer.Client.Beta|||
+rustdesk|RustDesk|Réseau|1|bureau a distance||rustdesk|com.rustdesk.RustDesk|https://rustdesk.com/
+rufus|Rufus|Utilitaires|1|usb iso|Rufus.Rufus|||
+ventoy|Ventoy|Utilitaires|1|usb boot|Ventoy.Ventoy|||https://www.ventoy.net/
+itunes|iTunes|Multimédia|0|musique apple|Apple.iTunes|||
+stremio|Stremio|Multimédia|1|video|Stremio.Stremio|stremio|com.stremio.Stremio|
+jellyfin|Jellyfin Media Player|Multimédia|1|video client|Jellyfin.JellyfinMediaPlayer|jellyfin-media-player|org.jellyfin.JellyfinDesktop|
+jdownloader|JDownloader 2|Transfert|0|telechargement|AppWork.JDownloader|jdownloader|org.jdownloader.JDownloader|
+stirling|Stirling PDF|Bureautique|1|pdf|StirlingTools.StirlingPDF|||
+spacedesk-driver|spacedesk Driver|Réseau|0|ecran pilote|Datronicsoft.SpacedeskDriver.Server|||

@@ -51,6 +51,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Mettre à jour Sayf depuis la dernière version stable
+    SelfUpdate {
+        #[arg(long, hide = true)]
+        background: bool,
+    },
     /// Suggérer une commande Sayf et un aperçu à partir d’une demande
     #[command(visible_alias = "?")]
     Ask {
@@ -104,15 +109,15 @@ enum Action {
         #[arg(long, short)]
         verbose: bool,
     },
-    /// Installer un paquet
+    /// Ouvrir le catalogue ou installer des paquets
     I {
-        #[arg(required = true, num_args = 1..)]
+        #[arg(num_args = 1..)]
         paquets: Vec<String>,
         /// Afficher le plan sans exécuter de commande
-        #[arg(long)]
+        #[arg(long, requires = "paquets")]
         dry_run: bool,
         /// Afficher la sortie du gestionnaire
-        #[arg(long, short)]
+        #[arg(long, short, requires = "paquets")]
         verbose: bool,
     },
     /// Supprimer un paquet
@@ -318,6 +323,9 @@ fn exit_help(error: clap::Error, args: &[std::ffi::OsString]) -> ! {
 }
 
 fn run(cli: Cli) -> Result<()> {
+    if let Some(Action::SelfUpdate { background }) = cli.command {
+        return modules::self_update::update(background);
+    }
     if let Some(Action::Completions { shell }) = cli.command {
         let name = std::env::args_os()
             .next()
@@ -352,7 +360,7 @@ fn run(cli: Cli) -> Result<()> {
     )?;
     let modules = &config.modules;
     match cli.command {
-        Some(Action::Completions { .. }) => unreachable!(),
+        Some(Action::Completions { .. } | Action::SelfUpdate { .. }) => unreachable!(),
         Some(Action::Vf { mode, shell }) => {
             ensure!(
                 shell.is_none() || matches!(mode, Some(VfChoice::Shell)),
@@ -459,6 +467,7 @@ fn run(cli: Cli) -> Result<()> {
                 io::stdin().is_terminal() && io::stdout().is_terminal(),
                 "Le Cockpit requiert un terminal interactif. Lancez `sf --help` pour voir les commandes."
             );
+            modules::self_update::check_on_start();
             ui::run(&os::Host::detect()?, &config)
         }
         Some(Action::U { dry_run, verbose }) => {
@@ -475,6 +484,18 @@ fn run(cli: Cli) -> Result<()> {
                 host.label
             );
             plan.run(dry_run, verbose, config.theme)
+        }
+        Some(Action::I {
+            ref paquets,
+            dry_run,
+            verbose,
+        }) if paquets.is_empty() => {
+            ensure!(modules.pkg, "Module paquets désactivé");
+            ensure!(
+                !dry_run && !verbose && io::stdin().is_terminal() && io::stdout().is_terminal(),
+                "Indiquez un paquet ou ouvrez le catalogue avec sf i dans un terminal."
+            );
+            ui::catalog(&os::Host::detect()?, &config)
         }
         Some(Action::I {
             paquets,

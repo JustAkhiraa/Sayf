@@ -1,3 +1,4 @@
+mod catalog;
 mod explorer;
 mod guide;
 mod home;
@@ -57,6 +58,12 @@ impl Drop for TerminalSession {
 
 pub fn run(host: &Host, config: &Config) -> Result<()> {
     run_app(host, config, App::new(false, Duration::from_secs(1)))
+}
+
+pub fn catalog(host: &Host, config: &Config) -> Result<()> {
+    let mut app = App::new(false, Duration::from_secs(1));
+    app.open(1, host, config);
+    run_app(host, config, app)
 }
 
 pub fn monitor(config: &Config, interval: Duration) -> Result<()> {
@@ -153,10 +160,12 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                 }
             }
             Decision::Execute(plan) => {
+                app.from_catalog = false;
                 let mut diagnostics = VecDeque::new();
                 let mut completed = 0;
                 let total = plan.step_count();
                 match plan.run_in_cockpit(&mut diagnostics, &mut completed, config.theme) {
+                    Ok(()) if plan.compact_upgrade() => println!("✓ Opération terminée"),
                     Ok(()) => println!("✓ Opération terminée · {completed}/{total}"),
                     Err(error) => {
                         eprintln!("✗ {error:#}\n{completed}/{total} étapes réussies.");

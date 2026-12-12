@@ -70,6 +70,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     ])
     .areas(area);
     let location = match &app.view {
+        View::Catalog => "Installer · Catalogue",
         View::Menu => lang.text("Accueil", "Home"),
         View::Settings | View::Languages(_) | View::Themes(_) => menu_items(lang)[7],
         View::Favorites(_) => lang.text("Favoris", "Favorites"),
@@ -131,6 +132,17 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     frame.render_widget(Paragraph::new(header_lines), header);
 
     let (back, action) = match &mut app.view {
+        View::Catalog => {
+            app.catalog.draw(frame, body, host, &palette);
+            if app.catalog.editing() {
+                ("[Échap] Annuler", "[Entrée] Valider")
+            } else {
+                (
+                    "[Échap] Retour\n[↑↓] Choisir",
+                    "[Entrée] Voir le plan\n[Espace] Cocher",
+                )
+            }
+        }
         View::Menu => {
             home::draw(frame, body, app, config, &palette);
             (

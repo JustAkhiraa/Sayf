@@ -2,7 +2,46 @@
 
 Sayf rassemble la gestion des paquets, la lecture et la recherche de fichiers et un moniteur système dans une interface de terminal. `sayf` et `sf` exposent les mêmes commandes.
 
-## Installer sur macOS
+## Installation en une commande
+
+**macOS Intel et Apple Silicon, Linux x86-64 avec glibc** · Bash ou Zsh
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/JustAkhiraa/Sayf/main/scripts/install.sh | sh && export PATH="$HOME/.local/share/sayf/bin:$PATH"
+```
+
+**Windows 64 bits** · PowerShell
+
+```powershell
+irm https://raw.githubusercontent.com/JustAkhiraa/Sayf/main/scripts/install.ps1 | iex
+```
+
+Tapez `sf` pour ouvrir le Cockpit, ou `sf i` pour choisir vos applications. L’installation récupère la version stable, vérifie son SHA-256 et ajoute le dossier utilisateur au PATH. Sur macOS et Linux, elle utilise curl et unzip ou Python 3. Sur Windows, elle utilise PowerShell et le dossier LocalAppData.
+
+Les installations réalisées par ces scripts vérifient les versions stables à l’ouverture du Cockpit, une fois par jour après une vérification réussie. La nouvelle version s’applique au prochain lancement. Lancez `sf self-update` pour vérifier immédiatement. Définissez `SAYF_NO_UPDATE=1` pour désactiver la vérification automatique. Les installations Homebrew restent gérées par Homebrew.
+
+## Choisir ses applications
+
+Dans le Cockpit, ouvrez **2 · Installer**. Tapez un nom, même sans ponctuation, comme `paintnet`, `artcraft`, `proton` ou `localSend`. Les flèches déplacent la sélection. Espace ou un clic coche une ligne. Les choix sont conservés pendant la recherche.
+
+| Touche | Action |
+| --- | --- |
+| Tab ou ← → | Changer de catégorie |
+| F2 | Filtrer les logiciels libres |
+| F3 | Voir la sélection ou revenir au catalogue |
+| F4 | Saisir directement les noms de paquets |
+| F5 | Importer et ajouter une liste à la sélection |
+| F6 | Exporter la sélection vers un nouveau fichier TOML |
+| F7 | Ouvrir le site officiel quand il est proposé |
+| F8 | Ajouter le profil Windows 11 de 39 applications |
+| Ctrl+U | Effacer les filtres ou le chemin en cours de saisie |
+| Entrée | Vérifier le plan avant de confirmer avec O |
+
+Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage au format du profil Windows 11. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
+
+Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de paquets natifs Linux. La disponibilité réelle dépend aussi des versions du système, des dépôts configurés et du matériel. Pour les entrées web ou les paquets absents du gestionnaire, le site officiel peut être ouvert avec F7. La commande `sf u` affiche une progression compacte pour les mises à jour WinGet. Utilisez `sf u --verbose` pour le journal brut.
+
+## Installer sur macOS avec Homebrew
 
 Avec Homebrew, lancez ces commandes dans le terminal.
 

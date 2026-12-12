@@ -240,6 +240,7 @@ pub(super) enum WorkerOutput {
 }
 
 pub(super) enum View {
+    Catalog,
     Menu,
     Settings,
     Themes(ListState),
@@ -346,6 +347,8 @@ impl SearchOptions {
 }
 
 pub(super) struct App {
+    pub(super) catalog: super::catalog::Catalog,
+    pub(super) from_catalog: bool,
     pub(super) selection: ListState,
     pub(super) view: View,
     pub(super) menu_rows: [Rect; ITEMS.len()],
@@ -381,6 +384,8 @@ pub(super) struct App {
 impl App {
     pub(super) fn new(standalone: bool, interval: Duration) -> Self {
         Self {
+            catalog: Default::default(),
+            from_catalog: false,
             selection: ListState::default().with_selected(Some(0)),
             view: if standalone {
                 View::System(Box::new(LiveSystem::new(interval)))
@@ -450,6 +455,8 @@ impl App {
                 }
                 Err(error) => self.output("Mise à jour indisponible", &format!("{error:#}")),
             }
+        } else if index == 1 {
+            self.view = View::Catalog;
         } else if index == 7 {
             self.view = View::Settings;
         } else if index == 8 {
@@ -736,6 +743,20 @@ impl App {
             };
             return false;
         }
+        if self.from_catalog
+            && matches!(
+                self.view,
+                View::Confirm { .. }
+                    | View::Input {
+                        kind: InputKind::Install,
+                        ..
+                    }
+            )
+        {
+            self.from_catalog = false;
+            self.view = View::Catalog;
+            return false;
+        }
         if let View::SearchResults(results) = &mut self.view
             && let Some(value) = results.query.take()
         {
@@ -760,6 +781,10 @@ impl App {
 
     pub(super) fn paste(&mut self, text: &str) {
         if self.guide_page.is_some() {
+            return;
+        }
+        if matches!(self.view, View::Catalog) {
+            self.catalog.paste(text);
             return;
         }
         if let View::Explorer(explorer) = &mut self.view
@@ -862,6 +887,13 @@ impl App {
                 host,
                 config,
             );
+        }
+        if self.usable
+            && matches!(self.view, View::Catalog)
+            && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+            && let Some(key) = self.catalog.click(mouse.column, mouse.row)
+        {
+            return self.key(KeyEvent::new(key, KeyModifiers::NONE), host, config);
         }
         let code = match mouse.kind {
             MouseEventKind::ScrollDown => Some(KeyCode::Down),
@@ -1140,6 +1172,32 @@ impl App {
             }
             return Decision::Continue;
         }
+        if matches!(self.view, View::Catalog) {
+            use super::catalog::Action;
+            if self.usable || key.code == KeyCode::Esc {
+                match self.catalog.key(key, host) {
+                    Action::Stay => {}
+                    Action::Back => self.view = View::Menu,
+                    Action::Manual => {
+                        self.from_catalog = true;
+                        self.view = View::Input {
+                            kind: InputKind::Install,
+                            value: String::new(),
+                            error: None,
+                        };
+                    }
+                    Action::Preview(plan) => {
+                        self.from_catalog = true;
+                        self.view = View::Confirm {
+                            plan,
+                            scroll: 0,
+                            horizontal: 0,
+                        };
+                    }
+                }
+            }
+            return Decision::Continue;
+        }
         if key.code == KeyCode::Esc {
             return if self.back() {
                 Decision::Quit
@@ -1182,6 +1240,7 @@ impl App {
             return Decision::Continue;
         }
         match &mut self.view {
+            View::Catalog => {}
             View::SearchResults(results) => match key.code {
                 KeyCode::Up => results.selection.select_previous(),
                 KeyCode::Down => results.selection.select_next(),

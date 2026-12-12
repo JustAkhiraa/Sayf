@@ -125,6 +125,10 @@ impl UpdatePlan {
             .join("\n\n")
     }
 
+    pub fn compact_upgrade(&self) -> bool {
+        self.planned().any(Step::winget_upgrade) && !self.enabled(PlanOption::Verbose)
+    }
+
     pub fn step_count(&self) -> usize {
         self.planned().count()
     }
@@ -142,6 +146,16 @@ impl UpdatePlan {
         let total = self.step_count();
         for (index, step) in self.planned().enumerate() {
             diagnostics.clear();
+            if step.winget_upgrade() && !self.enabled(PlanOption::Verbose) {
+                super::winget::run(
+                    &mut step.command(),
+                    color,
+                    io::stdout().is_terminal(),
+                    diagnostics,
+                )?;
+                *completed += 1;
+                continue;
+            }
             println!(
                 "{} {}/{} · {}",
                 paint("➜", Ink::Accent, color),
@@ -255,6 +269,13 @@ impl Step {
         self
     }
 
+    fn winget_upgrade(&self) -> bool {
+        self.program
+            .file_stem()
+            .is_some_and(|s| s.eq_ignore_ascii_case("winget"))
+            && self.args.first().is_some_and(|a| a == "upgrade")
+    }
+
     fn command(&self) -> Command {
         let mut command = Command::new(&self.program);
         command.args(&self.args);
@@ -275,6 +296,9 @@ impl Step {
             return Ok(());
         }
 
+        if self.winget_upgrade() && !verbose {
+            return super::winget::run(&mut self.command(), color, tty, &mut VecDeque::new());
+        }
         println!("{arrow} {}", self.label);
         let mut command = self.command();
         let context = || format!("Lancement de {}", self.program.display());
@@ -553,6 +577,60 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
     }
     Ok(UpdatePlan {
         steps: vec![step],
+        parallel_tail: false,
+        options: default_options(),
+    })
+}
+
+pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Result<UpdatePlan> {
+    use super::catalog::{APPS, Source};
+    let mut steps = Vec::new();
+    for app in APPS.iter().filter(|a| selection.apps.contains(a.id)) {
+        let Ok(source) = app.source(host) else {
+            continue;
+        };
+        let mut step = match source {
+            Source::Cask(id) => Step::new(host, app.name, "brew", &["install", "--cask", id])?,
+            Source::Formula(id) => {
+                Step::new(host, app.name, "brew", &["install", "--formula", id])?
+            }
+            Source::Winget(id) => Step::new(
+                host,
+                app.name,
+                "winget",
+                &[
+                    "install",
+                    "--id",
+                    id,
+                    "--exact",
+                    "--source",
+                    "winget",
+                    "--silent",
+                    "--disable-interactivity",
+                ],
+            )?,
+            Source::Flatpak(id) => {
+                Step::new(host, app.name, "flatpak", &["install", "flathub", id])?
+            }
+            Source::Native(id) => {
+                let name = if host.platform == Platform::NixOS {
+                    format!("nixpkgs#{id}")
+                } else {
+                    id.to_owned()
+                };
+                change_plan(host, Change::Install, &[name])?.steps.remove(0)
+            }
+        };
+        step.label = app.name;
+        step.interactive = !matches!(source, Source::Winget(_));
+        steps.push(step);
+    }
+    ensure!(
+        !steps.is_empty(),
+        "Aucune application installable dans la sélection."
+    );
+    Ok(UpdatePlan {
+        steps,
         parallel_tail: false,
         options: default_options(),
     })
