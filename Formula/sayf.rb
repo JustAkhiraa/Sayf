@@ -1,17 +1,17 @@
 class Sayf < Formula
   desc "Terminal utilities for packages, files, search and system monitoring"
   homepage "https://github.com/JustAkhiraa/Sayf"
-  version "0.3.2"
+  version "0.3.3"
   depends_on :macos
 
   on_arm do
-    url "https://github.com/JustAkhiraa/Sayf/releases/download/v0.3.2/sayf-0.3.2-macos-arm64.zip"
-    sha256 "e0d70b9c192ef0a281a9334fcdbea1c0f92582ee70d236de0662d3bfbbffe47d"
+    url "https://github.com/JustAkhiraa/Sayf/releases/download/v0.3.3/sayf-0.3.3-macos-arm64.zip"
+    sha256 "2979ffbef98ea2fac1f1166cef10f590beb8e64cc192ed9ed2b1c4ba594cb233"
   end
 
   on_intel do
-    url "https://github.com/JustAkhiraa/Sayf/releases/download/v0.3.2/sayf-0.3.2-macos-x86_64.zip"
-    sha256 "43c177482563604afad621356435e683b4e249676af5ba8276b0b40bef144b87"
+    url "https://github.com/JustAkhiraa/Sayf/releases/download/v0.3.3/sayf-0.3.3-macos-x86_64.zip"
+    sha256 "0e79cf83617364609e7c9cb853b0145bbea6439b5d260300da4d9b2ee91c3af9"
   end
 
   def install
