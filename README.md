@@ -22,7 +22,7 @@ Les installations réalisées par ces scripts vérifient les versions stables à
 
 ## Choisir ses applications
 
-Dans le Cockpit, ouvrez **2 · Installer**. Tapez un nom, même sans ponctuation, comme `paintnet`, `artcraft`, `proton` ou `localSend`. Les flèches déplacent la sélection. Espace ou un clic coche une ligne. Les choix sont conservés pendant la recherche.
+Dans le Cockpit, ouvrez **2 · Installer**. Votre sélection est vide au démarrage. Tapez un nom, même sans ponctuation, comme `paintnet`, `artcraft`, `proton` ou `localSend`. Les flèches déplacent la sélection. Espace ou un clic coche une ligne. Les choix sont conservés pendant la recherche.
 
 | Touche | Action |
 | --- | --- |
@@ -33,11 +33,10 @@ Dans le Cockpit, ouvrez **2 · Installer**. Tapez un nom, même sans ponctuation
 | F5 | Importer et ajouter une liste à la sélection |
 | F6 | Exporter la sélection vers un nouveau fichier TOML |
 | F7 | Ouvrir le site officiel quand il est proposé |
-| F8 | Ajouter le profil Windows 11 de 39 applications |
 | Ctrl+U | Effacer les filtres ou le chemin en cours de saisie |
 | Entrée | Vérifier le plan avant de confirmer avec O |
 
-Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage au format du profil Windows 11. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
+Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
 
 Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de paquets natifs Linux. La disponibilité réelle dépend aussi des versions du système, des dépôts configurés et du matériel. Pour les entrées web ou les paquets absents du gestionnaire, le site officiel peut être ouvert avec F7. La commande `sf u` affiche une progression compacte pour les mises à jour WinGet. Utilisez `sf u --verbose` pour le journal brut.
 

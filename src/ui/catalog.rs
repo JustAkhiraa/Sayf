@@ -214,12 +214,6 @@ impl Catalog {
                 self.basket = !self.basket;
                 self.clear_filters();
             }
-            F(8) => {
-                self.selection.apps.extend(Selection::windows11().apps);
-                self.basket = true;
-                self.clear_filters();
-                self.notice = "Windows 11 · 39 applications ajoutées au profil".into();
-            }
             F(4) => return Action::Manual,
             F(5) | F(6) => {
                 self.mode = if key.code == F(5) {
@@ -352,8 +346,7 @@ impl Catalog {
         if matches!(self.mode, Mode::Search) {
             let x = button(commands, 0, "F4 Manuel".into(), KeyCode::F(4));
             let x = button(commands, x, "F5 Importer".into(), KeyCode::F(5));
-            let x = button(commands, x, "F6 Exporter".into(), KeyCode::F(6));
-            button(commands, x, "F8 Win11".into(), KeyCode::F(8));
+            button(commands, x, "F6 Exporter".into(), KeyCode::F(6));
         } else {
             frame.render_widget(
                 Paragraph::new("Entrée Valider · Ctrl+U Effacer · Échap Annuler").style(accent),

@@ -165,15 +165,6 @@ impl Selection {
             apps: BTreeSet::new(),
         }
     }
-    pub fn windows11() -> Self {
-        let apps = include_str!("windows11.txt")
-            .lines()
-            .filter_map(|line| line.split_once('|'))
-            .map(|(id, _)| id.to_owned())
-            .collect();
-        Self { version: 1, apps }
-    }
-
     // Only read package identifiers from the WinGetPackage subset of DSC.
     // Never execute resources or accept command lines from a portable list.
     fn from_dsc(text: &str) -> Result<Self> {
@@ -192,18 +183,23 @@ impl Selection {
             } else if settings && let Some(raw) = line.strip_prefix("id:") {
                 settings = false;
                 let package = raw.trim().trim_matches('"');
-                let alias = include_str!("windows11.txt")
-                    .lines()
-                    .filter_map(|l| l.split_once('|'))
-                    .find(|(_, old)| old.eq_ignore_ascii_case(package))
-                    .map(|(id, _)| id);
-                let id = alias
-                    .or_else(|| {
-                        APPS.iter()
-                            .find(|a| {
-                                !a.windows.is_empty() && a.windows.eq_ignore_ascii_case(package)
-                            })
-                            .map(|a| a.id)
+                // Accept previous WinGet IDs on import only. Installation still
+                // requires an available source in the current catalogue.
+                let id = APPS
+                    .iter()
+                    .find(|app| {
+                        !app.windows.is_empty() && app.windows.eq_ignore_ascii_case(package)
+                    })
+                    .map(|app| app.id)
+                    .or_else(|| match package.to_ascii_lowercase().as_str() {
+                        "cisco.packettracer" => Some("packettracer"),
+                        "collabora.collaboraoffice" => Some("collabora"),
+                        "dbeaver.dbeaver" => Some("dbeaver"),
+                        "keepassxc.keepassxc" => Some("keepassxc"),
+                        "rustdesk.rustdesk" => Some("rustdesk"),
+                        "vivalditechnologies.vivaldi" => Some("vivaldi"),
+                        "vmware.workstationplayer" => Some("vmplayer"),
+                        _ => None,
                     })
                     .context(format!("Paquet DSC inconnu · {package}"))?;
                 list.apps.insert(id.to_owned());
@@ -250,15 +246,16 @@ mod tests {
     use super::*;
     use crate::modules::pkg::catalog_plan;
     #[test]
-    fn portable_profile() -> Result<()> {
+    fn personal_list_round_trip() -> Result<()> {
         assert_eq!(APPS.len(), include_str!("apps.txt").lines().count() - 1);
         assert_eq!(
             APPS.len(),
             APPS.iter().map(|a| a.id).collect::<BTreeSet<_>>().len()
         );
-        let list = Selection::windows11();
-        assert_eq!(list.apps.len(), 39);
-        assert!(list.apps.iter().all(|id| APPS.iter().any(|a| a.id == id)));
+        let mut list = Selection::new();
+        assert!(list.apps.is_empty());
+        list.apps
+            .extend(["firefox", "paintnet", "vlc"].map(String::from));
         let temp = tempfile::tempdir()?;
         let file = temp.path().join("liste.toml");
         list.save(&file)?;
@@ -268,7 +265,7 @@ mod tests {
         let win = Host::fixture(Platform::Windows, &["winget"]);
         let mac = Host::fixture(Platform::MacOS, &["brew"]);
         let windows = catalog_plan(&win, &restored)?;
-        assert_eq!(windows.step_count(), 35);
+        assert_eq!(windows.step_count(), 3);
         assert!(windows.preview().contains("dotPDN.PaintDotNet"));
         let apple = catalog_plan(&mac, &restored)?.preview();
         assert!(apple.contains("firefox") && !apple.contains("PaintDotNet"));
