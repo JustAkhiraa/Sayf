@@ -163,7 +163,17 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             }
             Decision::Execute(plan) => {
                 app.from_catalog = false;
-                if !plan.enabled(crate::modules::pkg::PlanOption::Verbose)
+                if plan.compact_linux()
+                    && !plan.enabled(crate::modules::pkg::PlanOption::Simulation)
+                {
+                    let mut completed = 0;
+                    if let Err(error) = plan.run_linux(config.theme, &mut completed) {
+                        eprintln!(
+                            "✗ {error:#}\n{completed}/{} étapes réussies.",
+                            plan.step_count()
+                        );
+                    }
+                } else if !plan.enabled(crate::modules::pkg::PlanOption::Verbose)
                     && plan.mac_tasks().is_some()
                     && !plan.enabled(crate::modules::pkg::PlanOption::Simulation)
                 {

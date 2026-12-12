@@ -245,7 +245,7 @@ def cockpit(expect, send):
     send(b'3')
     expect('[O] Exécuter')
     send(b'o')
-    expect('Opération terminée')
+    expect('Retour au Cockpit')
     expect('1/1')
     send(b'\r')
     expect('Mettre à jour')
@@ -403,6 +403,54 @@ esac
     assert log.read_text() == before
 
 
+def debian_prompt(expect, send):
+    expect('Mettre à jour')
+    send(b'1')
+    expect('4 [ ] Détails')
+    send(b'o')
+    expect('2  mises à jour disponibles')
+    expect('Retrait prévu')
+    expect('2  à mettre à jour')
+    expect('Confirmer ? [O/n]')
+    send(b'o\r')
+    expect('Redémarrage signalé')
+    expect('Déjà à jour')
+    expect('Retour au Cockpit')
+    send(b'\r')
+    expect('Mettre à jour')
+    send(b'q')
+
+
+def debian_updates(root):
+    fake = root / 'bin' / 'nala'
+    original = fake.read_text()
+    fake.write_text("""#!/bin/sh
+case "$1" in
+ update) echo '2 paquets peuvent être mis à jour.' ;;
+ upgrade)
+    echo 'Auto-Suppression en cours'
+    echo 'Paquet: Version: Taille:'
+    echo 'example 1.0 4 KB'
+    echo
+    echo 'Résumé'
+    echo 'Mettre à niveau  2 Paquets'
+    printf 'Confirmer ? [O/n] '
+    read -r answer
+    [ "$answer" = o ] || exit 1
+    echo 'Configuration : example (2.0)'
+    echo 'Avis : Redémarrage recommandé'
+    ;;
+ *) exit 2 ;;
+esac
+""")
+    flatpak = root / 'bin' / 'flatpak'
+    flatpak.write_text('#!/bin/sh\necho "Nothing to do."\n')
+    flatpak.chmod(0o755)
+    run_session(root, [], debian_prompt)
+    fake.write_text(original)
+    flatpak.unlink()
+
+
 with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     root = Path(directory)
     (root / 'bin').mkdir()
@@ -416,6 +464,8 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
         mac_updates(root)
         path = root / 'bin' / 'brew'
         path.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$SAYF_TEST_LOG"\nexit 0\n')
+    if sys.platform.startswith('linux') and Path('/etc/debian_version').exists():
+        debian_updates(root)
     run_session(root, [], cockpit)
     arguments = (root / 'commands.log').read_text()
     assert arguments.count('ripgrep') == 1, 'Cancelled removal was executed'

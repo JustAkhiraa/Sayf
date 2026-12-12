@@ -33,6 +33,7 @@ pub fn rgb(value: u32) -> [u8; 3] {
 }
 
 pub enum Ink {
+    Badge,
     Accent,
     Success,
     Error,
@@ -54,6 +55,22 @@ impl<T: fmt::Display> fmt::Display for Painted<T> {
             return self.text.fmt(out);
         };
         let [r, g, b] = rgb(match self.ink {
+            Ink::Badge => {
+                let [background, _, accent, _] = theme.colors();
+                let [r, g, b] = rgb(background);
+                let [x, y, z] = rgb(accent);
+                if truecolor() {
+                    write!(out, "\x1b[1;38;2;{r};{g};{b};48;2;{x};{y};{z}m")?;
+                } else {
+                    write!(
+                        out,
+                        "\x1b[1;38;5;{};48;5;{}m",
+                        indexed([r, g, b]),
+                        indexed([x, y, z])
+                    )?;
+                }
+                return write!(out, "{}\x1b[0m", self.text);
+            }
             Ink::Accent => theme.colors()[3],
             Ink::Success if theme == Theme::Contrast => 0x66ffff,
             Ink::Success if theme.is_light() => 0x12613e,

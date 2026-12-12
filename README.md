@@ -44,6 +44,8 @@ Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de
 
 Sur Mac, `sf u` et le Cockpit affichent la progression des étapes sélectionnées. Une ligne par étape indique les changements signalés par Homebrew et le Mac App Store. Le bilan peut afficher les versions ou l’espace libéré. « Aucun changement signalé » signifie que la commande a réussi sans indiquer de mise à jour. Sous Windows, WinGet affiche aussi sa progression compacte par défaut. Activez `4 · Détails` avant de confirmer ou lancez `sf u --verbose` pour voir le journal complet.
 
+Sur Debian, Sayf regroupe les lignes répétitives de Nala et indique les mises à niveau, les paquets retenus et les suppressions prévues. Les détails de configuration avancent sur une ligne. Pour lire toutes les versions avant de répondre, cochez **4 · Détails** dès la prévisualisation. Les questions du gestionnaire restent interactives et les autorisations Flatpak restent visibles. Le résumé affiche uniquement les informations reconnues dans la sortie du gestionnaire.
+
 ## Installer sur macOS avec Homebrew
 
 Avec Homebrew, lancez ces commandes dans le terminal.

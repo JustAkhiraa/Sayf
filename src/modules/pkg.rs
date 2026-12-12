@@ -1,3 +1,4 @@
+mod linux;
 pub mod mac;
 use crate::{
     config::{Packages, Theme},
@@ -223,6 +224,9 @@ impl UpdatePlan {
     pub fn run(&self, dry_run: bool, verbose: bool, theme: Theme) -> Result<()> {
         let tty = io::stdout().is_terminal();
         let color = color_enabled(tty).then_some(theme);
+        if tty && !dry_run && !verbose && self.compact_linux() {
+            return self.run_linux(theme, &mut 0);
+        }
         if self.parallel_tail
             && !dry_run
             && !verbose
@@ -508,7 +512,10 @@ pub fn update_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
     }
     Ok(UpdatePlan {
         parallel_tail: host.platform == Platform::MacOS && host.tool("mas").is_some(),
-        options: if matches!(host.platform, Platform::MacOS | Platform::Windows) {
+        options: if matches!(
+            host.platform,
+            Platform::MacOS | Platform::Windows | Platform::Debian
+        ) {
             vec![PlanOption::Secondary, PlanOption::Cleanup]
         } else {
             default_options()
@@ -601,9 +608,13 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
         step = step.privileged(host);
     }
     Ok(UpdatePlan {
-        steps: vec![step],
         parallel_tail: false,
-        options: default_options(),
+        options: if step.linux_tool().is_some() {
+            vec![PlanOption::Secondary, PlanOption::Cleanup]
+        } else {
+            default_options()
+        },
+        steps: vec![step],
     })
 }
 
@@ -655,9 +666,13 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
         "Aucune application installable dans la sélection."
     );
     Ok(UpdatePlan {
-        steps,
         parallel_tail: false,
-        options: default_options(),
+        options: if steps.iter().all(|s| s.linux_tool().is_some()) {
+            vec![PlanOption::Secondary, PlanOption::Cleanup]
+        } else {
+            default_options()
+        },
+        steps,
     })
 }
 
