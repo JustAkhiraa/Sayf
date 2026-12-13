@@ -27,27 +27,45 @@ impl Hit {
     }
 }
 
+#[derive(Default)]
+pub struct Filters<'a> {
+    pub hidden: bool,
+    pub ignore_case: bool,
+    pub extension: Option<&'a str>,
+    pub names: bool,
+    pub content: bool,
+    pub depth: Option<usize>,
+    pub exclude: Vec<String>,
+    pub limit: Option<usize>,
+    pub count: bool,
+}
 pub fn find(
     pattern: &str,
     root: &Path,
-    hidden: bool,
-    ignore_case: bool,
-    extension: Option<&str>,
+    filters: Filters<'_>,
     color: Option<Theme>,
     out: impl Write + Send,
 ) -> Result<()> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
     let out = Mutex::new(out);
+    let seen = AtomicUsize::new(0);
+    let limit = filters.limit.unwrap_or(usize::MAX);
     visit(
         pattern,
         root,
-        hidden,
-        ignore_case,
-        extension,
-        &|| false,
+        &filters,
+        &|| seen.load(Ordering::Relaxed) >= limit,
         |hit| {
             let mut out = out
                 .lock()
                 .map_err(|_| io::Error::other("Verrou de sortie"))?;
+            if seen.load(Ordering::Relaxed) >= limit {
+                return Ok(());
+            }
+            seen.fetch_add(1, Ordering::Relaxed);
+            if filters.count {
+                return Ok(());
+            }
             if color.is_none() {
                 return writeln!(out, "{}", hit.display());
             }
@@ -58,29 +76,47 @@ pub fn find(
                 None => writeln!(out, "{label}"),
             }
         },
-    )
+    )?;
+    if filters.count {
+        writeln!(
+            out.into_inner()
+                .map_err(|_| io::Error::other("Sortie indisponible"))?,
+            "{}",
+            seen.load(Ordering::Relaxed)
+        )?;
+    }
+    Ok(())
 }
 
 pub fn visit(
     pattern: &str,
     root: &Path,
-    hidden: bool,
-    ignore_case: bool,
-    extension: Option<&str>,
+    filters: &Filters<'_>,
     cancelled: &(dyn Fn() -> bool + Sync),
     emit: impl Fn(Hit) -> std::io::Result<()> + Sync,
 ) -> Result<()> {
     let pattern = RegexBuilder::new(pattern)
-        .case_insensitive(ignore_case)
+        .case_insensitive(filters.ignore_case)
         .build()
         .context("Expression régulière invalide")?;
-    let extension = extension
+    let extension = filters
+        .extension
         .map(|value| value.trim().trim_start_matches('.'))
         .filter(|value| !value.is_empty())
         .map(str::to_lowercase);
     fs::symlink_metadata(root).with_context(|| format!("Impossible de lire {}", root.display()))?;
     let mut walk = WalkBuilder::new(root);
-    walk.hidden(!hidden)
+    let mut glob = ignore::overrides::OverrideBuilder::new(root);
+    for value in &filters.exclude {
+        anyhow::ensure!(
+            !value.is_empty() && !value.starts_with('!'),
+            "Motif d’exclusion invalide"
+        );
+        glob.add(&format!("!{value}"))?;
+    }
+    walk.max_depth(filters.depth)
+        .overrides(glob.build()?)
+        .hidden(!filters.hidden)
         .require_git(false)
         .filter_entry(|entry| entry.depth() == 0 || entry.file_name() != ".git");
     let workers = std::thread::available_parallelism().map_or(1, |count| count.get().min(8));
@@ -99,12 +135,12 @@ pub fn visit(
                 {
                     return Ok(());
                 }
-                search_entry(entry, &pattern, &emit, cancelled)
+                search_entry(entry, &pattern, &emit, cancelled, filters)
             });
             if let Err(failure) = result {
                 error
                     .lock()
-                    .expect("Verrou d’erreur")
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
                     .get_or_insert(failure);
                 return WalkState::Quit;
             }
@@ -113,7 +149,7 @@ pub fn visit(
     });
     error
         .into_inner()
-        .expect("Verrou d’erreur")
+        .map_err(|_| io::Error::other("Recherche interrompue"))?
         .map_or(Ok(()), Err)
 }
 
@@ -122,16 +158,17 @@ fn search_entry(
     pattern: &Regex,
     emit: &impl Fn(Hit) -> std::io::Result<()>,
     cancelled: &dyn Fn() -> bool,
+    filters: &Filters<'_>,
 ) -> Result<()> {
     let path = entry.path();
-    if pattern.is_match(entry.file_name().as_encoded_bytes()) {
+    if !filters.content && pattern.is_match(entry.file_name().as_encoded_bytes()) {
         emit(Hit {
             path: path.to_owned(),
             line: None,
             text: String::new(),
         })?;
     }
-    if entry.file_type().is_some_and(|kind| kind.is_file()) {
+    if !filters.names && entry.file_type().is_some_and(|kind| kind.is_file()) {
         search_file(pattern, path, emit, cancelled)
             .with_context(|| format!("Impossible de chercher dans {}", path.display()))?;
     }

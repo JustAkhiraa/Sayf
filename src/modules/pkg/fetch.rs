@@ -1,0 +1,332 @@
+//! Download named packages without installation or elevation. APT still
+//! determines the candidate. A mirror is only usable for the same SHA-256.
+use super::*;
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    path::Path,
+    sync::{
+        Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Instant,
+};
+
+#[derive(Debug)]
+struct FileSpec {
+    uri: String,
+    name: String,
+    size: u64,
+    digest: String,
+}
+
+fn parse(line: &str) -> Result<FileSpec> {
+    let parts = line.split_ascii_whitespace().collect::<Vec<_>>();
+    let [url, name, size, digest] = parts.as_slice() else {
+        bail!("Métadonnées APT incomplètes")
+    };
+    let uri = url
+        .strip_prefix('\'')
+        .and_then(|s| s.strip_suffix('\''))
+        .context("Lien APT invalide")?;
+    let (_, path) = uri
+        .strip_prefix("https://")
+        .or_else(|| uri.strip_prefix("http://"))
+        .and_then(|s| s.split_once('/'))
+        .context("Source réseau APT non compatible")?;
+    ensure!(
+        !uri.contains(['@', '?', '#', '\\'])
+            && !path.contains("..")
+            && name.ends_with(".deb")
+            && !name.starts_with(['.', '-'])
+            && name
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"-_.+:~%".contains(&c)),
+        "Nom ou source APT invalide"
+    );
+    let digest = digest
+        .strip_prefix("SHA256:")
+        .context("SHA-256 absent des index APT")?;
+    ensure!(
+        digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()),
+        "SHA-256 incorrect"
+    );
+    Ok(FileSpec {
+        uri: uri.into(),
+        name: name.to_string(),
+        size: size.parse()?,
+        digest: digest.to_ascii_lowercase(),
+    })
+}
+
+fn urls(uri: &str) -> Vec<String> {
+    let Some((base, file)) = uri.split_once("/pool/") else {
+        return vec![uri.into()];
+    };
+    let host = base.split_once("://").map_or("", |(_, host)| host);
+    // Keep private repositories, security archives and PPAs on their own host.
+    let sites: &[&str] = match host {
+        "deb.debian.org/debian" | "ftp.debian.org/debian" | "ftp.fr.debian.org/debian" => &[
+            "deb.debian.org/debian",
+            "ftp.fr.debian.org/debian",
+            "ftp.debian.org/debian",
+        ],
+        "archive.ubuntu.com/ubuntu"
+        | "fr.archive.ubuntu.com/ubuntu"
+        | "us.archive.ubuntu.com/ubuntu" => &[
+            "archive.ubuntu.com/ubuntu",
+            "fr.archive.ubuntu.com/ubuntu",
+            "us.archive.ubuntu.com/ubuntu",
+        ],
+        _ => return vec![uri.into()],
+    };
+    sites
+        .iter()
+        .map(|host| format!("https://{host}/pool/{file}"))
+        .collect()
+}
+fn curl() -> Command {
+    let mut c = Command::new("curl");
+    c.args([
+        "-q",
+        "--globoff",
+        "--proto",
+        "=https,http",
+        "--proto-redir",
+        "=https",
+        "-fsL",
+        "--connect-timeout",
+        "5",
+    ])
+    .stdin(Stdio::null())
+    .stderr(Stdio::null())
+    .stdout(Stdio::null());
+    c
+}
+fn candidates(file: &FileSpec, probe: bool) -> Vec<String> {
+    if !probe {
+        return vec![file.uri.clone()];
+    }
+    let urls = urls(&file.uri);
+    if urls.len() < 2 {
+        return urls;
+    }
+    let mut ordered = std::thread::scope(|s| {
+        let probes = urls
+            .into_iter()
+            .map(|url| {
+                s.spawn(move || {
+                    let start = Instant::now();
+                    let ok = curl()
+                        .args(["--head", "--max-time", "6", "--url", &url])
+                        .status()
+                        .is_ok_and(|s| s.success());
+                    (!ok, start.elapsed(), url)
+                })
+            })
+            .collect::<Vec<_>>();
+        probes
+            .into_iter()
+            .filter_map(|p| p.join().ok())
+            .collect::<Vec<_>>()
+    });
+    ordered.sort();
+    ordered.into_iter().map(|(_, _, url)| url).collect()
+}
+fn valid(path: &Path, file: &FileSpec) -> Result<bool> {
+    let m = match fs::symlink_metadata(path) {
+        Ok(m) => m,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e.into()),
+    };
+    ensure!(m.is_file(), "Fichier de cache non ordinaire");
+    if m.len() != file.size {
+        return Ok(false);
+    }
+    let mut hash = Sha256::new();
+    io::copy(&mut fs::File::open(path)?, &mut hash)?;
+    Ok(format!("{:x}", hash.finalize()) == file.digest)
+}
+fn one(file: &FileSpec, dir: &Path, probe: bool) -> Result<()> {
+    let dest = dir.join(&file.name);
+    let part = dir.join(format!(".{}.part", file.digest));
+    if valid(&dest, file)? {
+        return Ok(());
+    }
+    ensure!(
+        !dest.try_exists()?,
+        "Archive existante différente · {}",
+        file.name
+    );
+    if !valid(&part, file)? {
+        for url in candidates(file, probe) {
+            for attempt in 0..2 {
+                let meta = fs::symlink_metadata(&part).ok();
+                if let Some(m) = meta {
+                    ensure!(m.is_file(), "Cache non ordinaire");
+                    if m.len() >= file.size || attempt > 0 {
+                        fs::remove_file(&part)?;
+                    }
+                }
+                let done = curl()
+                    .args([
+                        "--max-time",
+                        "600",
+                        "--retry",
+                        "2",
+                        "--max-filesize",
+                        &file.size.to_string(),
+                        "--continue-at",
+                        "-",
+                        "--output",
+                    ])
+                    .arg(&part)
+                    .args(["--url", &url])
+                    .status()?;
+                if valid(&part, file)? {
+                    break;
+                }
+                // Keep partial bytes after a network outage. Restart only for
+                // a server refusing ranges or a corrupt full transfer.
+                if !done.success() && !matches!(done.code(), Some(33 | 36)) {
+                    break;
+                }
+            }
+            if valid(&part, file)? {
+                break;
+            }
+        }
+    }
+    ensure!(
+        valid(&part, file)?,
+        "Téléchargement interrompu ou SHA-256 incorrect · {} · relancez sf fetch",
+        file.name
+    );
+    fs::hard_link(&part, &dest)?;
+    fs::remove_file(&part)?;
+    Ok(())
+}
+pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) -> Result<()> {
+    ensure!(
+        host.platform == Platform::Debian,
+        "sf fetch requiert un système Debian ou Ubuntu"
+    );
+    let apt = host.tool("apt-get").context("APT introuvable")?;
+    ensure!(
+        !packages.is_empty()
+            && packages.len() <= 100
+            && packages
+                .iter()
+                .all(|name| name.starts_with(|c: char| c.is_ascii_alphanumeric())
+                    && !name.ends_with('-')
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b".+:-".contains(&b))),
+        "Noms de paquets Debian requis, 100 au maximum"
+    );
+    println!(
+        "Téléchargement seul · {} · {}",
+        packages.join(", "),
+        dir.display().to_string().escape_debug()
+    );
+    if dry {
+        return Ok(());
+    }
+    let result = Command::new(apt)
+        .args([
+            "--print-uris",
+            "-o",
+            "Acquire::ForceHash=sha256",
+            "download",
+            "--",
+        ])
+        .args(packages)
+        .env("LC_ALL", "C")
+        .output()?;
+    ensure!(
+        result.status.success(),
+        "APT ne trouve pas tous les paquets. Vérifiez les noms et les index."
+    );
+    let mut files = String::from_utf8_lossy(&result.stdout)
+        .lines()
+        .filter(|s| s.starts_with('\''))
+        .map(parse)
+        .collect::<Result<Vec<_>>>()?;
+    ensure!(!files.is_empty(), "Aucune archive à télécharger");
+    files.sort_by(|a, b| a.name.cmp(&b.name));
+    files.dedup_by(|a, b| a.name == b.name && a.digest == b.digest);
+    ensure!(
+        files
+            .windows(2)
+            .all(|s| s[0].name != s[1].name && s[0].digest != s[1].digest),
+        "Archives APT en conflit"
+    );
+    fs::create_dir_all(dir)?;
+    let lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join(".sayf-fetch.lock"))?;
+    lock.try_lock().context("Téléchargement déjà en cours")?;
+    let progress = Mutex::new((0usize, 0u64, Vec::new()));
+    let cursor = AtomicUsize::new(0);
+    let size = files.iter().map(|f| f.size).fold(0u64, u64::saturating_add);
+    std::thread::scope(|s| {
+        for _ in 0..files.len().min(4) {
+            s.spawn(|| {
+                while let Some(file) = files.get(cursor.fetch_add(1, Ordering::Relaxed)) {
+                    let result = one(file, dir, fast);
+                    let mut p = progress
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if let Err(e) = result {
+                        p.2.push(format!("{e:#}"));
+                        continue;
+                    }
+                    p.0 += 1;
+                    p.1 = p.1.saturating_add(file.size);
+                    let pct = crate::modules::sys::percent(p.1, size);
+                    println!(
+                        "✓ {:>3}%  {}  {}/{} · {}",
+                        pct,
+                        report::bar(pct as usize, 100),
+                        p.0,
+                        files.len(),
+                        file.name
+                    );
+                }
+            });
+        }
+    });
+    let (_, _, errors) = progress
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    ensure!(errors.is_empty(), "{}", errors.join("\n"));
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn protected_downloads() -> Result<()> {
+        let digest = format!("{:x}", Sha256::digest(b"abc"));
+        let f = parse(&format!(
+            "'https://deb.debian.org/debian/pool/a/abc.deb' abc.deb 3 SHA256:{digest}"
+        ))?;
+        assert_eq!(urls(&f.uri).len(), 3);
+        assert_eq!(urls("https://internal.invalid/pool/private").len(), 1);
+        assert!(
+            parse(&format!(
+                "'https://example.org/a.deb' ../a.deb 1 SHA256:{digest}"
+            ))
+            .is_err()
+        );
+        let dir = tempfile::tempdir()?;
+        fs::write(dir.path().join(format!(".{digest}.part")), b"abc")?;
+        one(&f, dir.path(), false)?;
+        assert_eq!(fs::read(dir.path().join("abc.deb"))?, b"abc");
+        fs::write(dir.path().join("abc.deb"), b"xxx")?;
+        assert!(one(&f, dir.path(), false).is_err());
+        Ok(())
+    }
+}

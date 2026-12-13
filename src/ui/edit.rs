@@ -21,7 +21,18 @@ use std::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
+#[derive(Clone, Copy)]
+enum Prompt {
+    Find,
+    ReplaceFind,
+    ReplaceWith,
+    Line,
+}
 struct Editor {
+    prompt: Option<Prompt>,
+    query: String,
+    pattern: String,
+    redo: VecDeque<(usize, String)>,
     doc: Document,
     pos: usize,
     undo: VecDeque<(usize, String)>,
@@ -62,6 +73,7 @@ impl Editor {
             self.undo.pop_front();
             n = self.doc.text.len();
         }
+        self.redo.clear();
         self.undo.push_back((self.pos, self.doc.text.clone()));
         self.doc.text.replace_range(from..to, text);
         self.pos = from + text.len();
@@ -89,8 +101,96 @@ impl Editor {
                 .map(str::len)
                 .sum::<usize>();
     }
+    fn find_next(&mut self) {
+        if self.pattern.is_empty() {
+            return;
+        }
+        let s = &self.doc.text;
+        let begin = next(s, self.pos);
+        if let Some(i) = s[begin..]
+            .find(&self.pattern)
+            .map(|p| begin + p)
+            .or_else(|| s.find(&self.pattern))
+        {
+            self.pos = i;
+            self.notice = "F3 · Suivant".into();
+        } else {
+            self.notice = "Aucun résultat".into();
+        }
+    }
+    fn prompt_key(&mut self, prompt: Prompt, code: KeyCode, ctrl: bool) {
+        use KeyCode::*;
+        match code {
+            Esc => {
+                self.prompt = None;
+                self.query.clear();
+            }
+            Backspace => {
+                self.query.pop();
+            }
+            Char('u') if ctrl => self.query.clear(),
+            Char(c) if !ctrl && !c.is_control() && self.query.len() < 400 => self.query.push(c),
+            Enter => {
+                let text = std::mem::take(&mut self.query);
+                self.prompt = None;
+                match prompt {
+                    Prompt::Find | Prompt::ReplaceFind if text.is_empty() => {
+                        self.notice = "Recherche vide".into()
+                    }
+                    Prompt::Find => {
+                        self.pattern = text;
+                        self.find_next();
+                    }
+                    Prompt::ReplaceFind => {
+                        self.pattern = text;
+                        self.prompt = Some(Prompt::ReplaceWith);
+                    }
+                    Prompt::ReplaceWith => {
+                        let n = self.doc.text.matches(&self.pattern).count();
+                        let len = self.doc.text.len();
+                        if n == 0 {
+                            self.notice = "Aucun résultat".into();
+                        } else if len - self.pattern.len() * n + text.len() * n > 2 * 1024 * 1024 {
+                            self.notice = "Limite de 2 Mio".into();
+                        } else {
+                            let new = self.doc.text.replace(&self.pattern, &text);
+                            let pos = self.pos;
+                            self.replace(0, len, &new);
+                            self.pos = pos.min(self.doc.text.len());
+                            while !self.doc.text.is_char_boundary(self.pos) {
+                                self.pos -= 1;
+                            }
+                            self.notice = format!("✓ {n} remplacement(s) · Ctrl+Z annuler");
+                        }
+                    }
+                    Prompt::Line => {
+                        let pos = match text.parse::<usize>() {
+                            Ok(1) => Some(0),
+                            Ok(n) if n > 1 => self
+                                .doc
+                                .text
+                                .match_indices('\n')
+                                .nth(n - 2)
+                                .map(|(i, _)| i + 1),
+                            _ => None,
+                        };
+                        if let Some(pos) = pos {
+                            self.pos = pos
+                        } else {
+                            self.notice = "Ligne introuvable".into()
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
     fn key(&mut self, code: KeyCode, ctrl: bool) -> bool {
         use KeyCode::*;
+        if let Some(prompt) = self.prompt {
+            self.prompt_key(prompt, code, ctrl);
+            return false;
+        }
         if code == Esc || ctrl && matches!(code, Char('q' | 'c')) {
             if !self.doc.dirty() || self.quit {
                 return true;
@@ -104,6 +204,17 @@ impl Editor {
         let i = self.pos;
         let s = &self.doc.text;
         match code {
+            Char('f') if ctrl => self.prompt = Some(Prompt::Find),
+            Char('r') if ctrl => self.prompt = Some(Prompt::ReplaceFind),
+            Char('g') if ctrl => self.prompt = Some(Prompt::Line),
+            F(3) => self.find_next(),
+            Char('y') if ctrl => {
+                if let Some((pos, text)) = self.redo.pop_back() {
+                    self.undo.push_back((self.pos, self.doc.text.clone()));
+                    self.pos = pos;
+                    self.doc.text = text;
+                }
+            }
             Char('s') if ctrl => {
                 self.notice = match self.doc.save() {
                     Ok(()) => "✓ Enregistré".into(),
@@ -112,6 +223,7 @@ impl Editor {
             }
             Char('z') if ctrl => {
                 if let Some((pos, text)) = self.undo.pop_back() {
+                    self.redo.push_back((self.pos, self.doc.text.clone()));
                     self.pos = pos;
                     self.doc.text = text
                 }
@@ -143,6 +255,10 @@ pub(crate) fn run(path: PathBuf, line: Option<usize>, config: &Config) -> Result
         .map_or(0, |(n, _)| n + 1);
     let mut editor = Editor {
         doc,
+        prompt: None,
+        query: String::new(),
+        pattern: String::new(),
+        redo: VecDeque::new(),
         pos,
         undo: VecDeque::new(),
         notice: String::new(),
@@ -218,8 +334,11 @@ pub(crate) fn run(path: PathBuf, line: Option<usize>, config: &Config) -> Result
                 );
             }
             frame.set_cursor_position((body.x + 7 + (x - dx) as u16, body.y + (y - top) as u16));
-            let hint = if editor.notice.is_empty() {
-                "Ctrl+S  Enregistrer   Ctrl+Z  Annuler   Échap  Fermer".into()
+            let hint = if let Some(prompt)=editor.prompt{
+                 let label=match prompt{Prompt::Find=>"Chercher",Prompt::Line=>"Ligne",Prompt::ReplaceFind=>"Remplacer tout",Prompt::ReplaceWith=>"Par · Entrée confirme"};
+                 format!("{}  {}▏",label,super::widgets::tail_input(&shown(&editor.query),footer.width.saturating_sub(26) as usize))
+            } else if editor.notice.is_empty() {
+                format!("L{} · {}  ^S Sauver  ^F Trouver  ^R Remplacer  ^G Ligne  ^Z Annuler  ^Y Refaire  Échap Fermer",y+1,x+1)
             } else {
                 shown(&editor.notice)
             };
@@ -241,7 +360,15 @@ pub(crate) fn run(path: PathBuf, line: Option<usize>, config: &Config) -> Result
                     .replace("\r\n", "\n")
                     .replace('\r', "\n")
                     .replace('\0', "");
-                editor.replace(editor.pos, editor.pos, &input);
+                if editor.prompt.is_some() {
+                    for c in input.chars().filter(|c| !c.is_control()).take(400) {
+                        if editor.query.len() < 400 {
+                            editor.query.push(c)
+                        }
+                    }
+                } else {
+                    editor.replace(editor.pos, editor.pos, &input);
+                }
             }
             _ => {}
         }

@@ -840,7 +840,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 Rect::new(header.x, header.y + 1, header.width, 1),
             );
             frame.render_widget(reader_view.scroll((*scroll, *horizontal)), inner);
-            if *reader && app.prefs.guide && inner.height > 0 {
+            if *reader && (app.prefs.guide || app.prefs.reading) && inner.height > 0 {
                 let y = inner.y
                     + (inner.height / 3).min(rows.saturating_sub(1 + *scroll as usize) as u16);
                 frame.buffer_mut().set_style(

@@ -98,9 +98,29 @@ impl Report {
         lines.join("\n")
     }
 }
+pub fn bar(done: usize, total: usize) -> String {
+    let n = done.min(total).saturating_mul(12) / total.max(1);
+    format!("{}{}", "━".repeat(n), "┄".repeat(12 - n))
+}
 pub fn advice(message: &str) -> &'static str {
     let s = message.to_lowercase();
     if [
+        "unmet dependencies",
+        "conflicts:",
+        "dépendances non satisfaites",
+        "paquets défectueux",
+        "held broken packages",
+    ]
+    .iter()
+    .any(|x| s.contains(x))
+    {
+        "Conflit de dépendances · vérifiez sf plan et apt-mark showhold avant de réessayer."
+    } else if ["could not get lock", "verrou", "another process"]
+        .iter()
+        .any(|x| s.contains(x))
+    {
+        "Un autre gestionnaire travaille. Attendez sa fin sans supprimer le verrou."
+    } else if [
         "permission denied",
         "accès refusé",
         "access denied",

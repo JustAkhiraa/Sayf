@@ -14,7 +14,7 @@ use ratatui::{
 
 impl App {
     fn order(&self) -> Vec<usize> {
-        let mut order = if self.prefs.simple {
+        let mut order = if self.prefs.simple || self.prefs.reading {
             vec![0, 1, 3]
         } else {
             (0..9).collect()
@@ -51,7 +51,7 @@ pub(super) fn draw(
         lang.text("Système et réglages", "System and settings"),
     ];
     let mut labels = menu_items(lang);
-    if app.prefs.simple {
+    if app.prefs.simple || app.prefs.reading {
         labels[0] = lang.text("Entretenir", "Maintain");
         labels[3] = lang.text("Explorer", "Explore");
     }
@@ -71,7 +71,7 @@ pub(super) fn draw(
         Layout::vertical([
             Constraint::Length(if app.focus {
                 2
-            } else if app.prefs.simple {
+            } else if app.prefs.simple || app.prefs.reading {
                 8
             } else {
                 12
@@ -86,8 +86,8 @@ pub(super) fn draw(
     let secondary = Style::default()
         .fg(palette.secondary)
         .add_modifier(Modifier::BOLD);
-    let heads = !app.prefs.simple && !app.focus && app.prefs.density != 1;
-    let stride = if app.prefs.density == 2
+    let heads = !app.prefs.reading && !app.prefs.simple && !app.focus && app.prefs.density != 1;
+    let stride = if (app.prefs.reading || app.prefs.density == 2)
         && menu.height >= order.len() as u16 * 2 + if heads { 3 } else { 0 }
     {
         2
@@ -173,7 +173,43 @@ pub(super) fn draw(
             Err(e) => lines.push(Line::raw(e.to_string())),
         }
     }
-    if details.height >= 14 && !app.focus {
+    if app.prefs.reading && !app.focus {
+        lines.extend([
+            Line::default(),
+            Line::styled(lang.text("Étape suivante", "Next step"), secondary),
+            Line::raw(lang.text(
+                "Entrée pour continuer · Échap pour revenir",
+                "Enter to continue · Esc to return",
+            )),
+        ]);
+    } else if app.prefs.dashboard && !app.focus {
+        lines.extend([
+            Line::default(),
+            Line::styled(
+                format!(
+                    "{}  ·  {} {}",
+                    host.label,
+                    crate::modules::catalog::APPS.len(),
+                    lang.text("fiches", "apps")
+                ),
+                secondary,
+            ),
+            Line::raw(host.available_tools().collect::<Vec<_>>().join(" · ")),
+            Line::default(),
+            Line::styled(
+                lang.text("Dernières opérations · sf h", "Recent operations · sf h"),
+                secondary,
+            ),
+        ]);
+        if app.history.is_empty() {
+            lines.push(Line::raw(
+                lang.text("Aucune opération enregistrée", "No operations recorded"),
+            ));
+        }
+        for row in &app.history {
+            lines.push(Line::raw(row.clone()));
+        }
+    } else if details.height >= 14 && !app.focus {
         lines.extend([
             Line::default(),
             Line::styled("Raccourcis", secondary),

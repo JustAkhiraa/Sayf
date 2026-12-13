@@ -121,7 +121,13 @@ impl Progress {
             let version = version.split_whitespace().last().unwrap_or("");
             self.planned = Some(total);
             let label = format!("{index:>2}/{total}  {name}  ·  {old}{version}");
-            self.status(out, &format!("➜ {label}"))?;
+            self.status(
+                out,
+                &format!(
+                    "➜ {}  {label}",
+                    report::bar(self.success + self.failed.len(), total)
+                ),
+            )?;
             self.current = Some(label);
         } else if lower.contains("installé correctement")
             || lower.contains("successfully installed")

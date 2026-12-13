@@ -525,6 +525,10 @@ fn parse(path: &std::path::Path, contents: &str) -> Result<Config> {
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct Interface {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub dashboard: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub reading: bool,
     pub simple: bool,
     pub calm: bool,
     pub density: usize,

@@ -100,7 +100,12 @@ impl UpdatePlan {
                 _ => step.label,
             };
             let badge = paint(format!(" {}/{} ", index + 1, total), Ink::Badge, color);
-            writeln!(out, "\n  {badge}  {}", paint(label, Ink::Accent, color))?;
+            writeln!(
+                out,
+                "\n  {badge}  {}  {}",
+                paint(label, Ink::Accent, color),
+                report::bar(index, total)
+            )?;
             out.flush()?;
             let mut view = View::new(color);
             view.apt = apt;

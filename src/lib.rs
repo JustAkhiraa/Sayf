@@ -51,6 +51,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Télécharger des paquets Debian en parallèle sans installation
+    Fetch {
+        #[arg(required = true)]
+        paquets: Vec<String>,
+        #[arg(short, long, default_value = "sayf-downloads")]
+        directory: PathBuf,
+        /// Comparer les temps de réponse de miroirs publics compatibles
+        #[arg(long)]
+        fast: bool,
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Consulter les dernières opérations sans données privées
     #[command(visible_alias = "history")]
     H {
@@ -80,6 +92,12 @@ enum Action {
         chemin: PathBuf,
         #[arg(long)]
         once: bool,
+        /// Compter les blocs alloués une fois par inode sous Unix
+        #[arg(long)]
+        allocated: bool,
+        /// Afficher les N plus grandes entrées et quitter
+        #[arg(long)]
+        top: Option<usize>,
     },
     /// Classer les dossiers enregistrés et retrouver leur chemin
     Z {
@@ -216,6 +234,24 @@ enum Action {
         /// Limiter la recherche aux fichiers d’une extension, par exemple txt
         #[arg(long = "ext", value_name = "EXTENSION")]
         extension: Option<String>,
+        /// Chercher uniquement dans les noms
+        #[arg(long, conflicts_with = "content")]
+        names: bool,
+        /// Chercher uniquement dans les lignes
+        #[arg(long)]
+        content: bool,
+        /// Compter les résultats sans imprimer leur contenu
+        #[arg(long, short)]
+        count: bool,
+        /// Exclure un motif de chemin (répétable)
+        #[arg(long, short = 'x')]
+        exclude: Vec<String>,
+        /// Profondeur maximale
+        #[arg(long)]
+        depth: Option<usize>,
+        /// Arrêter après ce nombre de résultats
+        #[arg(long, short = 'm')]
+        limit: Option<usize>,
     },
     /// Afficher le moniteur système
     S {
@@ -372,6 +408,7 @@ fn run(cli: Cli) -> Result<()> {
             ..
         }) if !paquets.is_empty() => Some(Kind::Install),
         Some(Action::Rm { dry_run: false, .. }) => Some(Kind::Remove),
+        Some(Action::Fetch { dry_run: false, .. }) => Some(Kind::Download),
         Some(Action::Undo { apply: true }) => Some(Kind::Rollback),
         _ => None,
     };
@@ -399,7 +436,8 @@ fn dispatch(cli: Cli) -> Result<()> {
     let dry_run = matches!(
         &cli.command,
         Some(
-            Action::U { dry_run: true, .. }
+            Action::Fetch { dry_run: true, .. }
+                | Action::U { dry_run: true, .. }
                 | Action::I { dry_run: true, .. }
                 | Action::Rm { dry_run: true, .. }
         )
@@ -495,6 +533,15 @@ fn dispatch(cli: Cli) -> Result<()> {
             ensure!(modules.files, "Module files désactivé");
             ui::edit::run(fichier, None, &config).map(|_| ())
         }
+        Some(Action::Fetch {
+            paquets,
+            directory,
+            fast,
+            dry_run,
+        }) => {
+            ensure!(modules.pkg, "Module paquets désactivé");
+            modules::pkg::fetch::run(&os::Host::detect()?, &paquets, &directory, fast, dry_run)
+        }
         Some(Action::H { limit }) => {
             let lines = modules::history::lines(limit.into())?;
             if lines.is_empty() {
@@ -538,11 +585,28 @@ fn dispatch(cli: Cli) -> Result<()> {
             }
             modules::jump::run(add, query)
         }
-        Some(Action::Du { chemin, once }) => {
+        Some(Action::Du {
+            chemin,
+            once,
+            allocated,
+            top,
+        }) => {
             ensure!(modules.files, "Module files désactivé");
-            if once || !io::stdout().is_terminal() || !io::stdin().is_terminal() {
-                modules::usage::Usage::scan(&chemin, &std::sync::atomic::AtomicBool::new(false))?
-                    .write(&mut io::stdout().lock())
+            if allocated
+                || top.is_some()
+                || once
+                || !io::stdout().is_terminal()
+                || !io::stdin().is_terminal()
+            {
+                let mut stats = modules::usage::Usage::measure(
+                    &chemin,
+                    &std::sync::atomic::AtomicBool::new(false),
+                    allocated,
+                )?;
+                if let Some(n) = top {
+                    stats.entries.truncate(n);
+                }
+                stats.write(&mut io::stdout().lock())
             } else {
                 ui::space::browse(chemin, &config)
             }
@@ -714,6 +778,12 @@ fn dispatch(cli: Cli) -> Result<()> {
             ignore_case,
             literal,
             extension,
+            names,
+            content,
+            count,
+            exclude,
+            depth,
+            limit,
         }) => {
             ensure!(
                 modules.search,
@@ -728,9 +798,17 @@ fn dispatch(cli: Cli) -> Result<()> {
             modules::search::find(
                 &pattern,
                 chemin.as_deref().unwrap_or(std::path::Path::new(".")),
-                hidden,
-                ignore_case,
-                extension.as_deref(),
+                modules::search::Filters {
+                    hidden,
+                    ignore_case,
+                    extension: extension.as_deref(),
+                    names,
+                    content,
+                    count,
+                    exclude,
+                    depth,
+                    limit,
+                },
                 terminal::color_enabled(stdout.is_terminal()).then_some(config.theme),
                 stdout,
             )

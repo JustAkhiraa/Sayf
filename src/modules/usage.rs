@@ -13,12 +13,22 @@ use std::{
 
 #[derive(Default)]
 pub struct Usage {
+    pub allocated: bool,
     pub entries: Vec<(PathBuf, u64)>,
     pub total: u64,
     pub skipped: u64,
 }
 impl Usage {
     pub fn scan(root: &Path, stop: &AtomicBool) -> Result<Self> {
+        Self::measure(root, stop, false)
+    }
+    pub fn measure(root: &Path, stop: &AtomicBool, allocated: bool) -> Result<Self> {
+        ensure!(
+            !allocated || cfg!(unix),
+            "Les blocs alloués nécessitent Unix"
+        );
+        #[cfg(unix)]
+        let links = Mutex::new(BTreeMap::<(u64, u64), (PathBuf, u64)>::new());
         ensure!(root.is_dir(), "Le chemin doit être un dossier accessible.");
 
         let all = Mutex::new(BTreeMap::<PathBuf, u64>::new());
@@ -28,6 +38,8 @@ impl Usage {
             .follow_links(false)
             .threads(4);
         builder.build_parallel().run(|| {
+            #[cfg(unix)]
+            let links = &links;
             let mut local = Batch {
                 all: &all,
                 values: BTreeMap::new(),
@@ -56,10 +68,27 @@ impl Usage {
                     return Continue;
                 };
                 if meta.is_file() || meta.is_dir() {
-                    local.add(
-                        root.join(first.as_os_str()),
-                        if meta.is_file() { meta.len() } else { 0 },
-                    );
+                    let key = root.join(first.as_os_str());
+                    #[cfg(unix)]
+                    if allocated {
+                        use std::os::unix::fs::MetadataExt;
+                        let n = meta.blocks().saturating_mul(512);
+                        if meta.is_file() && meta.nlink() > 1 {
+                            let mut seen = links
+                                .lock()
+                                .unwrap_or_else(std::sync::PoisonError::into_inner);
+                            let entry = seen
+                                .entry((meta.dev(), meta.ino()))
+                                .or_insert_with(|| (key.clone(), n));
+                            if key < entry.0 {
+                                entry.0 = key;
+                            }
+                        } else {
+                            local.add(key, n);
+                        }
+                        return Continue;
+                    }
+                    local.add(key, if meta.is_file() { meta.len() } else { 0 });
                 }
                 Continue
             })
@@ -67,12 +96,21 @@ impl Usage {
         let mut values = all
             .into_inner()
             .map_err(|_| anyhow::anyhow!("Analyse interrompue"))?;
+        #[cfg(unix)]
+        for (_, (key, n)) in links
+            .into_inner()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+        {
+            let v = values.entry(key).or_default();
+            *v = v.saturating_add(n);
+        }
         let errors = values.remove(Path::new("")).unwrap_or_default();
 
         let total = values.values().copied().fold(0u64, u64::saturating_add);
         let mut entries: Vec<_> = values.into_iter().collect();
         entries.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
         Ok(Self {
+            allocated,
             entries,
             total,
             skipped: errors,
@@ -81,7 +119,12 @@ impl Usage {
     pub fn write(&self, out: &mut impl Write) -> Result<()> {
         writeln!(
             out,
-            "Taille logique · {} · {} entrées · {} erreurs",
+            "{} · {} · {} entrées · {} erreurs",
+            if self.allocated {
+                "Blocs alloués"
+            } else {
+                "Taille logique"
+            },
             size(self.total),
             self.entries.len(),
             self.skipped

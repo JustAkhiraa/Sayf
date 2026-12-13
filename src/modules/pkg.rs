@@ -1,4 +1,5 @@
 mod debian;
+pub mod fetch;
 mod linux;
 pub mod mac;
 pub mod report;
@@ -333,7 +334,20 @@ impl Step {
         Ok(Self {
             label,
             program: program.to_path_buf(),
-            args: args.iter().map(OsString::from).collect(),
+            args: {
+                let mut values = args.iter().map(OsString::from).collect::<Vec<_>>();
+                if tool == "apt-get"
+                    && args
+                        .first()
+                        .is_some_and(|s| matches!(*s, "upgrade" | "update" | "install"))
+                {
+                    values.extend(
+                        ["-o", "Acquire::Retries=3", "-o", "Acquire::Queue-Mode=host"]
+                            .map(OsString::from),
+                    );
+                }
+                values
+            },
             interactive: false,
             kind: StepKind::Main,
         })
@@ -1020,11 +1034,9 @@ mod maintenance_tests {
             .extend(["vlc".to_owned(), "git".into(), "paintnet".into()]);
         let install = catalog_plan(&deb, &selection)?;
         assert_eq!(install.step_count(), 1);
-        assert!(
-            install
-                .preview()
-                .contains("install --no-remove -V -- git vlc")
-        );
+        assert!(install.preview().contains(
+            "install --no-remove -V -o Acquire::Retries=3 -o Acquire::Queue-Mode=host -- git vlc"
+        ));
         assert!(!install.preview().contains("paintnet"));
         assert!(!install.refresh_sayf);
         let mut remove = change_plan(&deb, Change::Remove, &["vlc".into()])?;

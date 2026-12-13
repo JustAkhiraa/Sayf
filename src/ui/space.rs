@@ -47,6 +47,7 @@ pub(crate) fn browse(mut root: PathBuf, config: &Config) -> Result<()> {
     let accent = Style::default().fg(palette.accent);
     let mut stack = vec![];
     let mut selected = 0;
+    let mut allocated = false;
     'browse: loop {
         let path = root.clone();
         let cancel = Cancel(Arc::new(AtomicBool::new(false)));
@@ -55,7 +56,11 @@ pub(crate) fn browse(mut root: PathBuf, config: &Config) -> Result<()> {
         std::thread::Builder::new()
             .name("sayf-disk".into())
             .spawn(move || {
-                let _ = tx.send(Usage::scan(&path, &token));
+                let _ = tx.send(if allocated {
+                    Usage::measure(&path, &token, true)
+                } else {
+                    Usage::scan(&path, &token)
+                });
             })?;
         let mut state = ListState::default().with_selected(Some(selected));
         let mut ready = None;
@@ -74,8 +79,8 @@ pub(crate) fn browse(mut root: PathBuf, config: &Config) -> Result<()> {
                     r.width.saturating_sub(14).into(),
                 );
                 let border = rounded_block(&palette)
-                    .title(format!(" ╱ Espace · {title} "))
-                    .title_bottom(" Entrée  Ouvrir   ←  Parent   Échap  Retour ");
+                    .title(format!(" ╱ Espace · {title} {} ",if allocated{"· Blocs alloués"}else{""}))
+                    .title_bottom(if cfg!(unix){" Entrée  Ouvrir   ←  Parent   A  Blocs   S  Tri   R  Actualiser   Échap  Retour "}else{" Entrée  Ouvrir   ←  Parent   S  Tri   R  Actualiser   Échap  Retour "});
                 let Some(usage) = &ready else {
                     frame.render_widget(
                         ratatui::widgets::Paragraph::new("Analyse en cours…").block(border),
@@ -93,7 +98,8 @@ pub(crate) fn browse(mut root: PathBuf, config: &Config) -> Result<()> {
                 frame.render_widget(
                     Line::styled(
                         format!(
-                            " Taille logique · {} · {} entrées · {} erreurs",
+                            " {} · {} · {} entrées · {} erreurs",
+                            if allocated{"Blocs alloués"}else{"Taille logique"},
                             size(usage.total),
                             usage.entries.len(),
                             usage.skipped
@@ -154,6 +160,27 @@ pub(crate) fn browse(mut root: PathBuf, config: &Config) -> Result<()> {
                             continue 'browse;
                         }
                     }
+                    KeyCode::Char('a') if cfg!(unix) => {
+                        allocated = !allocated;
+                        selected = 0;
+                        continue 'browse;
+                    }
+                    KeyCode::Char('r') => {
+                        selected = i;
+                        continue 'browse;
+                    }
+                    KeyCode::Char('s') => {
+                        if let Some(view) = ready.as_mut() {
+                            if view.entries.is_sorted_by_key(|(p, _)| p.clone()) {
+                                view.entries.sort_by_key(|(_, n)| std::cmp::Reverse(*n))
+                            } else {
+                                view.entries.sort_by_key(|(p, _)| p.clone())
+                            }
+                            state.select(Some(0));
+                        }
+                    }
+                    KeyCode::Home => state.select_first(),
+                    KeyCode::End => state.select_last(),
                     KeyCode::Up => state.select_previous(),
                     KeyCode::Down => state.select_next(),
                     KeyCode::Enter | KeyCode::Right => {

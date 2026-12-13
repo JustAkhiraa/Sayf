@@ -87,6 +87,9 @@ pub fn assistant(host: &Host, config: &Config) -> Result<()> {
 fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
     app.prefs = config.interface.clone();
     app.prefs.validate();
+    if app.prefs.dashboard {
+        app.history = crate::modules::history::lines(3).unwrap_or_default();
+    }
     let mut updated_config = None;
     loop {
         let config = updated_config.as_ref().unwrap_or(config);
@@ -206,7 +209,7 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                         "Paquets"
                     }
                     .into(),
-                    calm: app.prefs.calm,
+                    calm: app.prefs.calm || app.prefs.reading,
                     ..Default::default()
                 };
                 let refresh = plan.check_sayf(false);
@@ -245,6 +248,9 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                 let result = result.and(refresh.map(|_| ()));
                 if let Some(record) = history {
                     record.finish(result.is_ok());
+                    if app.prefs.dashboard {
+                        app.history = crate::modules::history::lines(3).unwrap_or_default();
+                    }
                 }
                 session.seconds = start.elapsed().as_secs();
                 match result {
@@ -255,7 +261,11 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                             && session.removed == 0
                             && session.done == session.total
                             && (session.planned.is_none() || session.planned == session.confirmed);
-                        let stars = if app.prefs.celebrate && !app.prefs.calm && clean {
+                        let stars = if app.prefs.celebrate
+                            && !app.prefs.calm
+                            && !app.prefs.reading
+                            && clean
+                        {
                             "  · ✧ ˚ ✦"
                         } else {
                             ""

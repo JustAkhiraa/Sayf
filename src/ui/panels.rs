@@ -63,6 +63,9 @@ impl App {
                 (_, Esc) => close = true,
                 (Preferences, Enter) | (Layout, Enter) => {
                     self.prefs = panel.draft.clone();
+                    if self.prefs.dashboard {
+                        self.history = crate::modules::history::lines(3).unwrap_or_default();
+                    }
                     self.prefs_dirty = true;
                     self.notice = Some("✓ Préférences enregistrées");
                     close = true;
@@ -77,6 +80,8 @@ impl App {
                         '5' => p.ansi = !p.ansi,
                         '6' => p.ascii = !p.ascii,
                         '7' => p.celebrate = !p.celebrate,
+                        '8' => p.dashboard = !p.dashboard,
+                        '9' => p.reading = !p.reading,
                         _ => {}
                     }
                 }
@@ -284,14 +289,16 @@ pub(super) fn draw(
             (
                 "Apparence · aperçu",
                 format!(
-                    "1  {}  Accueil en trois verbes\n2  Espacement · {}\n3  {}  Réduire les mouvements\n4  {}  Souligner la ligne de lecture\n5  {}  Couleurs du terminal\n6  {}  Symboles simples\n7  {}  Constellation après réussite\n\n   ╭──────╮   ━━━━━┄┄┄   62 %    ✓  ◉  ╱",
+                    "1  {}  Accueil en trois verbes\n2  Espacement · {}\n3  {}  Réduire les mouvements\n4  {}  Souligner la ligne de lecture\n5  {}  Couleurs du terminal\n6  {}  Symboles simples\n7  {}  Constellation après réussite\n8  {}  Tableau de bord\n9  {}  Lecture guidée · calme et aérée\n\n   ╭──────╮   ━━━━━┄┄┄   62 %    ✓  ◉  ╱",
                     tick(d.simple),
                     ["Normal", "Compact", "Aéré"][d.density],
                     tick(d.calm),
                     tick(d.guide),
                     tick(d.ansi),
                     tick(d.ascii),
-                    tick(d.celebrate)
+                    tick(d.celebrate),
+                    tick(d.dashboard),
+                    tick(d.reading)
                 ),
             )
         }

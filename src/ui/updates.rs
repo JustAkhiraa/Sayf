@@ -214,7 +214,7 @@ impl Dashboard {
 // Stay in cooked mode for manager prompts. Redraw only on meaningful events.
 pub(crate) fn run(plan: &UpdatePlan, config: &Config, cockpit: bool) -> Result<()> {
     let mut session = crate::modules::pkg::report::Report {
-        calm: config.interface.calm,
+        calm: config.interface.calm || config.interface.reading,
         ..Default::default()
     };
     run_report(plan, config, cockpit, &mut session)

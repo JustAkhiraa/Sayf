@@ -362,6 +362,7 @@ impl SearchOptions {
 }
 
 pub(super) struct App {
+    pub(super) history: Vec<String>,
     pub(super) prefs: crate::config::Interface,
     pub(super) prefs_dirty: bool,
     pub(super) panel: Option<super::panels::Panel>,
@@ -407,6 +408,7 @@ pub(super) struct App {
 impl App {
     pub(super) fn new(standalone: bool, interval: Duration) -> Self {
         Self {
+            history: vec![],
             prefs: Default::default(),
             prefs_dirty: false,
             panel: None,
@@ -1855,13 +1857,20 @@ fn collect_matches(
     let result = search::visit(
         pattern,
         options.directory(),
-        options.hidden,
-        options.ignore_case,
-        Some(&options.extension),
+        &search::Filters {
+            hidden: options.hidden,
+            ignore_case: options.ignore_case,
+            extension: Some(&options.extension),
+            ..Default::default()
+        },
         &|| cancel.load(Ordering::Relaxed) || limited.load(Ordering::Relaxed),
         |hit| {
-            let mut used = bytes.lock().expect("Verrou de taille");
-            let mut hits = hits.lock().expect("Verrou de résultats");
+            let mut used = bytes
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let mut hits = hits
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             let size = hit.path.as_os_str().len() + hit.text.len();
             if hits.len() == 2048 || size > (512 * 1024usize).saturating_sub(*used) {
                 limited.store(true, Ordering::Relaxed);

@@ -46,6 +46,13 @@ run(sf, 'i', package, '--dry-run')
 check_state(False)
 tests = {'Sayf': [sf, 'i', package]}
 if system == 'Linux':
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        run(sf,'fetch','hello','sl','--fast','--directory',folder)
+        if len(list(Path(folder).glob('*.deb'))) != 2:
+            raise RuntimeError('Expected two verified archives')
+        run(sf,'fetch','hello','sl','--directory',folder)
+        check_state(False)
     # Warm the signed archive cache equally for all three installers.
     run('sudo', 'apt-get', '-y', '--download-only', 'install', package)
     tests['APT'] = ['sudo', 'apt-get', '-y', 'install', package]
