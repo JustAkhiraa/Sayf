@@ -524,6 +524,63 @@ def design(expect, send):
     send(b'q')
 
 
+def new_cockpit(expect, send):
+    expect('Mettre à jour')
+    send(b',')
+    expect('Tableau de bord')
+    send(b'8\r')
+    expect('Dernières opérations')
+    send(b',')
+    expect('Lecture guidée')
+    send(b'9\r')
+    expect('Étape suivante')
+    send(b',')
+    expect('Lecture guidée')
+    send(b'89\r')
+    expect('Mettre à jour')
+    send(b'2')
+    expect('0 cochées')
+    send(b'vlc ')
+    expect('1 cochée')
+    send(b'\x18')
+    expect('RETRAIT')
+    expect('détectées')
+    send(b'\x1b')
+    expect('sélection retrouvée')
+    expect('1 cochée')
+    send(b'\x12')
+    expect('Suggestions')
+    send(b'\x1b')
+    expect('Mettre à jour')
+    send(b'q')
+
+
+def text_tools(expect, send):
+    expect('Édition')
+    send(b'hello world\rhello')
+    send(b'\x06')
+    expect('Chercher')
+    send(b'world\r')
+    expect('Suivant')
+    send(b'\x12')
+    expect('Remplacer tout')
+    send(b'hello\r')
+    expect('Entrée confirme')
+    send(b'bonjour\r')
+    expect('2 remplacement')
+    send(b'\x1a')
+    expect('hello world')
+    send(b'\x19')
+    expect('bonjour world')
+    send(b'\x07')
+    expect('Ligne  ')
+    send(b'2\r')
+    expect('L2')
+    send(b'\x13')
+    expect('Enregistré')
+    send(b'\x1b')
+
+
 def editing(expect, send):
     expect('Édition')
     send(b'hello')
@@ -537,6 +594,10 @@ def editing(expect, send):
 
 def usage(expect, send):
     expect('Taille logique')
+    expect('sample.rs')
+    send(b'a')
+    expect('Blocs alloués')
+    send(b'sr')
     expect('sample.rs')
     send(b'\x1b')
 
@@ -583,7 +644,10 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     run_session(root, [], design)
     run_session(root, ['e', 'note.txt'], editing)
     assert (root / 'note.txt').read_text() == 'hello'
+    run_session(root, ['e','more.txt'], text_tools)
+    assert (root / 'more.txt').read_text() == 'bonjour world\nbonjour'
     run_session(root, ['du'], usage)
+    run_session(root, [], new_cockpit)
     import subprocess
     subprocess.run([sys.executable, str(Path(__file__).with_name('test_maintenance.py')), str(BINARY)], check=True)
     print('Terminal OK: files, mouse, search, guide, favorites, themes, packages, system pause, terminal restoration.')
