@@ -458,12 +458,7 @@ fn system_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
                 .privileged(host),
             );
             let args: &[&str] = if apt {
-                &[
-                    "upgrade",
-                    "--with-new-pkgs",
-                    "--no-remove",
-                    "--show-versions",
-                ]
+                &["upgrade", "--with-new-pkgs", "--no-remove", "-V"]
             } else {
                 &["upgrade"]
             };
@@ -648,8 +643,8 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
                     "Utilisez un nom de paquet Debian, sans chemin ni option."
                 );
                 change.choose(
-                    vec![verb, "--no-remove", "--show-versions"],
-                    vec![verb, "--autoremove", "--show-versions"],
+                    vec![verb, "--no-remove", "-V"],
+                    vec![verb, "--autoremove", "-V"],
                 )
             } else {
                 change.choose(vec![verb], vec![verb, "--autoremove"])
@@ -989,7 +984,7 @@ mod maintenance_tests {
         assert!(
             install
                 .preview()
-                .contains("install --no-remove --show-versions -- git vlc")
+                .contains("install --no-remove -V -- git vlc")
         );
         assert!(!install.preview().contains("paintnet"));
         assert!(!install.refresh_sayf);

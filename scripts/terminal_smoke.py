@@ -549,7 +549,8 @@ def apt_preview(root):
                    XDG_CONFIG_HOME=str(root / 'config'), SAYF_NO_UPDATE='1')
         env.pop('SAYF_DEBIAN_BACKEND', None)
         preview = subprocess.run([str(BINARY), 'plan'], text=True, capture_output=True,
-                                 env=env, timeout=60, check=True)
+                                 env=env, timeout=60, check=False)
+        assert preview.returncode == 0, (preview.stderr, preview.stdout[-1000:])
         assert 'Plan APT' in preview.stdout and '--no-remove' in preview.stdout
 
 
