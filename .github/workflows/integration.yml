@@ -1,0 +1,58 @@
+name: Essais isolés
+on:
+  workflow_dispatch:
+  push:
+    branches: ['next/sayf-0.5']
+    paths: ['.github/workflows/integration.yml', 'scripts/real_managers.py', 'flake.nix', 'src/modules/pkg*', 'src/modules/pkg/**']
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      SAYF_NO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: cargo build --locked --release --bin sf
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nala
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
+            Repair-WinGetPackageManager -AllUsers
+          }
+          winget --version
+      - run: python3 scripts/real_managers.py
+
+  nix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nix-bin
+          sudo mkdir -p /nix/var/nix/profiles/per-user/"$USER"
+          sudo chown "$USER" /nix/var/nix/profiles/per-user/"$USER"
+          export NIX_CONFIG="experimental-features = nix-command flakes"
+          nix --version
+          nix flake check --no-write-lock-file
+          nix build --no-write-lock-file .#sayf
+          result/bin/sf --version
+          result/bin/sayf --version
