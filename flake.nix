@@ -16,7 +16,7 @@
             inherit (manifest.package) version;
             src = pkgs.lib.fileset.toSource {
               root = ./.;
-              fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./src ./tests ];
+              fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./src ./tests ./scripts/install.sh ./scripts/install.ps1 ];
             };
             cargoLock.lockFile = ./Cargo.lock;
             nativeCheckInputs = [ pkgs.git ];
