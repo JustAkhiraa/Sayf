@@ -151,7 +151,7 @@ impl UpdatePlan {
             let text = arg.to_string_lossy();
             if text
                 .chars()
-                .all(|c| c.is_alphanumeric() || "-.:_/@+#".contains(c))
+                .all(|c| c.is_alphanumeric() || "-.:_/@+#=".contains(c))
             {
                 text.to_string()
             } else {

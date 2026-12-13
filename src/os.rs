@@ -46,7 +46,16 @@ impl Host {
         let (platform, label) = match env::consts::OS {
             "linux" => {
                 let release = read_linux_release()?;
-                let id = field(&release, "ID");
+                // A Nix build sandbox has no os-release. Only pick the profile
+                // backend when both the build environment and nix are present.
+                let id = if release.is_empty()
+                    && env::var_os("NIX_BUILD_TOP").is_some()
+                    && which::which("nix").is_ok()
+                {
+                    "nixos"
+                } else {
+                    field(&release, "ID")
+                };
                 let platform = std::iter::once(id)
                     .chain(field(&release, "ID_LIKE").split_whitespace())
                     .find_map(linux_family)
