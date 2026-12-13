@@ -1,145 +1,859 @@
-# id|nom|catégorie|libre|recherche|WinGet|Homebrew (préfixe + pour une formule)|Flathub|site
-vlc|VLC|Multimédia|1|video musique lecteur|VideoLAN.VLC|vlc|org.videolan.VLC|
-7zip|7-Zip|Archives|1|zip rar compression nanozip|7zip.7zip|+sevenzip||
-firefox|Firefox|Navigation|1|mozilla web navigateur|Mozilla.Firefox|firefox|org.mozilla.firefox|
-brave|Brave|Navigation|1|web navigateur|Brave.Brave|brave-browser|com.brave.Browser|
-discord|Discord|Social|0|chat vocal|Discord.Discord|discord|com.discordapp.Discord|
-telegram|Telegram|Social|1|messagerie|Telegram.TelegramDesktop|telegram|org.telegram.desktop|
-vscode|Visual Studio Code|Développement|0|vscode dev editeur|Microsoft.VisualStudioCode|visual-studio-code|com.visualstudio.code|
-libreoffice|LibreOffice|Bureautique|1|word excel writer calc|TheDocumentFoundation.LibreOffice|libreoffice|org.libreoffice.LibreOffice|
-blender|Blender|Création|1|3d animation modelisation|BlenderFoundation.Blender|blender|org.blender.Blender|
-paintnet|paint.net|Création|0|paint dot net dessin photo|dotPDN.PaintDotNet|||
-claude|Claude|IA|0|anthropic chatbot|Anthropic.Claude|claude||https://claude.ai/download
-chatgpt|ChatGPT|IA|0|openai assistant chatbot|OpenAI.ChatGPT|chatgpt||https://chatgpt.com/download/
-gemini|Gemini CLI|IA|1|google assistant terminal||+gemini-cli||https://github.com/google-gemini/gemini-cli
-ollama|Ollama|IA|1|llm local modeles|Ollama.Ollama|+ollama||https://ollama.com/download
-lmstudio|LM Studio|IA|0|llm local modeles|ElementLabs.LMStudio|lm-studio||https://lmstudio.ai/download
-jan|Jan|IA|1|local modeles llm|Jan.Jan|jan||https://jan.ai/
-onlyoffice|ONLYOFFICE Desktop Editors|Bureautique|1|word excel documents|ONLYOFFICE.DesktopEditors|onlyoffice|org.onlyoffice.desktopeditors|
-collabora|Collabora Office|Bureautique|1|collbraoffice suite documents|||com.collaboraoffice.Office|https://www.collaboraonline.com/collabora-office/
-nanozip|NanoZip|Archives|0|zip compression||||
-peazip|PeaZip|Archives|1|zip rar compression|Giorgiotani.Peazip||io.github.peazip.PeaZip|
-keka|Keka|Archives|0|zip rar compression||keka||
-bandizip|Bandizip|Archives|0|zip rar compression|Bandisoft.Bandizip|||
-chrome|Google Chrome|Navigation|0|web navigateur|Google.Chrome|google-chrome|com.google.Chrome|
-edge|Microsoft Edge|Navigation|0|web navigateur|Microsoft.Edge|microsoft-edge|com.microsoft.Edge|
-vivaldi|Vivaldi|Navigation|0|web navigateur|Vivaldi.Vivaldi|vivaldi|com.vivaldi.Vivaldi|
-opera|Opera|Navigation|0|web navigateur|Opera.Opera|opera|com.opera.Opera|
-tor|Tor Browser|Navigation|1|vie privee navigateur|TorProject.TorBrowser|tor-browser|org.torproject.torbrowser-launcher|
-signal|Signal|Social|1|chat messagerie|OpenWhisperSystems.Signal|signal|org.signal.Signal|
-slack|Slack|Social|0|chat travail|SlackTechnologies.Slack|slack|com.slack.Slack|
-zoom|Zoom|Social|0|visio reunion|Zoom.Zoom|zoom|us.zoom.Zoom|
-teams|Microsoft Teams|Social|0|visio reunion|Microsoft.Teams|microsoft-teams||
-element|Element|Social|1|matrix chat|Element.Element|element|im.riot.Riot|
-thunderbird|Thunderbird|Bureautique|1|mail courriel mozilla|Mozilla.Thunderbird|thunderbird|org.mozilla.thunderbird|
-obsidian|Obsidian|Notes|0|markdown wiki|Obsidian.Obsidian|obsidian|md.obsidian.Obsidian|
-joplin|Joplin|Notes|1|markdown wiki|Joplin.Joplin|joplin|net.cozic.joplin_desktop|
-notion|Notion|Notes|0|wiki documents|Notion.Notion|notion||
-zotero|Zotero|Bureautique|1|references bibliographie|DigitalScholar.Zotero|zotero|org.zotero.Zotero|
-sumatra|SumatraPDF|Bureautique|1|lecteur pdf|SumatraPDF.SumatraPDF|||
-calibre|Calibre|Bureautique|1|epub ebook livres|calibre.calibre|calibre|com.calibre_ebook.calibre|
-gimp|GIMP|Création|1|retouche photo dessin|GIMP.GIMP|gimp|org.gimp.GIMP|
-krita|Krita|Création|1|peinture dessin illustration|KDE.Krita|krita|org.kde.krita|
-inkscape|Inkscape|Création|1|svg vectoriel dessin|Inkscape.Inkscape|inkscape|org.inkscape.Inkscape|
-darktable|darktable|Création|1|raw photo|darktable.darktable||org.darktable.Darktable|
-freecad|FreeCAD|Création|1|cao 3d design|FreeCAD.FreeCAD|freecad|org.freecad.FreeCAD|
-figma|Figma|Création|0|design interface|Figma.Figma|figma||
-audacity|Audacity|Multimédia|1|audio musique|Audacity.Audacity|audacity|org.audacityteam.Audacity|
-obs|OBS Studio|Multimédia|1|stream capture video|OBSProject.OBSStudio|obs|com.obsproject.Studio|
-handbrake|HandBrake|Multimédia|1|video convertir|HandBrake.HandBrake|handbrake-app|fr.handbrake.ghb|
-kdenlive|Kdenlive|Multimédia|1|montage video|KDE.Kdenlive|kdenlive|org.kde.kdenlive|
-shotcut|Shotcut|Multimédia|1|montage video|Meltytech.Shotcut|shotcut|org.shotcut.Shotcut|
-spotify|Spotify|Multimédia|0|musique|Spotify.Spotify|spotify|com.spotify.Client|
-ffmpeg|FFmpeg|Multimédia|1|video terminal|Gyan.FFmpeg|+ffmpeg||
-bitwarden|Bitwarden|Cybersécurité|1|mots de passe coffre|Bitwarden.Bitwarden|bitwarden|com.bitwarden.desktop|
-keepassxc|KeePassXC|Cybersécurité|1|coffre mots de passe|KeePassXCTeam.KeePassXC|keepassxc|org.keepassxc.KeePassXC|
-cryptomator|Cryptomator|Cybersécurité|1|chiffrement coffre|Cryptomator.Cryptomator|cryptomator|org.cryptomator.Cryptomator|
-veracrypt|VeraCrypt|Cybersécurité|1|chiffrement disque|IDRIX.VeraCrypt|veracrypt||
-wireguard|WireGuard|Cybersécurité|1|vpn reseau|WireGuard.WireGuard|||https://www.wireguard.com/install/
-protonvpn|Proton VPN|Cybersécurité|1|vpn reseau|Proton.ProtonVPN|protonvpn|com.protonvpn.www|
-git|Git|Développement|1|dev version terminal|Git.Git|+git||
-github|GitHub Desktop|Développement|1|dev git|GitHub.GitHubDesktop|github||
-vscodium|VSCodium|Développement|1|dev editeur vscode|VSCodium.VSCodium|vscodium|com.vscodium.codium|
-sublime|Sublime Text|Développement|0|dev editeur|SublimeHQ.SublimeText.4|sublime-text|com.sublimehq.SublimeText|
-notepad|Notepad++|Développement|1|dev editeur texte|Notepad++.Notepad++|||
-neovim|Neovim|Développement|1|dev editeur terminal|Neovim.Neovim|+neovim||
-node|Node.js LTS|Développement|1|dev javascript npm|OpenJS.NodeJS.LTS|||https://nodejs.org/
-python|Python 3|Développement|1|dev programmation|Python.Python.3.14|+python@3.14||https://www.python.org/downloads/
-go|Go|Développement|1|dev golang|GoLang.Go|+go||
-rustup|Rustup|Développement|1|dev rust cargo|Rustlang.Rustup|+rustup||
-docker|Docker Desktop|Développement|0|dev conteneurs|Docker.DockerDesktop|docker-desktop||https://www.docker.com/products/docker-desktop/
-postman|Postman|Développement|0|dev api|Postman.Postman|postman|com.getpostman.Postman|
-dbeaver|DBeaver Community|Développement|1|dev sql database|DBeaver.DBeaver.Community|dbeaver-community|io.dbeaver.DBeaverCommunity|
-ripgrep|ripgrep|Terminal|1|rg recherche|BurntSushi.ripgrep.MSVC|+ripgrep||
-fd|fd|Terminal|1|recherche|sharkdp.fd|+fd||
-bat|bat|Terminal|1|lecteur code|sharkdp.bat|+bat||
-jq|jq|Terminal|1|json|jqlang.jq|+jq||
-wezterm|WezTerm|Terminal|1|shell console|wez.wezterm|wezterm|org.wezfurlong.wezterm|
-windows-terminal|Windows Terminal|Terminal|1|shell console|Microsoft.WindowsTerminal|||
-powertoys|PowerToys|Utilitaires|1|microsoft outils|Microsoft.PowerToys|||
-rectangle|Rectangle|Utilitaires|1|fenetres mac||rectangle||
-sharex|ShareX|Utilitaires|1|capture ecran|ShareX.ShareX|||
-flameshot|Flameshot|Utilitaires|1|capture ecran|Flameshot.Flameshot||org.flameshot.Flameshot|
-localsend|LocalSend|Transfert|1|partage fichiers|LocalSend.LocalSend|localsend|org.localsend.localsend_app|
-syncthing|Syncthing|Transfert|1|synchronisation|Syncthing.Syncthing|+syncthing|me.kozec.syncthingtk|
-nextcloud|Nextcloud|Transfert|1|synchronisation cloud|Nextcloud.NextcloudDesktop|nextcloud|com.nextcloud.desktopclient.nextcloud|
-steam|Steam|Jeux|0|gaming valve|Valve.Steam|steam|com.valvesoftware.Steam|
-godot|Godot Engine|Jeux|1|dev moteur jeu|GodotEngine.GodotEngine|godot|org.godotengine.Godot|
-artcraft|ArtCraft Studio|ArtCraft|1|ia video image|ArtCraft.ArtCraft|artcraft||https://getartcraft.com/download
-photocraft|PhotoCraft|ArtCraft|1|launcher photo|ArtCraft.PhotoCraft|photocraft||https://getartcraft.com/apps
-vectorcraft|VectorCraft|ArtCraft|1|launcher vectoriel|ArtCraft.VectorCraft|vectorcraft||https://getartcraft.com/apps
-filmcraft|FilmCraft|ArtCraft|1|launcher video|ArtCraft.FilmCraft|filmcraft||https://getartcraft.com/apps
-lightcraft|LightCraft|ArtCraft|1|launcher photographie|ArtCraft.LightCraft|lightcraft||https://getartcraft.com/apps
-pdfcraft|PdfCraft|ArtCraft|1|launcher pdf|ArtCraft.PdfCraft|pdfcraft||https://getartcraft.com/apps
-effectcraft|EffectCraft|ArtCraft|1|launcher effets|ArtCraft.EffectCraft|effectcraft||https://getartcraft.com/apps
-anicraft|AniCraft|ArtCraft|1|launcher animation||anicraft||https://getartcraft.com/apps
-designcraft|DesignCraft|ArtCraft|1|launcher edition|ArtCraft.DesignCraft|designcraft||https://getartcraft.com/apps
-figcraft|FigCraft|ArtCraft|1|launcher interface||figcraft||https://getartcraft.com/apps
-texturecraft|TextureCraft|ArtCraft|1|launcher texture|ArtCraft.TextureCraft|texturecraft||https://getartcraft.com/apps
-materialcraft|MaterialCraft|ArtCraft|1|launcher materiaux|ArtCraft.MaterialCraft|materialcraft||https://getartcraft.com/apps
-soundcraft|SoundCraft|ArtCraft|1|launcher audio|ArtCraft.SoundCraft|soundcraft||https://getartcraft.com/apps
-wordcraft|WordCraft|ArtCraft|1|launcher texte|ArtCraft.WordCraft|wordcraft||https://getartcraft.com/apps
-deckcraft|DeckCraft|ArtCraft|1|launcher presentations|ArtCraft.DeckCraft|deckcraft||https://getartcraft.com/apps
-cadcraft|CADCraft|ArtCraft|1|launcher cao|ArtCraft.CadCraft|cadcraft||https://getartcraft.com/apps
-gridcraft|GridCraft|ArtCraft|1|launcher tableur|ArtCraft.GridCraft|gridcraft||https://getartcraft.com/apps
-arduino|Arduino IDE|Électronique|1|dev microcontroleur carte|ArduinoSA.IDE.stable|arduino-ide|cc.arduino.IDE2|
-etcher|balenaEtcher|Utilitaires|1|usb iso flash|Balena.Etcher|etcher||
-alttab|AltTab|Utilitaires|1|fenetres mac||alt-tab||
-epic|Epic Games Launcher|Jeux|0|epicgame fortnite|EpicGames.EpicGamesLauncher|epic-games||
-gog|GOG Galaxy|Jeux|0|gaming|GOG.Galaxy|gog-galaxy||
-heroic|Heroic Games Launcher|Jeux|1|epicgame gog amazon|HeroicGamesLauncher.HeroicGamesLauncher|heroic|com.heroicgameslauncher.hgl|
-meet|Google Meet|Social|0|visio reunion web||||https://meet.google.com/
-mos|Mos|Utilitaires|1|souris defilement mac||mos||
-sequelace|Sequel Ace|Développement|1|mysql mariadb sql dev||sequel-ace||
-qbittorrent|qBittorrent|Transfert|1|qbittorent torrent p2p|qBittorrent.qBittorrent||org.qbittorrent.qBittorrent|https://www.qbittorrent.org/download
-protonmail|Proton Mail|Bureautique|1|courriel email|Proton.ProtonMail|proton-mail||https://mail.proton.me/
-protondrive|Proton Drive|Transfert|0|cloud fichiers|Proton.ProtonDrive|proton-drive||https://drive.proton.me/
-protonpass|Proton Pass|Cybersécurité|1|mots de passe|Proton.ProtonPass|proton-pass||https://pass.proton.me/
-protoncalendar|Proton Calendar|Bureautique|0|agenda calendrier web||||https://calendar.proton.me/
-kicad|KiCad|Électronique|1|circuit pcb|KiCad.KiCad|kicad|org.kicad.KiCad|
-gemini-desktop|Google Gemini|IA|0|assistant chatbot|Google.GeminiDesktop|google-gemini||https://gemini.google.com/
-protonmeet|Proton Meet|Social|0|visio reunion|Proton.ProtonMeet|proton-meet||https://meet.proton.me/
-protonauth|Proton Authenticator|Cybersécurité|1|2fa|Proton.ProtonAuthenticator|||https://proton.me/authenticator
-protonbridge|Proton Mail Bridge|Bureautique|1|email|Proton.ProtonMailBridge|proton-mail-bridge||https://proton.me/mail/bridge
-craftlauncher|ArtCraft Launcher|ArtCraft|1|lanceur|ArtCraft.CraftLauncher|artcraft-launcher||https://getartcraft.com/apps
-craftanything|Craft Anything|ArtCraft|1|creation|ArtCraft.CraftAnything|craft-anything||https://getartcraft.com/apps
-node-current|Node.js|Développement|1|javascript dev npm|OpenJS.NodeJS|+node||https://nodejs.org/
-python310|Python 3.10|Développement|1|dev programmation|Python.Python.3.10|||https://www.python.org/downloads/
-mariadb|MariaDB Server|Développement|1|dev sql database|MariaDB.Server|+mariadb||
-wireshark|Wireshark|Réseau|1|analyse reseau|WiresharkFoundation.Wireshark|wireshark-app|org.wireshark.Wireshark|
-virtualbox|VirtualBox|Virtualisation|1|vm machines virtuelles|Oracle.VirtualBox|virtualbox||https://www.virtualbox.org/wiki/Downloads
-vmplayer|VMware Workstation Player|Virtualisation|0|vm machines virtuelles||||
-packettracer|Cisco Packet Tracer|Réseau|0|simulateur reseau||||https://www.netacad.com/
-crystaldisk|CrystalDiskInfo|Utilitaires|1|sante disque smart|CrystalDewWorld.CrystalDiskInfo|||
-nanazip|NanaZip|Archives|1|nanozip 7zip compression|M2Team.NanaZip|||
-putty|PuTTY|Réseau|1|ssh terminal|PuTTY.PuTTY|+putty||
-spacedesk|spacedesk Viewer Beta|Réseau|0|ecran moniteur|Datronicsoft.SpacedeskViewer.Client.Beta|||
-rustdesk|RustDesk|Réseau|1|bureau a distance||rustdesk|com.rustdesk.RustDesk|https://rustdesk.com/
-rufus|Rufus|Utilitaires|1|usb iso|Rufus.Rufus|||
-ventoy|Ventoy|Utilitaires|1|usb boot|Ventoy.Ventoy|||https://www.ventoy.net/
-itunes|iTunes|Multimédia|0|musique apple|Apple.iTunes|||
-stremio|Stremio|Multimédia|1|video|Stremio.Stremio|stremio|com.stremio.Stremio|
-jellyfin|Jellyfin Media Player|Multimédia|1|video client|Jellyfin.JellyfinMediaPlayer|jellyfin-media-player|org.jellyfin.JellyfinDesktop|
-jdownloader|JDownloader 2|Transfert|0|telechargement|AppWork.JDownloader|jdownloader|org.jdownloader.JDownloader|
-stirling|Stirling PDF|Bureautique|1|pdf|StirlingTools.StirlingPDF|||
-spacedesk-driver|spacedesk Driver|Réseau|0|ecran pilote|Datronicsoft.SpacedeskDriver.Server|||
+# id|nom|catégorie|libre|recherche|WinGet|Homebrew (préfixe + pour une formule)|Flathub|site|Debian
+vlc|VLC|Multimédia|1|video musique lecteur|VideoLAN.VLC|vlc|org.videolan.VLC||
+7zip|7-Zip|Archives|1|zip rar compression nanozip|7zip.7zip|+sevenzip|||
+firefox|Firefox|Navigation|1|mozilla web navigateur|Mozilla.Firefox|firefox|org.mozilla.firefox||
+brave|Brave|Navigation|1|web navigateur|Brave.Brave|brave-browser|com.brave.Browser||
+discord|Discord|Social|0|chat vocal|Discord.Discord|discord|com.discordapp.Discord||
+telegram|Telegram|Social|1|messagerie|Telegram.TelegramDesktop|telegram|org.telegram.desktop||
+vscode|Visual Studio Code|Développement|0|vscode dev editeur|Microsoft.VisualStudioCode|visual-studio-code|com.visualstudio.code||
+libreoffice|LibreOffice|Bureautique|1|word excel writer calc|TheDocumentFoundation.LibreOffice|libreoffice|org.libreoffice.LibreOffice||
+blender|Blender|Création|1|3d animation modelisation|BlenderFoundation.Blender|blender|org.blender.Blender||
+paintnet|paint.net|Création|0|paint dot net dessin photo|dotPDN.PaintDotNet||||
+claude|Claude|IA|0|anthropic chatbot|Anthropic.Claude|claude||https://claude.ai/download|
+chatgpt|ChatGPT|IA|0|openai assistant chatbot|OpenAI.ChatGPT|chatgpt||https://chatgpt.com/download/|
+gemini|Gemini CLI|IA|1|google assistant terminal||+gemini-cli||https://github.com/google-gemini/gemini-cli|
+ollama|Ollama|IA|1|llm local modeles|Ollama.Ollama|+ollama||https://ollama.com/download|
+lmstudio|LM Studio|IA|0|llm local modeles|ElementLabs.LMStudio|lm-studio||https://lmstudio.ai/download|
+jan|Jan|IA|1|local modeles llm|Jan.Jan|jan||https://jan.ai/|
+onlyoffice|ONLYOFFICE Desktop Editors|Bureautique|1|word excel documents|ONLYOFFICE.DesktopEditors|onlyoffice|org.onlyoffice.desktopeditors||
+collabora|Collabora Office|Bureautique|1|collbraoffice suite documents|||com.collaboraoffice.Office|https://www.collaboraonline.com/collabora-office/|
+nanozip|NanoZip|Archives|0|zip compression|||||
+peazip|PeaZip|Archives|1|zip rar compression|Giorgiotani.Peazip||io.github.peazip.PeaZip||
+keka|Keka|Archives|0|zip rar compression||keka|||
+bandizip|Bandizip|Archives|0|zip rar compression|Bandisoft.Bandizip||||
+chrome|Google Chrome|Navigation|0|web navigateur|Google.Chrome|google-chrome|com.google.Chrome||
+edge|Microsoft Edge|Navigation|0|web navigateur|Microsoft.Edge|microsoft-edge|com.microsoft.Edge||
+vivaldi|Vivaldi|Navigation|0|web navigateur|Vivaldi.Vivaldi|vivaldi|com.vivaldi.Vivaldi||
+opera|Opera|Navigation|0|web navigateur|Opera.Opera|opera|com.opera.Opera||
+tor|Tor Browser|Navigation|1|vie privee navigateur|TorProject.TorBrowser|tor-browser|org.torproject.torbrowser-launcher||
+signal|Signal|Social|1|chat messagerie|OpenWhisperSystems.Signal|signal|org.signal.Signal||
+slack|Slack|Social|0|chat travail|SlackTechnologies.Slack|slack|com.slack.Slack||
+zoom|Zoom|Social|0|visio reunion|Zoom.Zoom|zoom|us.zoom.Zoom||
+teams|Microsoft Teams|Social|0|visio reunion|Microsoft.Teams|microsoft-teams|||
+element|Element|Social|1|matrix chat|Element.Element|element|im.riot.Riot||
+thunderbird|Thunderbird|Bureautique|1|mail courriel mozilla|Mozilla.Thunderbird|thunderbird|org.mozilla.thunderbird||
+obsidian|Obsidian|Notes|0|markdown wiki|Obsidian.Obsidian|obsidian|md.obsidian.Obsidian||
+joplin|Joplin|Notes|1|markdown wiki|Joplin.Joplin|joplin|net.cozic.joplin_desktop||
+notion|Notion|Notes|0|wiki documents|Notion.Notion|notion|||
+zotero|Zotero|Bureautique|1|references bibliographie|DigitalScholar.Zotero|zotero|org.zotero.Zotero||
+sumatra|SumatraPDF|Bureautique|1|lecteur pdf|SumatraPDF.SumatraPDF||||
+calibre|Calibre|Bureautique|1|epub ebook livres|calibre.calibre|calibre|com.calibre_ebook.calibre||
+gimp|GIMP|Création|1|retouche photo dessin|GIMP.GIMP|gimp|org.gimp.GIMP||
+krita|Krita|Création|1|peinture dessin illustration|KDE.Krita|krita|org.kde.krita||
+inkscape|Inkscape|Création|1|svg vectoriel dessin|Inkscape.Inkscape|inkscape|org.inkscape.Inkscape||
+darktable|darktable|Création|1|raw photo|darktable.darktable||org.darktable.Darktable||
+freecad|FreeCAD|Création|1|cao 3d design|FreeCAD.FreeCAD|freecad|org.freecad.FreeCAD||
+figma|Figma|Création|0|design interface|Figma.Figma|figma|||
+audacity|Audacity|Multimédia|1|audio musique|Audacity.Audacity|audacity|org.audacityteam.Audacity||
+obs|OBS Studio|Multimédia|1|stream capture video|OBSProject.OBSStudio|obs|com.obsproject.Studio||
+handbrake|HandBrake|Multimédia|1|video convertir|HandBrake.HandBrake|handbrake-app|fr.handbrake.ghb||
+kdenlive|Kdenlive|Multimédia|1|montage video|KDE.Kdenlive|kdenlive|org.kde.kdenlive||
+shotcut|Shotcut|Multimédia|1|montage video|Meltytech.Shotcut|shotcut|org.shotcut.Shotcut||
+spotify|Spotify|Multimédia|0|musique|Spotify.Spotify|spotify|com.spotify.Client||
+ffmpeg|FFmpeg|Multimédia|1|video terminal|Gyan.FFmpeg|+ffmpeg|||
+bitwarden|Bitwarden|Cybersécurité|1|mots de passe coffre|Bitwarden.Bitwarden|bitwarden|com.bitwarden.desktop||
+keepassxc|KeePassXC|Cybersécurité|1|coffre mots de passe|KeePassXCTeam.KeePassXC|keepassxc|org.keepassxc.KeePassXC||
+cryptomator|Cryptomator|Cybersécurité|1|chiffrement coffre|Cryptomator.Cryptomator|cryptomator|org.cryptomator.Cryptomator||
+veracrypt|VeraCrypt|Cybersécurité|1|chiffrement disque|IDRIX.VeraCrypt|veracrypt|||
+wireguard|WireGuard|Cybersécurité|1|vpn reseau|WireGuard.WireGuard|||https://www.wireguard.com/install/|
+protonvpn|Proton VPN|Cybersécurité|1|vpn reseau|Proton.ProtonVPN|protonvpn|com.protonvpn.www||
+git|Git|Développement|1|dev version terminal|Git.Git|+git|||
+github|GitHub Desktop|Développement|1|dev git|GitHub.GitHubDesktop|github|||
+vscodium|VSCodium|Développement|1|dev editeur vscode|VSCodium.VSCodium|vscodium|com.vscodium.codium||
+sublime|Sublime Text|Développement|0|dev editeur|SublimeHQ.SublimeText.4|sublime-text|com.sublimehq.SublimeText||
+notepad|Notepad++|Développement|1|dev editeur texte|Notepad++.Notepad++||||
+neovim|Neovim|Développement|1|dev editeur terminal|Neovim.Neovim|+neovim|||
+node|Node.js LTS|Développement|1|dev javascript npm|OpenJS.NodeJS.LTS|||https://nodejs.org/|
+python|Python 3|Développement|1|dev programmation|Python.Python.3.14|+python@3.14||https://www.python.org/downloads/|
+go|Go|Développement|1|dev golang|GoLang.Go|+go|||
+rustup|Rustup|Développement|1|dev rust cargo|Rustlang.Rustup|+rustup|||
+docker|Docker Desktop|Développement|0|dev conteneurs|Docker.DockerDesktop|docker-desktop||https://www.docker.com/products/docker-desktop/|
+postman|Postman|Développement|0|dev api|Postman.Postman|postman|com.getpostman.Postman||
+dbeaver|DBeaver Community|Développement|1|dev sql database|DBeaver.DBeaver.Community|dbeaver-community|io.dbeaver.DBeaverCommunity||
+ripgrep|ripgrep|Terminal|1|rg recherche|BurntSushi.ripgrep.MSVC|+ripgrep|||
+fd|fd|Terminal|1|recherche|sharkdp.fd|+fd|||
+bat|bat|Terminal|1|lecteur code|sharkdp.bat|+bat|||
+jq|jq|Terminal|1|json|jqlang.jq|+jq|||
+wezterm|WezTerm|Terminal|1|shell console|wez.wezterm|wezterm|org.wezfurlong.wezterm||
+windows-terminal|Windows Terminal|Terminal|1|shell console|Microsoft.WindowsTerminal||||
+powertoys|PowerToys|Utilitaires|1|microsoft outils|Microsoft.PowerToys||||
+rectangle|Rectangle|Utilitaires|1|fenetres mac||rectangle|||
+sharex|ShareX|Utilitaires|1|capture ecran|ShareX.ShareX||||
+flameshot|Flameshot|Utilitaires|1|capture ecran|Flameshot.Flameshot||org.flameshot.Flameshot||
+localsend|LocalSend|Transfert|1|partage fichiers|LocalSend.LocalSend|localsend|org.localsend.localsend_app||
+syncthing|Syncthing|Transfert|1|synchronisation|Syncthing.Syncthing|+syncthing|me.kozec.syncthingtk||
+nextcloud|Nextcloud|Transfert|1|synchronisation cloud|Nextcloud.NextcloudDesktop|nextcloud|com.nextcloud.desktopclient.nextcloud||
+steam|Steam|Jeux|0|gaming valve|Valve.Steam|steam|com.valvesoftware.Steam||
+godot|Godot Engine|Jeux|1|dev moteur jeu|GodotEngine.GodotEngine|godot|org.godotengine.Godot||
+artcraft|ArtCraft Studio|ArtCraft|1|ia video image|ArtCraft.ArtCraft|artcraft||https://getartcraft.com/download|
+photocraft|PhotoCraft|ArtCraft|1|launcher photo|ArtCraft.PhotoCraft|photocraft||https://getartcraft.com/apps|
+vectorcraft|VectorCraft|ArtCraft|1|launcher vectoriel|ArtCraft.VectorCraft|vectorcraft||https://getartcraft.com/apps|
+filmcraft|FilmCraft|ArtCraft|1|launcher video|ArtCraft.FilmCraft|filmcraft||https://getartcraft.com/apps|
+lightcraft|LightCraft|ArtCraft|1|launcher photographie|ArtCraft.LightCraft|lightcraft||https://getartcraft.com/apps|
+pdfcraft|PdfCraft|ArtCraft|1|launcher pdf|ArtCraft.PdfCraft|pdfcraft||https://getartcraft.com/apps|
+effectcraft|EffectCraft|ArtCraft|1|launcher effets|ArtCraft.EffectCraft|effectcraft||https://getartcraft.com/apps|
+anicraft|AniCraft|ArtCraft|1|launcher animation||anicraft||https://getartcraft.com/apps|
+designcraft|DesignCraft|ArtCraft|1|launcher edition|ArtCraft.DesignCraft|designcraft||https://getartcraft.com/apps|
+figcraft|FigCraft|ArtCraft|1|launcher interface||figcraft||https://getartcraft.com/apps|
+texturecraft|TextureCraft|ArtCraft|1|launcher texture|ArtCraft.TextureCraft|texturecraft||https://getartcraft.com/apps|
+materialcraft|MaterialCraft|ArtCraft|1|launcher materiaux|ArtCraft.MaterialCraft|materialcraft||https://getartcraft.com/apps|
+soundcraft|SoundCraft|ArtCraft|1|launcher audio|ArtCraft.SoundCraft|soundcraft||https://getartcraft.com/apps|
+wordcraft|WordCraft|ArtCraft|1|launcher texte|ArtCraft.WordCraft|wordcraft||https://getartcraft.com/apps|
+deckcraft|DeckCraft|ArtCraft|1|launcher presentations|ArtCraft.DeckCraft|deckcraft||https://getartcraft.com/apps|
+cadcraft|CADCraft|ArtCraft|1|launcher cao|ArtCraft.CadCraft|cadcraft||https://getartcraft.com/apps|
+gridcraft|GridCraft|ArtCraft|1|launcher tableur|ArtCraft.GridCraft|gridcraft||https://getartcraft.com/apps|
+arduino|Arduino IDE|Électronique|1|dev microcontroleur carte|ArduinoSA.IDE.stable|arduino-ide|cc.arduino.IDE2||
+etcher|balenaEtcher|Utilitaires|1|usb iso flash|Balena.Etcher|etcher|||
+alttab|AltTab|Utilitaires|1|fenetres mac||alt-tab|||
+epic|Epic Games Launcher|Jeux|0|epicgame fortnite|EpicGames.EpicGamesLauncher|epic-games|||
+gog|GOG Galaxy|Jeux|0|gaming|GOG.Galaxy|gog-galaxy|||
+heroic|Heroic Games Launcher|Jeux|1|epicgame gog amazon|HeroicGamesLauncher.HeroicGamesLauncher|heroic|com.heroicgameslauncher.hgl||
+meet|Google Meet|Social|0|visio reunion web||||https://meet.google.com/|
+mos|Mos|Utilitaires|1|souris defilement mac||mos|||
+sequelace|Sequel Ace|Développement|1|mysql mariadb sql dev||sequel-ace|||
+qbittorrent|qBittorrent|Transfert|1|qbittorent torrent p2p|qBittorrent.qBittorrent||org.qbittorrent.qBittorrent|https://www.qbittorrent.org/download|
+protonmail|Proton Mail|Bureautique|1|courriel email|Proton.ProtonMail|proton-mail||https://mail.proton.me/|
+protondrive|Proton Drive|Transfert|0|cloud fichiers|Proton.ProtonDrive|proton-drive||https://drive.proton.me/|
+protonpass|Proton Pass|Cybersécurité|1|mots de passe|Proton.ProtonPass|proton-pass||https://pass.proton.me/|
+protoncalendar|Proton Calendar|Bureautique|0|agenda calendrier web||||https://calendar.proton.me/|
+kicad|KiCad|Électronique|1|circuit pcb|KiCad.KiCad|kicad|org.kicad.KiCad||
+gemini-desktop|Google Gemini|IA|0|assistant chatbot|Google.GeminiDesktop|google-gemini||https://gemini.google.com/|
+protonmeet|Proton Meet|Social|0|visio reunion|Proton.ProtonMeet|proton-meet||https://meet.proton.me/|
+protonauth|Proton Authenticator|Cybersécurité|1|2fa|Proton.ProtonAuthenticator|||https://proton.me/authenticator|
+protonbridge|Proton Mail Bridge|Bureautique|1|email|Proton.ProtonMailBridge|proton-mail-bridge||https://proton.me/mail/bridge|
+craftlauncher|ArtCraft Launcher|ArtCraft|1|lanceur|ArtCraft.CraftLauncher|artcraft-launcher||https://getartcraft.com/apps|
+craftanything|Craft Anything|ArtCraft|1|creation|ArtCraft.CraftAnything|craft-anything||https://getartcraft.com/apps|
+node-current|Node.js|Développement|1|javascript dev npm|OpenJS.NodeJS|+node||https://nodejs.org/|
+python310|Python 3.10|Développement|1|dev programmation|Python.Python.3.10|||https://www.python.org/downloads/|
+mariadb|MariaDB Server|Développement|1|dev sql database|MariaDB.Server|+mariadb|||
+wireshark|Wireshark|Réseau|1|analyse reseau|WiresharkFoundation.Wireshark|wireshark-app|org.wireshark.Wireshark||
+virtualbox|VirtualBox|Virtualisation|1|vm machines virtuelles|Oracle.VirtualBox|virtualbox||https://www.virtualbox.org/wiki/Downloads|
+vmplayer|VMware Workstation Player|Virtualisation|0|vm machines virtuelles|||||
+packettracer|Cisco Packet Tracer|Réseau|0|simulateur reseau||||https://www.netacad.com/|
+crystaldisk|CrystalDiskInfo|Utilitaires|1|sante disque smart|CrystalDewWorld.CrystalDiskInfo||||
+nanazip|NanaZip|Archives|1|nanozip 7zip compression|M2Team.NanaZip||||
+putty|PuTTY|Réseau|1|ssh terminal|PuTTY.PuTTY|+putty|||
+spacedesk|spacedesk Viewer Beta|Réseau|0|ecran moniteur|Datronicsoft.SpacedeskViewer.Client.Beta||||
+rustdesk|RustDesk|Réseau|1|bureau a distance||rustdesk|com.rustdesk.RustDesk|https://rustdesk.com/|
+rufus|Rufus|Utilitaires|1|usb iso|Rufus.Rufus||||
+ventoy|Ventoy|Utilitaires|1|usb boot|Ventoy.Ventoy|||https://www.ventoy.net/|
+itunes|iTunes|Multimédia|0|musique apple|Apple.iTunes||||
+stremio|Stremio|Multimédia|1|video|Stremio.Stremio|stremio|com.stremio.Stremio||
+jellyfin|Jellyfin Media Player|Multimédia|1|video client|Jellyfin.JellyfinMediaPlayer|jellyfin-media-player|org.jellyfin.JellyfinDesktop||
+jdownloader|JDownloader 2|Transfert|0|telechargement|AppWork.JDownloader|jdownloader|org.jdownloader.JDownloader||
+stirling|Stirling PDF|Bureautique|1|pdf|StirlingTools.StirlingPDF||||
+spacedesk-driver|spacedesk Driver|Réseau|0|ecran pilote|Datronicsoft.SpacedeskDriver.Server||||
+android-studio|Android Studio|Développement|0|programmation editeur code ide|Google.AndroidStudio|android-studio|com.google.AndroidStudio|https://developer.android.com/studio/|
+bluej|BlueJ|Développement|1|programmation editeur code ide|BlueJTeam.BlueJ|bluej|org.bluej.BlueJ|https://www.bluej.org/|
+clion|CLion|Développement|0|programmation editeur code ide|JetBrains.CLion|clion|com.jetbrains.CLion|https://www.jetbrains.com/clion/|
+goland|Goland|Développement|0|programmation editeur code ide|JetBrains.GoLand|goland|com.jetbrains.GoLand|https://www.jetbrains.com/go/|
+lapce|Lapce|Développement|1|programmation editeur code ide|Lapce.Lapce|lapce|dev.lapce.lapce|https://lapce.dev/|
+qt-creator|Qt Creator|Développement|1|programmation editeur code ide|TheQtCompanyLtd.QtCreator|qt-creator|io.qt.QtCreator|https://www.qt.io/developers/|qtcreator
+racket|Racket|Développement|1|programmation editeur code ide|Racket.Racket|racket|org.racket_lang.Racket|https://racket-lang.org/|racket
+rubymine|RubyMine|Développement|0|programmation editeur code ide|JetBrains.RubyMine|rubymine|com.jetbrains.RubyMine|https://www.jetbrains.com/ruby/|
+rustrover|RustRover|Développement|0|programmation editeur code ide|JetBrains.RustRover|rustrover|com.jetbrains.RustRover|https://www.jetbrains.com/rust/|
+pyzo|Pyzo|Développement|1|programmation editeur code ide|ThePyzoteam.pyzo|pyzo|org.pyzo.pyzo|https://pyzo.org/|
+scenebuilder|Scene Builder|Développement|0|programmation editeur code ide|Gluon.SceneBuilder|scenebuilder|com.gluonhq.SceneBuilder|https://gluonhq.com/products/scene-builder/|
+spyder|Spyder|Développement|1|programmation editeur code ide|Spyder.Spyder|spyder|org.spyder_ide.spyder|https://www.spyder-ide.org/|spyder
+thonny|Thonny|Développement|1|programmation editeur code ide|AivarAnnamaa.Thonny|thonny|org.thonny.Thonny|https://thonny.org/|thonny
+intellij-idea|IntelliJ IDEA Ultimate|Développement|0|programmation editeur code ide||intellij-idea|com.jetbrains.IntelliJ-IDEA-Ultimate|https://www.jetbrains.com/idea/|
+pycharm|PyCharm|Développement|0|programmation editeur code ide|JetBrains.PyCharm|pycharm||https://www.jetbrains.com/pycharm/|
+rider|JetBrains Rider|Développement|0|programmation editeur code ide .NET|JetBrains.Rider|rider||https://www.jetbrains.com/rider/|
+kate|Kate|Développement|1|programmation editeur code ide|KDE.Kate|kate|org.kde.kate|https://kate-editor.org/|kate
+geany|Geany|Développement|1|programmation editeur code ide|Geany.Geany|geany|org.geany.Geany|https://www.geany.org/|geany
+greenfoot|Greenfoot|Développement|0|programmation editeur code ide|GreenfootTeam.Greenfoot|greenfoot|org.greenfoot.Greenfoot|https://www.greenfoot.org/home|
+neovide-app|Neovide|Développement|1|programmation editeur code ide|Neovide.Neovide|neovide-app|dev.neovide.neovide|https://github.com/neovide/neovide|
+gdevelop|GDevelop|Développement|1|programmation editeur code ide|GDevelop.GDevelop|gdevelop||https://gdevelop.io/|
+devtoys|DevToys|Développement|0|programmation editeur code ide|DevToys-app.DevToys|devtoys||https://github.com/DevToys-app/DevToys|
+masscode|massCode|Développement|0|programmation editeur code ide|antonreshetov.massCode|masscode||https://masscode.io/|
+processing|Processing|Développement|0|programmation editeur code ide|ProcessingFoundation.Processing|processing||https://processing.org/|
+positron|Positron|Développement|0|programmation editeur code ide|Posit.Positron|positron||https://positron.posit.co/|
+rstudio|RStudio|Développement|1|programmation editeur code ide|Posit.RStudio|rstudio||https://posit.co/products/open-source/rstudio/|
+eclipse-java|Eclipse IDE for Java Developers|Développement|0|programmation editeur code ide|EclipseFoundation.Eclipse.Java|eclipse-java||https://eclipse.org/|
+webstorm|WebStorm|Développement|0|programmation editeur code ide|JetBrains.WebStorm|webstorm|com.jetbrains.WebStorm|https://www.jetbrains.com/webstorm/|
+phpstorm|JetBrains PhpStorm|Développement|0|programmation editeur code ide||phpstorm||https://www.jetbrains.com/phpstorm/|
+zed|Zed|Développement|1|programmation editeur code ide|ZedIndustries.Zed|zed|dev.zed.Zed|https://zed.dev/|
+gitbutler|GitButler|Développement|0|git depot version equipe|GitButler.GitButler|gitbutler|com.gitbutler.gitbutler|https://gitbutler.com/|
+gitfiend|GitFiend|Développement|0|git depot version equipe|TobySuggate.GitFiend|gitfiend|com.gitfiend.GitFiend|https://gitfiend.com/|
+gitkraken|GitKraken|Développement|0|git depot version equipe|Axosoft.GitKraken|gitkraken|com.axosoft.GitKraken|https://www.gitkraken.com/|
+smartgit|SmartGit|Développement|0|git depot version equipe|Syntevo.SmartGit|smartgit|com.syntevo.SmartGit|https://www.smartgit.dev/|
+gitahead|GitAhead|Développement|0|git depot version equipe|GitAhead.GitAhead|gitahead||https://github.com/gitahead/gitahead|
+gitify|Gitify|Développement|0|git depot version equipe|Gitify.Gitify|gitify||https://github.com/gitify-app/gitify|
+kdiff3|KDiff3|Développement|0|git depot version equipe||kdiff3|org.kde.kdiff3|https://invent.kde.org/sdk/kdiff3|kdiff3
+sourcetree|Atlassian SourceTree|Développement|0|git depot version equipe||sourcetree||https://www.sourcetreeapp.com/|
+fork|Fork|Développement|0|git depot version equipe||fork||https://fork.dev/|
+sublime-merge|Sublime Merge|Développement|0|git depot version equipe||sublime-merge||https://www.sublimemerge.com/|
+git-lfs|git-lfs|Développement|1|git depot version equipe||+git-lfs||https://git-lfs.com/|git-lfs
+lazygit|lazygit|Développement|1|git depot version equipe||+lazygit||https://github.com/jesseduffield/lazygit/|
+git-delta|git-delta|Développement|1|git depot version equipe||+git-delta||https://dandavison.github.io/delta/|git-delta
+gh|gh|Développement|1|git depot version equipe||+gh||https://cli.github.com/|
+glab|glab|Développement|1|git depot version equipe||+glab||https://gitlab.com/gitlab-org/cli|
+gitui|gitui|Développement|1|git depot version equipe||+gitui||https://github.com/gitui-org/gitui|
+tig|tig|Développement|1|git depot version equipe||+tig||https://jonas.github.io/tig/|tig
+pre-commit|pre-commit|Développement|1|git depot version equipe||+pre-commit||https://pre-commit.com/|pre-commit
+difftastic|difftastic|Développement|1|git depot version equipe||+difftastic||https://difftastic.wilfred.me.uk/|
+gitleaks|gitleaks|Développement|1|git depot version equipe||+gitleaks||https://gitleaks.io/|gitleaks
+apifox|Apifox|Développement|0|api web tests requetes|Ruihu.Apifox|apifox|com.apifox.Apifox|https://github.com/apifox/apifox|
+apipost|Apipost|Développement|0|api web tests requetes|Apipost.ApiPost|apipost|cn.apipost.apipost|https://www.apipost.cn/|
+bruno|Bruno|Développement|1|api web tests requetes|Bruno.Bruno|bruno|com.usebruno.Bruno|https://www.usebruno.com/|
+kreya|Kreya|Développement|0|api web tests requetes|riok.Kreya|kreya|app.kreya.Kreya|https://kreya.app/|
+reqable|Reqable|Développement|0|api web tests requetes|Reqable.Reqable|reqable|com.reqable.Reqable|https://reqable.com/|
+restfox|Restfox|Développement|1|api web tests requetes|flawiddsouza.Restfox|restfox|dev.restfox.Restfox|https://restfox.dev/|
+insomnia|Insomnia|Développement|1|api web tests requetes||insomnia|rest.insomnia.Insomnia|https://insomnia.rest/|
+advancedrestclient|Advanced REST Client|Développement|0|api web tests requetes|PawelPsztyc.AdvancedRestClient|advancedrestclient||https://github.com/advanced-rest-client/arc-electron|
+hoppscotch|Hoppscotch|Développement|0|api web tests requetes|hoppscotch.Hoppscotch|hoppscotch||https://hoppscotch.com/|
+charles|Charles|Développement|0|api web tests requetes|XK72.Charles|charles||https://www.charlesproxy.com/|
+httpie|httpie|Développement|1|api web tests requetes||+httpie||https://httpie.io/|httpie
+curl|curl|Développement|0|api web tests requetes||+curl||https://curl.se|curl
+wget|wget|Développement|1|api web tests requetes||+wget||https://www.gnu.org/software/wget/|wget
+xh|xh|Développement|1|api web tests requetes||+xh||https://github.com/ducaale/xh|
+grpcurl|grpcurl|Développement|1|api web tests requetes||+grpcurl||https://www.fullstory.com/resources/content/fullstory-engineering-blog/|
+hey|hey|Développement|1|api web tests requetes||+hey||https://github.com/rakyll/hey|
+hugo|hugo|Développement|1|api web tests requetes||+hugo||https://gohugo.io/|hugo
+pandoc|pandoc|Développement|1|api web tests requetes||+pandoc||https://pandoc.org/|pandoc
+asciidoctor|asciidoctor|Développement|1|api web tests requetes||+asciidoctor||https://asciidoctor.org/|asciidoctor
+mkdocs|mkdocs|Développement|1|api web tests requetes||+mkdocs||https://www.mkdocs.org/|mkdocs
+nginx|nginx|Développement|1|api web tests requetes||+nginx||https://nginx.org/|nginx
+caddy|caddy|Développement|1|api web tests requetes||+caddy||https://caddyserver.com/|caddy
+ruby|ruby|Développement|0|langage compilation runtime||+ruby||https://www.ruby-lang.org/|ruby
+lua|lua|Développement|1|langage compilation runtime||+lua||https://www.lua.org/|lua5.4
+rust|rust|Développement|1|langage compilation runtime||+rust||https://www.rust-lang.org/|rustc
+zig|zig|Développement|1|langage compilation runtime||+zig||https://ziglang.org/|
+openjdk|openjdk|Développement|1|langage compilation runtime||+openjdk||https://openjdk.org/|default-jdk
+kotlin|kotlin|Développement|1|langage compilation runtime||+kotlin||https://kotlinlang.org/|kotlin
+elixir|elixir|Développement|1|langage compilation runtime||+elixir||https://elixir-lang.org/|elixir
+php|php|Développement|1|langage compilation runtime||+php||https://www.php.net/|php
+swiftlint|swiftlint|Développement|1|langage compilation runtime||+swiftlint||https://github.com/realm/SwiftLint|
+scala|scala|Développement|1|langage compilation runtime||+scala||https://scala-lang.org/|scala
+perl|perl|Développement|1|langage compilation runtime||+perl||https://www.perl.org/|perl
+cmake|cmake|Développement|1|langage compilation runtime||+cmake||https://www.cmake.org/|cmake
+ninja|ninja|Développement|1|langage compilation runtime||+ninja||https://ninja-build.org/|ninja-build
+meson|meson|Développement|1|langage compilation runtime||+meson||https://mesonbuild.com/|meson
+gcc|gcc|Développement|1|langage compilation runtime||+gcc||https://gcc.gnu.org/|gcc
+llvm|llvm|Développement|1|langage compilation runtime||+llvm||https://llvm.org/|llvm
+make|make|Développement|1|langage compilation runtime||+make||https://www.gnu.org/software/make/|make
+maven|maven|Développement|1|langage compilation runtime||+maven||https://maven.apache.org/|maven
+gradle|gradle|Développement|1|langage compilation runtime||+gradle||https://www.gradle.org/|gradle
+ant|ant|Développement|1|langage compilation runtime||+ant||https://ant.apache.org/|ant
+dart-sdk|dart-sdk|Développement|1|langage compilation runtime||+dart-sdk||https://dart.dev|
+yarn|yarn|Développement|1|langage compilation runtime||+yarn||https://yarnpkg.com/|
+pnpm|pnpm|Développement|1|langage compilation runtime||+pnpm||https://pnpm.io/|
+deno|deno|Développement|1|langage compilation runtime||+deno||https://deno.com/|
+pipx|pipx|Développement|1|langage compilation runtime||+pipx||https://pipx.pypa.io|pipx
+uv|uv|Développement|1|langage compilation runtime||+uv||https://docs.astral.sh/uv/|
+poetry|poetry|Développement|1|langage compilation runtime||+poetry||https://python-poetry.org/|python3-poetry
+pyenv|pyenv|Développement|1|langage compilation runtime||+pyenv||https://github.com/pyenv/pyenv|
+ruff|ruff|Développement|1|langage compilation runtime||+ruff||https://docs.astral.sh/ruff/|
+black|black|Développement|1|langage compilation runtime||+black||https://black.readthedocs.io/en/stable/|black
+shellcheck|shellcheck|Développement|1|langage compilation runtime||+shellcheck||https://www.shellcheck.net/|shellcheck
+shfmt|shfmt|Développement|1|langage compilation runtime||+shfmt||https://github.com/mvdan/sh|shfmt
+gopls|gopls|Développement|1|langage compilation runtime||+gopls||https://github.com/golang/tools/tree/master/gopls|gopls
+gawk|gawk|Développement|1|langage compilation runtime||+gawk||https://www.gnu.org/software/gawk/|gawk
+scons|scons|Développement|1|langage compilation runtime||+scons||https://www.scons.org/|scons
+autoconf|autoconf|Développement|1|langage compilation runtime||+autoconf||https://www.gnu.org/software/autoconf/|autoconf
+automake|automake|Développement|1|langage compilation runtime||+automake||https://www.gnu.org/software/automake/|automake
+gdb|gdb|Développement|1|langage compilation runtime||+gdb||https://www.gnu.org/software/gdb/|gdb
+erlang|erlang|Développement|1|langage compilation runtime||+erlang||https://www.erlang.org/|erlang
+ocaml|ocaml|Développement|1|langage compilation runtime||+ocaml||https://ocaml.org/|ocaml
+haskell-stack|haskell-stack|Développement|1|langage compilation runtime||+haskell-stack||https://haskellstack.org/|haskell-stack
+clojure|clojure|Développement|0|langage compilation runtime||+clojure||https://clojure.org|clojure
+groovy|groovy|Développement|1|langage compilation runtime||+groovy||https://www.groovy-lang.org/|groovy
+rbenv|rbenv|Développement|1|langage compilation runtime||+rbenv||https://rbenv.org|rbenv
+sbt|sbt|Développement|1|langage compilation runtime||+sbt||https://www.scala-sbt.org/|
+nvm|nvm|Développement|1|langage compilation runtime||+nvm||https://github.com/nvm-sh/nvm|
+fnm|fnm|Développement|1|langage compilation runtime||+fnm||https://github.com/Schniz/fnm|
+volta|volta|Développement|1|langage compilation runtime||+volta||https://volta.sh|
+luarocks|luarocks|Développement|1|langage compilation runtime||+luarocks||https://luarocks.org/|luarocks
+julia|julia|Développement|1|langage compilation runtime||+julia||https://julialang.org/|
+composer|composer|Développement|1|langage compilation runtime||+composer||https://getcomposer.org/|composer
+typescript|typescript|Développement|1|langage compilation runtime||+typescript||https://www.typescriptlang.org/|node-typescript
+eslint|eslint|Développement|1|langage compilation runtime||+eslint||https://eslint.org|eslint
+prettier|prettier|Développement|1|langage compilation runtime||+prettier||https://prettier.io/|
+datagrip|DataGrip|Données|0|sql base donnees data|JetBrains.DataGrip|datagrip|com.jetbrains.DataGrip|https://www.jetbrains.com/datagrip/|
+dbgate|DbGate|Données|1|sql base donnees data|JanProchazka.dbgate|dbgate|org.dbgate.DbGate|https://dbgate.org/|
+pgadmin4|pgAdmin4|Données|1|sql base donnees data|PostgreSQL.pgAdmin|pgadmin4|org.pgadmin.pgadmin4|https://www.pgadmin.org/|
+redis-insight|Redis Insight|Données|0|sql base donnees data|RedisInsight.RedisInsight|redis-insight|com.redis.RedisInsight|https://redis.io/insight/|
+dbschema|DbSchema|Données|0|sql base donnees data|WiseCoders.DbSchema|dbschema||https://dbschema.com/|
+dbvisualizer|DbVisualizer|Données|0|sql base donnees data|DBVis.DBVisualizer|dbvisualizer||https://www.dbvis.com/|
+dataflare|Dataflare|Données|0|sql base donnees data|Dataflare.Dataflare|dataflare||https://dataflare.app/|
+openrefine|OpenRefine|Données|1|sql base donnees data|OpenRefine.OpenRefine|openrefine||https://openrefine.org/|
+gephi|Gephi|Données|1|sql base donnees data|Gephi.Gephi|gephi|org.gephi.Gephi|https://gephi.org/|
+gretl|gretl|Données|0|sql base donnees data|gretl.gretl|gretl||https://gretl.sourceforge.net/|
+labplot|LabPlot|Données|1|sql base donnees data|KDE.LabPlot|labplot|org.kde.labplot|https://labplot.kde.org/|
+postgresql-17|postgresql@17|Données|0|sql base donnees data||+postgresql@17||https://www.postgresql.org/|
+mysql|mysql|Données|1|sql base donnees data||+mysql||https://github.com/mysql/mysql-server|
+sqlite|sqlite|Données|0|sql base donnees data||+sqlite||https://sqlite.org/index.html|sqlite3
+redis|redis|Données|1|sql base donnees data||+redis||https://redis.io/|redis-server
+duckdb|duckdb|Données|1|sql base donnees data||+duckdb||https://www.duckdb.org|
+mariadb-connector-c|mariadb-connector-c|Données|1|sql base donnees data||+mariadb-connector-c||https://mariadb.org/download/?tab=connector&prod=connector-c|
+influxdb|influxdb|Données|1|sql base donnees data||+influxdb||https://influxdata.com/time-series-platform/influxdb/|
+mycli|mycli|Données|1|sql base donnees data||+mycli||https://www.mycli.net/|mycli
+pgcli|pgcli|Données|1|sql base donnees data||+pgcli||https://pgcli.com/|pgcli
+csvkit|csvkit|Données|1|sql base donnees data||+csvkit||https://csvkit.readthedocs.io/|csvkit
+miller|miller|Données|1|sql base donnees data||+miller||https://github.com/johnkerl/miller|miller
+yq|yq|Données|1|sql base donnees data||+yq||https://github.com/mikefarah/yq|yq
+dasel|dasel|Données|1|sql base donnees data||+dasel||https://daseldocs.tomwright.me|
+r|r|Données|1|sql base donnees data||+r||https://www.r-project.org/|r-base
+jupyterlab|jupyterlab|Données|1|sql base donnees data||+jupyterlab||https://jupyter.org/|jupyterlab
+graphviz|graphviz|Données|0|sql base donnees data||+graphviz||https://graphviz.org/|graphviz
+gnuplot|gnuplot|Données|0|sql base donnees data||+gnuplot|||gnuplot
+mongosh|mongosh|Données|1|sql base donnees data||+mongosh||https://www.mongodb.com/try/download/shell|
+86box|86Box|Virtualisation|1|cloud conteneur serveur machine virtuelle|86Box.86Box|86box|net._86box._86Box|https://86box.net/|
+freelens|Freelens|Virtualisation|0|cloud conteneur serveur machine virtuelle|Freelensapp.Freelens|freelens|app.freelens.Freelens|https://freelens.app/|
+headlamp|Headlamp|Virtualisation|1|cloud conteneur serveur machine virtuelle|Headlamp.Headlamp|headlamp|io.kinvolk.Headlamp|https://headlamp.dev/|
+podman-desktop|Podman Desktop|Virtualisation|1|cloud conteneur serveur machine virtuelle|RedHat.Podman-Desktop|podman-desktop|io.podman_desktop.PodmanDesktop|https://podman-desktop.io/|
+bluestacks|BlueStacks|Virtualisation|0|cloud conteneur serveur machine virtuelle|BlueStack.BlueStacks|bluestacks||https://www.bluestacks.com/|
+genymotion|Genymotion|Virtualisation|0|cloud conteneur serveur machine virtuelle|Genymobile.Genymotion|genymotion||https://www.genymotion.com/|
+multipass|Multipass|Virtualisation|0|cloud conteneur serveur machine virtuelle|Canonical.Multipass|multipass||https://github.com/canonical/multipass/|
+aptakube|Aptakube|Virtualisation|0|cloud conteneur serveur machine virtuelle|SumbitLabs.Aptakube|aptakube||https://aptakube.com/|
+lens|Lens|Virtualisation|0|cloud conteneur serveur machine virtuelle|Mirantis.Lens|lens||https://lenshq.io/|
+utm|UTM|Virtualisation|0|cloud conteneur serveur machine virtuelle||utm||https://mac.getutm.app/|
+rancher|Rancher Desktop|Virtualisation|0|cloud conteneur serveur machine virtuelle||rancher||https://rancherdesktop.io/|
+podman|podman|Virtualisation|1|cloud conteneur serveur machine virtuelle||+podman||https://podman.io/|podman
+docker-compose|docker-compose|Virtualisation|1|cloud conteneur serveur machine virtuelle||+docker-compose||https://docs.docker.com/compose/|docker-compose
+kubernetes-cli|kubernetes-cli|Virtualisation|1|cloud conteneur serveur machine virtuelle||+kubernetes-cli||https://kubernetes.io/docs/reference/kubectl/|kubernetes-client
+minikube|minikube|Virtualisation|1|cloud conteneur serveur machine virtuelle||+minikube||https://minikube.sigs.k8s.io/|
+helm|helm|Virtualisation|1|cloud conteneur serveur machine virtuelle||+helm||https://helm.sh/|
+kind|kind|Virtualisation|1|cloud conteneur serveur machine virtuelle||+kind||https://kind.sigs.k8s.io/|
+k9s|k9s|Virtualisation|1|cloud conteneur serveur machine virtuelle||+k9s||https://k9scli.io/|
+kustomize|kustomize|Virtualisation|1|cloud conteneur serveur machine virtuelle||+kustomize||https://github.com/kubernetes-sigs/kustomize|
+k3d|k3d|Virtualisation|1|cloud conteneur serveur machine virtuelle||+k3d||https://k3d.io|
+colima|colima|Virtualisation|1|cloud conteneur serveur machine virtuelle||+colima||https://colima.run|
+lima|lima|Virtualisation|1|cloud conteneur serveur machine virtuelle||+lima||https://lima-vm.io/|
+qemu|qemu|Virtualisation|1|cloud conteneur serveur machine virtuelle||+qemu||https://www.qemu.org/|
+ansible|ansible|Virtualisation|1|cloud conteneur serveur machine virtuelle||+ansible||https://www.ansible.com/|ansible
+opentofu|opentofu|Virtualisation|1|cloud conteneur serveur machine virtuelle||+opentofu||https://opentofu.org/|
+awscli|awscli|Virtualisation|1|cloud conteneur serveur machine virtuelle||+awscli||https://aws.amazon.com/cli/|
+pulumi|pulumi|Virtualisation|1|cloud conteneur serveur machine virtuelle||+pulumi||https://www.pulumi.com/|
+skopeo|skopeo|Virtualisation|1|cloud conteneur serveur machine virtuelle||+skopeo||https://github.com/podman-container-tools/skopeo|skopeo
+dive|dive|Virtualisation|1|cloud conteneur serveur machine virtuelle||+dive||https://github.com/wagoodman/dive|
+containerd|containerd|Virtualisation|1|cloud conteneur serveur machine virtuelle||+containerd||https://containerd.io|containerd
+docker-buildx|docker-buildx|Virtualisation|1|cloud conteneur serveur machine virtuelle||+docker-buildx||https://docs.docker.com/buildx/working-with-buildx/|
+kubeconform|kubeconform|Virtualisation|1|cloud conteneur serveur machine virtuelle||+kubeconform||https://github.com/yannh/kubeconform|
+act|act|Virtualisation|1|cloud conteneur serveur machine virtuelle||+act||https://nektosact.com|
+blockbench|Blockbench|Création|0|photo dessin image graphisme 3D model|JannisX11.Blockbench|blockbench|net.blockbench.Blockbench|https://www.blockbench.net/|
+gaphor|Gaphor|Création|1|photo dessin image graphisme|gaphor.gaphor|gaphor|org.gaphor.Gaphor|https://gaphor.org/|
+ksnip|ksnip|Création|1|photo dessin image graphisme|ksnip.ksnip|ksnip|org.ksnip.ksnip|https://github.com/ksnip/ksnip|ksnip
+luminance-hdr|Luminance HDR|Création|1|photo dessin image graphisme|LuminanceHDR.LuminanceHDR|luminance-hdr|net.sourceforge.qtpfsgui.LuminanceHDR|https://qtpfsgui.sourceforge.io/|luminance-hdr
+lunacy|Lunacy|Création|0|photo dessin image graphisme|Icons8.Lunacy|lunacy|com.icons8.Lunacy|https://icons8.com/lunacy|
+material-maker|Material Maker|Création|1|photo dessin image graphisme|RodZill4.MaterialMaker|material-maker|io.github.RodZill4.Material-Maker|https://rodzilla.itch.io/material-maker|
+pencil2d|Pencil2D|Création|1|photo dessin image graphisme|Pencil2D.Pencil|pencil2d|org.pencil2d.Pencil2D|https://www.pencil2d.org/|pencil2d
+pinta|Pinta|Création|1|photo dessin image graphisme|Pinta.Pinta|pinta|com.github.PintaProject.Pinta|https://www.pinta-project.com/|
+pixieditor|PixiEditor|Création|0|photo dessin image graphisme||pixieditor|net.pixieditor.PixiEditor|https://pixieditor.net/|
+rawtherapee|RawTherapee|Création|1|photo dessin image graphisme||rawtherapee|com.rawtherapee.RawTherapee|https://rawtherapee.com/|rawtherapee
+affinity|Affinity|Création|0|photo dessin image graphisme||affinity||https://www.affinity.studio/|
+acorn|Acorn|Création|0|photo dessin image graphisme||acorn||https://flyingmeat.com/acorn/|
+firealpaca|Fire Alpaca|Création|0|photo dessin image graphisme|FireAlpaca.FireAlpaca|firealpaca||https://firealpaca.com/|
+medibangpaintpro|MediBang Paint Pro|Création|0|photo dessin image graphisme|Medibang.MediBangPaintPro|medibangpaintpro||https://medibangpaint.com/en/pc/|
+fontbase|FontBase|Création|0|photo dessin image graphisme|Levitsky.FontBase|fontbase||https://fontba.se/|
+cavalry|Cavalry|Création|0|photo dessin image graphisme||cavalry||https://cavalry.studio/|
+scribus|Scribus|Création|1|photo dessin image graphisme|Scribus.Scribus|scribus|net.scribus.Scribus|https://www.scribus.net/|scribus
+imagemagick|imagemagick|Création|0|photo dessin image graphisme||+imagemagick||https://imagemagick.org|imagemagick
+graphicsmagick|graphicsmagick|Création|1|photo dessin image graphisme||+graphicsmagick||https://graphicsmagick.sourceforge.io/|graphicsmagick
+pngquant|pngquant|Création|1|photo dessin image graphisme||+pngquant||https://pngquant.org/|pngquant
+jpegoptim|jpegoptim|Création|1|photo dessin image graphisme||+jpegoptim||https://github.com/tjko/jpegoptim|jpegoptim
+optipng|optipng|Création|1|photo dessin image graphisme||+optipng||https://optipng.sourceforge.net/|optipng
+webp|webp|Création|1|photo dessin image graphisme||+webp||https://developers.google.com/speed/webp/|webp
+exiftool|exiftool|Création|1|photo dessin image graphisme||+exiftool||https://exiftool.org|libimage-exiftool-perl
+librsvg|librsvg|Création|1|photo dessin image graphisme||+librsvg||https://wiki.gnome.org/Projects/LibRsvg|librsvg2-bin
+vips|vips|Création|1|photo dessin image graphisme||+vips||https://github.com/libvips/libvips|libvips-tools
+gifsicle|gifsicle|Création|1|photo dessin image graphisme||+gifsicle||https://www.lcdf.org/gifsicle/|gifsicle
+oxipng|oxipng|Création|1|photo dessin image graphisme||+oxipng||https://github.com/oxipng/oxipng|
+cloudcompare|CloudCompare|Création|1|impression 3d cao modelisation 3D point|CloudCompare.CloudCompare|cloudcompare|org.cloudcompare.CloudCompare|https://www.danielgm.net/cc/|cloudcompare
+lycheeslicer|Lychee Slicer|Création|0|impression 3d cao modelisation|Mango3D.LycheeSlicer|lycheeslicer|io.mango3d.LycheeSlicer|https://mango3d.io/|
+meshlab|MeshLab|Création|1|impression 3d cao modelisation|CNRISTI.MeshLab|meshlab|net.meshlab.MeshLab|https://www.meshlab.net/|meshlab
+orcaslicer|Orca Slicer|Création|1|impression 3d cao modelisation|SoftFever.OrcaSlicer|orcaslicer|com.orcaslicer.OrcaSlicer|https://github.com/OrcaSlicer/OrcaSlicer|
+prusaslicer|PrusaSlicer|Création|1|impression 3d cao modelisation|Prusa3D.PrusaSlicer|prusaslicer|com.prusa3d.PrusaSlicer|https://www.prusa3d.com/slic3r-prusa-edition/|prusa-slicer
+solvespace|SolveSpace|Création|1|impression 3d cao modelisation|SolveSpace.SolveSpace|solvespace|com.solvespace.SolveSpace|https://solvespace.com/index.pl/|
+sweet-home3d|Sweet Home 3D|Création|0|impression 3d cao modelisation|eTeks.SweetHome3D|sweet-home3d|com.sweethome3d.Sweethome3d|https://www.sweethome3d.com/|
+paraview|ParaView|Création|0|impression 3d cao modelisation||paraview|org.paraview.ParaView|https://www.paraview.org/|paraview
+ultimaker-cura|UltiMaker Cura|Création|0|impression 3d cao modelisation 3D printer|Ultimaker.Cura|ultimaker-cura||https://ultimaker.com/software/ultimaker-cura|
+lightburn|LightBurn|Création|0|impression 3d cao modelisation|LightBurnSoftware.LightBurn|lightburn||https://lightburnsoftware.com/|
+shapr3d|Shapr3D|Création|0|impression 3d cao modelisation 3D|Shapr3D.Shapr3D|shapr3d||https://www.shapr3d.com/|
+assimp|assimp|Création|1|impression 3d cao modelisation||+assimp||https://www.assimp.org/|
+audiorelay|AudioRelay|Multimédia|0|musique audio podcast radio|AsaphaHalifa.AudioRelay|audiorelay|net.audiorelay.AudioRelay|https://www.audiorelay.net/|
+bespoke|Bespoke Synth|Multimédia|0|musique audio podcast radio|BespokeSynth.BespokeSynth|bespoke|com.bespokesynth.BespokeSynth|https://www.bespokesynth.com/|
+bitwig-studio|Bitwig Studio|Multimédia|0|musique audio podcast radio|bitwig.bitwig|bitwig-studio|com.bitwig.BitwigStudio|https://www.bitwig.com/|
+clementine|Clementine|Multimédia|1|musique audio podcast radio|Clementine.Clementine|clementine|org.clementine_player.Clementine|https://www.clementine-player.org/|clementine
+deezer|Deezer|Multimédia|0|musique audio podcast radio|Deezer.Deezer|deezer|dev.aunetx.deezer|https://www.deezer.com/download|
+freac|fre:ac|Multimédia|1|musique audio podcast radio|enzo1982.freac|freac|org.freac.freac|https://www.freac.org/|
+frescobaldi|Frescobaldi|Multimédia|1|musique audio podcast radio|WilbertBerendsen.Frescobaldi|frescobaldi|org.frescobaldi.Frescobaldi|https://frescobaldi.org/|frescobaldi
+jamulus|Jamulus|Multimédia|1|musique audio podcast radio|VolkerFischer.Jamulus|jamulus|io.jamulus.Jamulus|https://jamulus.io/|
+mixxx|Mixxx|Multimédia|1|musique audio podcast radio|Mixxx.Mixxx|mixxx|org.mixxx.Mixxx|https://www.mixxx.org/|mixxx
+musescore|MuseScore|Multimédia|1|musique audio podcast radio|Musescore.Musescore|musescore|org.musescore.MuseScore|https://musescore.org/|musescore3
+plexamp|Plexamp|Multimédia|0|musique audio podcast radio|Plex.Plexamp|plexamp|com.plexamp.Plexamp|https://plexamp.com/|
+pocket-casts|Pocket Casts|Multimédia|0|musique audio podcast radio|Automattic.PocketCasts|pocket-casts|tech.feliciano.pocket-casts|https://play.pocketcasts.com/|
+sonic-pi|Sonic Pi|Multimédia|1|musique audio podcast radio|SonicPi.SonicPi|sonic-pi|net.sonic_pi.SonicPi|https://sonic-pi.net/|
+sonobus|SonoBus|Multimédia|1|musique audio podcast radio|Sonosaurus.SonoBus|sonobus|net.sonobus.SonoBus|https://sonobus.net/|
+surge-xt|Surge XT|Multimédia|1|musique audio podcast radio|SurgeSynth.SurgeXT|surge-xt|org.surge_synth_team.surge-xt|https://surge-synthesizer.github.io/|
+kid3|Kid3|Multimédia|0|musique audio podcast radio||kid3|org.kde.kid3|https://kid3.kde.org/|kid3
+reaper|REAPER|Multimédia|0|musique audio podcast radio||reaper|fm.reaper.Reaper|https://www.reaper.fm/|
+strawberry|Strawberry|Multimédia|1|musique audio podcast radio||strawberry|org.strawberrymusicplayer.strawberry|https://strawberrybrowser.com/|strawberry
+audius|Audius|Multimédia|0|musique audio podcast radio||audius||https://audius.co/|
+foobar2000|foobar2000|Multimédia|0|musique audio podcast radio|PeterPawlowski.foobar2000|foobar2000||https://www.foobar2000.org/mac|
+mp3tag|Mp3tag|Multimédia|0|musique audio podcast radio|FlorianHeidenreich.Mp3tag|mp3tag||https://mp3tag.app/|
+museeks|Museeks|Multimédia|0|musique audio podcast radio|Pierre.Museeks|museeks||https://museeks.io/|
+ocenaudio|ocenaudio|Multimédia|0|musique audio podcast radio|Ocenaudio.Ocenaudio|ocenaudio||https://www.ocenaudio.com/en|
+qobuz|Qobuz|Multimédia|0|musique audio podcast radio|Qobuz.Qobuz|qobuz||https://www.qobuz.com/applications|
+rekordbox|rekordbox|Multimédia|0|musique audio podcast radio|AlphaTheta.rekordbox|rekordbox||https://rekordbox.com/en/|
+roon|Roon|Multimédia|0|musique audio podcast radio|RoonLabs.RoonServer|roon||https://roonlabs.com/|
+sox|sox|Multimédia|1|musique audio podcast radio||+sox||https://sox.sourceforge.net/|sox
+flac|flac|Multimédia|1|musique audio podcast radio||+flac||https://xiph.org/flac/|flac
+lame|lame|Multimédia|1|musique audio podcast radio||+lame||https://lame.sourceforge.io/|lame
+opus-tools|opus-tools|Multimédia|1|musique audio podcast radio||+opus-tools||https://www.opus-codec.org/|opus-tools
+mpd|mpd|Multimédia|1|musique audio podcast radio||+mpd||https://www.musicpd.org/|mpd
+ncmpcpp|ncmpcpp|Multimédia|1|musique audio podcast radio||+ncmpcpp||https://rybczak.net/ncmpcpp/|ncmpcpp
+cmus|cmus|Multimédia|1|musique audio podcast radio||+cmus||https://cmus.github.io/|cmus
+vorbis-tools|vorbis-tools|Multimédia|1|musique audio podcast radio||+vorbis-tools||https://github.com/xiph/vorbis-tools|vorbis-tools
+aegisub|Aegisub|Multimédia|1|video film sous titre capture montage|Aegisub.Aegisub|aegisub|org.aegisub.Aegisub|https://github.com/TypesettingTools/Aegisub/|aegisub
+filebot|FileBot|Multimédia|0|video film sous titre capture montage|PointPlanck.FileBot|filebot|net.filebot.FileBot|https://www.filebot.net/|
+kodi|Kodi|Multimédia|1|video film sous titre capture montage|XBMCFoundation.Kodi|kodi|tv.kodi.Kodi|https://kodi.tv/|kodi
+losslesscut|LosslessCut|Multimédia|1|video film sous titre capture montage|ch.LosslessCut|losslesscut|no.mifi.losslesscut|https://losslesscut.app/|
+mediainfo|MediaInfo|Multimédia|1|video film sous titre capture montage|MediaArea.MediaInfo.GUI|mediainfo|net.mediaarea.MediaInfo|https://mediaarea.net/en/MediaInfo|mediainfo
+mediathekview|MediathekView|Multimédia|1|video film sous titre capture montage|MediathekViewTeam.MediathekView|mediathekview|de.mediathekview.MediathekView|https://mediathekview.de/|mediathekview
+plex-htpc|Plex HTPC|Multimédia|0|video film sous titre capture montage|Plex.PlexHTPC|plex-htpc|tv.plex.PlexHTPC|https://www.plex.tv/|
+camtasia|Camtasia|Multimédia|0|video film sous titre capture montage|TechSmith.Camtasia|camtasia||https://www.techsmith.com/video-editor.html|
+cap|Cap|Multimédia|0|video film sous titre capture montage||cap||https://cap.so/|
+capcut|CapCut|Multimédia|0|video film sous titre capture montage|ByteDance.CapCut|capcut||https://www.capcut.com/|
+descript|Descript|Multimédia|0|video film sous titre capture montage|Descript.Descript|descript||https://www.descript.com/|
+gyroflow|Gyroflow|Multimédia|0|video film sous titre capture montage|Gyroflow.Gyroflow|gyroflow||https://gyroflow.xyz/|
+lightworks|Lightworks|Multimédia|0|video film sous titre capture montage|LWKS.Lightworks|lightworks||https://www.lwks.com/|
+molotov|Molotov|Multimédia|0|video film sous titre capture montage|MolotovTV.Molotov|molotov||https://www.molotov.tv/|
+plex|Plex|Multimédia|0|video film sous titre capture montage|Plex.Plex|plex||https://www.plex.tv/|
+iina|IINA|Multimédia|0|video film sous titre capture montage||iina||https://iina.io/|
+elmedia-player|Elmedia Player|Multimédia|0|video film sous titre capture montage||elmedia-player||https://www.electronic.us/products/elmedia/|
+qctools|QCTools|Multimédia|0|video film sous titre capture montage||qctools|net.mediaarea.QCTools|https://mediaarea.net/QCTools|
+yt-dlp|yt-dlp|Multimédia|1|video film sous titre capture montage||+yt-dlp||https://github.com/yt-dlp/yt-dlp|yt-dlp
+streamlink|streamlink|Multimédia|1|video film sous titre capture montage||+streamlink||https://streamlink.github.io/|streamlink
+mkvtoolnix|mkvtoolnix|Multimédia|1|video film sous titre capture montage||+mkvtoolnix||https://mkvtoolnix.download/|mkvtoolnix
+x264|x264|Multimédia|1|video film sous titre capture montage||+x264||https://www.videolan.org/developers/x264.html|x264
+x265|x265|Multimédia|1|video film sous titre capture montage||+x265||https://github.com/Multicorewareinc/x265|x265
+vhs|vhs|Multimédia|1|video film sous titre capture montage||+vhs||https://github.com/charmbracelet/vhs|
+ffmpegthumbnailer|ffmpegthumbnailer|Multimédia|1|video film sous titre capture montage||+ffmpegthumbnailer||https://github.com/dirkvdb/ffmpegthumbnailer|
+chatterino|Chatterino|Social|1|messagerie visio chat appel|ChatterinoTeam.Chatterino|chatterino|com.chatterino.chatterino|https://chatterino.com/|
+chatty|Chatty|Social|1|messagerie visio chat appel|Chatty.Chatty|chatty|sm.puri.Chatty|https://chatty.github.io/|
+equibop|Equibop|Social|0|messagerie visio chat appel|Equicord.Equibop|equibop|org.equicord.equibop|https://github.com/Equicord/Equibop|
+ferdium|Ferdium|Social|1|messagerie visio chat appel|Ferdium.Ferdium|ferdium|org.ferdium.Ferdium|https://ferdium.org/|
+halloy|Halloy|Social|1|messagerie visio chat appel|squidowl.halloy|halloy|org.squidowl.halloy|https://halloy.chat/|
+jami|Jami|Social|1|messagerie visio chat appel|SFLinux.Jami|jami|net.jami.Jami|https://jami.net/|
+jitsi-meet|Jitsi Meet|Social|1|messagerie visio chat appel|Jitsi.Meet|jitsi-meet|org.jitsi.jitsi-meet|https://github.com/jitsi/jitsi-meet-electron/|
+keet|keet|Social|0|messagerie visio chat appel|Holepunch.Keet|keet|io.keet.Keet|https://keet.io/|
+mailspring|Mailspring|Social|1|messagerie visio chat appel|Foundry376.Mailspring|mailspring|com.getmailspring.Mailspring|https://getmailspring.com/|
+nheko|Nheko|Social|1|messagerie visio chat appel|NhekoReborn.Nheko|nheko|im.nheko.Nheko|https://nheko-reborn.github.io/|nheko
+rocket-chat|Rocket.Chat|Social|0|messagerie visio chat appel|RocketChat.RocketChat|rocket-chat|chat.rocket.RocketChat|https://rocket.chat/|
+session|Session|Social|1|messagerie visio chat appel|Session.Session|session|network.loki.Session|https://getsession.org/|
+aircall|Aircall|Social|0|messagerie visio chat appel|Aircall.Aircall|aircall||https://aircall.io/|
+beeper|Beeper|Social|0|messagerie visio chat appel|Beeper.Beeper|beeper||https://www.beeper.com/|
+deltachat|Delta Chat|Social|0|messagerie visio chat appel|DeltaChat.DeltaChat|deltachat||https://delta.chat/|
+emclient|eM Client|Social|0|messagerie visio chat appel|eMClient.eMClient|emclient||https://www.emclient.com/|
+franz|Franz|Social|0|messagerie visio chat appel|StefanMalzner.Franz|franz||https://meetfranz.com/|
+gotomeeting|GoToMeeting|Social|0|messagerie visio chat appel|GoTo.GoToMeeting|gotomeeting||https://www.goto.com/meeting|
+linphone|Linphone|Social|0|messagerie visio chat appel|BelledonneCommunications.Linphone|linphone||https://www.linphone.org/|
+mattermost|Mattermost|Social|0|messagerie visio chat appel|Mattermost.MattermostDesktop|mattermost||https://mattermost.com/|
+whatsapp|WhatsApp|Social|0|messagerie visio chat appel||whatsapp||https://www.whatsapp.com/|
+wechat|WeChat for Mac|Social|0|messagerie visio chat appel||wechat||https://mac.weixin.qq.com/|
+viber|Viber|Social|0|messagerie visio chat appel|Rakuten.Viber|viber|com.viber.Viber|https://www.viber.com/|
+zulip|Zulip|Social|0|messagerie visio chat appel|Zulip.Zulip|zulip|org.zulip.Zulip|https://zulip.com/|
+teamspeak-client|TeamSpeak Client|Social|0|messagerie visio chat appel|TeamSpeakSystems.TeamSpeakClient|teamspeak-client||https://www.teamspeak.com/|
+webex|Webex|Social|0|messagerie visio chat appel||webex||https://www.webex.com/|
+feedflow|FeedFlow|Navigation|0|web internet navigateur rss|MarcoGomiero.FeedFlow|feedflow|com.prof18.feedflow|https://www.feedflow.dev/|
+lagrange|Lagrange|Navigation|1|web internet navigateur rss|skyjake.Lagrange|lagrange|fi.skyjake.Lagrange|https://gmi.skyjake.fi/lagrange/|
+mullvad-browser|Mullvad Browser|Navigation|1|web internet navigateur rss|MullvadVPN.MullvadBrowser|mullvad-browser|net.mullvad.MullvadBrowser|https://mullvad.net/browser|
+opera-gx|Opera GX|Navigation|0|web internet navigateur rss||opera-gx|com.opera.opera-gx|https://www.opera.com/gx|
+wavebox|Wavebox|Navigation|0|web internet navigateur rss||wavebox|io.wavebox.Wavebox|https://wavebox.io/|
+duckduckgo|DuckDuckGo|Navigation|0|web internet navigateur rss|DuckDuckGo.DesktopBrowser|duckduckgo||https://duckduckgo.com/|
+librewolf|LibreWolf|Navigation|1|web internet navigateur rss|LibreWolf.LibreWolf|librewolf||https://librewolf.net/|
+orion|Orion Browser|Navigation|0|web internet navigateur rss||orion||https://browser.kagi.com/|
+waterfox|Waterfox|Navigation|0|web internet navigateur rss|Waterfox.Waterfox|waterfox|net.waterfox.waterfox|https://www.waterfox.net/|
+ungoogled-chromium|Ungoogled Chromium|Navigation|0|web internet navigateur rss|eloston.ungoogled-chromium|ungoogled-chromium|io.github.ungoogled_software.ungoogled_chromium|https://ungoogled-software.github.io/|
+floorp|Floorp browser|Navigation|0|web internet navigateur rss||floorp||https://floorp.app/|
+lynx|lynx|Navigation|1|web internet navigateur rss||+lynx||https://invisible-island.net/lynx/|lynx
+w3m|w3m|Navigation|0|web internet navigateur rss||+w3m||https://w3m.sourceforge.net/|w3m
+newsboat|newsboat|Navigation|1|web internet navigateur rss||+newsboat||https://newsboat.org/|newsboat
+anytype|Anytype|Notes|0|organisation projet taches markdown|AnyAssociation.Anytype|anytype|io.anytype.anytype|https://anytype.io/|
+appflowy|AppFlowy|Notes|1|organisation projet taches markdown|AppFlowy.AppFlowy|appflowy|io.appflowy.AppFlowy|https://www.appflowy.io/|
+breaktimer|BreakTimer|Notes|1|organisation projet taches markdown|TomWatson.BreakTimer|breaktimer|org.gnome.BreakTimer|https://breaktimer.app/|
+logseq|Logseq|Notes|1|organisation projet taches markdown|Logseq.Logseq|logseq|com.logseq.Logseq|https://github.com/logseq/logseq|
+mindwtr|Mindwtr|Notes|1|organisation projet taches markdown|dongdongbh.Mindwtr|mindwtr|tech.dongdongbh.mindwtr|https://github.com/dongdongbh/Mindwtr|
+notesnook|Notesnook|Notes|1|organisation projet taches markdown|Streetwriters.Notesnook|notesnook|com.notesnook.Notesnook|https://notesnook.com/|
+remnote|RemNote|Notes|0|organisation projet taches markdown|RemNote.RemNote|remnote|com.remnote.RemNote|https://www.remnote.com/|
+rnote|Rnote|Notes|1|organisation projet taches markdown|flxzt.rnote|rnote|com.github.flxzt.rnote|https://rnote.flxzt.net/|
+simplenote|Simplenote|Notes|1|organisation projet taches markdown|Automattic.Simplenote|simplenote|com.simplenote.Simplenote|https://github.com/Automattic/simplenote-electron|
+siyuan|SiYuan|Notes|0|organisation projet taches markdown|B3log.SiYuan|siyuan|org.b3log.siyuan|https://github.com/siyuan-note/siyuan|
+sleek-app|sleek|Notes|0|organisation projet taches markdown|ransome1.sleek|sleek-app|com.github.ransome1.sleek|https://github.com/ransome1/sleek|
+standard-notes|Standard Notes|Notes|1|organisation projet taches markdown|StandardNotes.StandardNotes|standard-notes|org.standardnotes.standardnotes|https://standardnotes.com/|
+super-productivity|Super Productivity|Notes|1|organisation projet taches markdown|JohannesMillan.superProductivity|super-productivity|com.super_productivity.SuperProductivity|https://super-productivity.com/|
+ticktick|TickTick|Notes|0|organisation projet taches markdown|Appest.TickTick|ticktick|com.ticktick.TickTick|https://www.ticktick.com/|
+todoist-app|Todoist|Notes|0|organisation projet taches markdown|Doist.Todoist|todoist-app|com.todoist.Todoist|https://todoist.com/home|
+typora|Typora|Notes|0|organisation projet taches markdown|appmakes.Typora|typora|io.typora.Typora|https://typora.io/|
+inkdrop|Inkdrop|Notes|0|organisation projet taches markdown||inkdrop|app.inkdrop.Inkdrop|https://www.inkdrop.app/|
+affine|AFFiNE|Notes|0|organisation projet taches markdown|ToEverything.AFFiNE|affine||https://affine.pro/|
+airtable|Airtable|Notes|0|organisation projet taches markdown|Formagrid.Airtable|airtable||https://airtable.com/|
+akiflow|Akiflow|Notes|0|organisation projet taches markdown|Akiflow.Akiflow|akiflow||https://akiflow.com/|
+anydo|Any.do|Notes|0|organisation projet taches markdown|Anydo.Anydo|anydo||https://www.any.do/|
+asana|Asana|Notes|0|organisation projet taches markdown|Asana.Asana|asana||https://asana.com/|
+basecamp|Basecamp|Notes|0|organisation projet taches markdown|37signals.Basecamp|basecamp||https://basecamp.com/|
+clickup|ClickUp|Notes|0|organisation projet taches markdown|ClickUp.ClickUp|clickup||https://clickup.com/|
+clockify|Clockify|Notes|0|organisation projet taches markdown|Clockify.Clockify|clockify||https://clockify.me/mac-time-tracking|
+craft|Craft|Notes|0|organisation projet taches markdown|LukiLabs.Craft|craft||https://www.craft.do/|
+evernote|Evernote|Notes|0|organisation projet taches markdown|Evernote.Evernote|evernote||https://evernote.com/|
+freeplane|Freeplane|Notes|1|organisation projet taches markdown|Freeplane.Freeplane|freeplane||https://docs.freeplane.org/|
+ganttproject|GanttProject|Notes|0|organisation projet taches markdown|GanttProject.GanttProject|ganttproject||https://www.ganttproject.biz/|
+heynote|Heynote|Notes|0|organisation projet taches markdown|JonatanHeyman.Heynote|heynote||https://heynote.com/|
+linear|Linear|Notes|0|organisation projet taches markdown|LinearOrbit.Linear|linear||https://linear.app/|
+mindmanager|MindManager|Notes|0|organisation projet taches markdown|Corel.MindManager.23|mindmanager||https://www.mindmanager.com/en/|
+nuclino|Nuclino|Notes|0|organisation projet taches markdown|Nuclino.Nuclino|nuclino||https://www.nuclino.com/|
+projectlibre|ProjectLibre|Notes|0|organisation projet taches markdown|ProjectLibre.ProjectLibre|projectlibre||https://www.projectlibre.com/|
+rescuetime|RescueTime|Notes|0|organisation projet taches markdown|RescueTime.DesktopApp|rescuetime||https://www.rescuetime.com/|
+scrivener|Scrivener|Notes|0|organisation projet taches markdown|LiteratureAndLatte.Scrivener|scrivener||https://www.literatureandlatte.com/scrivener/overview|
+slite|Slite|Notes|0|organisation projet taches markdown|Slite.Slite|slite||https://slite.com/|
+coteditor|CotEditor|Notes|1|organisation projet taches markdown||coteditor||https://coteditor.com/|
+textmate|TextMate|Notes|1|organisation projet taches markdown||textmate||https://macromates.com/|
+task|task|Notes|1|organisation projet taches markdown||+task||https://taskwarrior.org/|
+timewarrior|timewarrior|Notes|1|organisation projet taches markdown||+timewarrior||https://timewarrior.net/|
+todo-txt|todo-txt|Notes|1|organisation projet taches markdown||+todo-txt|||
+glow|glow|Notes|1|organisation projet taches markdown||+glow||https://github.com/charmbracelet/glow|
+mdbook|mdbook|Notes|1|organisation projet taches markdown||+mdbook||https://rust-lang.github.io/mdBook/|
+jabref|JabRef|Bureautique|1|documents pdf scanner lecture livre|JabRef.JabRef|jabref|org.jabref.jabref|https://www.jabref.org/|jabref
+naps2|NAPS2|Bureautique|1|documents pdf scanner lecture livre|Cyanfish.NAPS2|naps2|com.naps2.Naps2|https://www.naps2.com/|
+omegat|OmegaT|Bureautique|1|documents pdf scanner lecture livre|OmegaT.OmegaT|omegat|org.omegat.OmegaT|https://omegat.org/|
+openboard|OpenBoard|Bureautique|1|documents pdf scanner lecture livre|OpenEducationFoundation.OpenBoard|openboard|ch.openboard.OpenBoard|https://openboard.ch/index.en.html|
+opencomic|OpenComic|Bureautique|1|documents pdf scanner lecture livre|OleguerLlopart.OpenComic|opencomic|app.opencomic.OpenComic|https://opencomic.app/|
+poedit|Poedit|Bureautique|1|documents pdf scanner lecture livre|VaclavSlavik.Poedit|poedit|net.poedit.Poedit|https://poedit.net/|poedit
+publii|Publii|Bureautique|1|documents pdf scanner lecture livre|TidyCustoms.Publii|publii|net.tidycustoms.Publii|https://getpublii.com/|
+readest|Readest|Bureautique|1|documents pdf scanner lecture livre|chrox.Readest|readest|com.bilingify.readest|https://readest.com/|
+sigil|Sigil|Bureautique|1|documents pdf scanner lecture livre|Sigil-Ebook.Sigil|sigil|com.sigil_ebook.Sigil|https://sigil-ebook.com/|sigil
+tropy|Tropy|Bureautique|1|documents pdf scanner lecture livre|DigitalScholar.Tropy|tropy|org.tropy.Tropy|https://tropy.org/|
+koreader|KOReader|Bureautique|0|documents pdf scanner lecture livre||koreader|rocks.koreader.KOReader|https://koreader.rocks/|
+master-pdf-editor|Master PDF Editor|Bureautique|0|documents pdf scanner lecture livre||master-pdf-editor|net.code_industry.MasterPDFEditor|https://code-industry.net/masterpdfeditor/|
+deepl|DeepL|Bureautique|0|documents pdf scanner lecture livre|DeepL.DeepL|deepl||https://www.deepl.com/|
+adobe-acrobat-reader|Adobe Acrobat Reader|Bureautique|0|documents pdf scanner lecture livre||adobe-acrobat-reader||https://www.adobe.com/acrobat/pdf-reader.html|
+skim|Skim|Bureautique|0|documents pdf scanner lecture livre||skim||https://skim-app.sourceforge.io/|
+kobo|Kobo|Bureautique|0|documents pdf scanner lecture livre|Rakuten.Kobo|kobo||https://www.kobo.com/desktop|
+pdfsam-basic|PDFsam Basic|Bureautique|0|documents pdf scanner lecture livre|PDFsam.PDFsam|pdfsam-basic||https://pdfsam.org/|
+poppler|poppler|Bureautique|1|documents pdf scanner lecture livre||+poppler||https://poppler.freedesktop.org/|
+qpdf|qpdf|Bureautique|1|documents pdf scanner lecture livre||+qpdf||https://qpdf.sourceforge.io/|qpdf
+pdfgrep|pdfgrep|Bureautique|1|documents pdf scanner lecture livre||+pdfgrep||https://pdfgrep.org/|pdfgrep
+tesseract|tesseract|Bureautique|1|documents pdf scanner lecture livre||+tesseract||https://tesseract-ocr.github.io/|
+ocrmypdf|ocrmypdf|Bureautique|1|documents pdf scanner lecture livre||+ocrmypdf||https://ocrmypdf.readthedocs.io/en/latest/|ocrmypdf
+ghostscript|ghostscript|Bureautique|1|documents pdf scanner lecture livre||+ghostscript||https://www.ghostscript.com/|ghostscript
+mupdf-tools|mupdf-tools|Bureautique|1|documents pdf scanner lecture livre||+mupdf-tools||https://mupdf.com/|mupdf-tools
+pdftk-java|pdftk-java|Bureautique|1|documents pdf scanner lecture livre||+pdftk-java||https://gitlab.com/pdftk-java/pdftk|pdftk-java
+typst|typst|Bureautique|1|documents pdf scanner lecture livre||+typst||https://typst.app/|
+texlab|texlab|Bureautique|1|documents pdf scanner lecture livre||+texlab||https://github.com/latex-lsp/texlab/|
+tectonic|tectonic|Bureautique|1|documents pdf scanner lecture livre||+tectonic||https://tectonic-typesetting.github.io/|
+djvulibre|djvulibre|Bureautique|1|documents pdf scanner lecture livre||+djvulibre||https://djvu.sourceforge.net/|djvulibre-bin
+buckets|Buckets|Bureautique|0|comptabilite finance budget|OnePartRain.Buckets|buckets|com.budgetwithbuckets.Buckets|https://www.budgetwithbuckets.com/|
+gnucash|GnuCash|Bureautique|1|comptabilite finance budget|GnuCash.GnuCash|gnucash|org.gnucash.GnuCash|https://www.gnucash.org/|gnucash
+portfolioperformance|Portfolio Performance|Bureautique|0|comptabilite finance budget|buchen.portfolio|portfolioperformance|info.portfolio_performance.PortfolioPerformance|https://www.portfolio-performance.info/en/|
+mmex|Money Manager Ex|Bureautique|0|comptabilite finance budget|moneymanagerex.moneymanagerex|mmex||https://moneymanagerex.org/|
+ledger|ledger|Bureautique|1|comptabilite finance budget||+ledger||https://ledger-cli.org/|ledger
+hledger|hledger|Bureautique|1|comptabilite finance budget||+hledger||https://hledger.org/|hledger
+anki|Anki|Éducation|1|sciences astronomie math cartographie|Anki.Anki|anki|net.ankiweb.Anki|https://apps.ankiweb.net/|
+geoda|GeoDa|Éducation|0|sciences astronomie math cartographie|GeoDa.GeoDa|geoda||https://geodacenter.github.io/|
+josm|JOSM|Éducation|1|sciences astronomie math cartographie|OpenStreetMap.Josm|josm|org.openstreetmap.josm|https://josm.openstreetmap.de/|josm
+openchrom|OpenChrom|Éducation|0|sciences astronomie math cartographie|Lablicate.OpenChrom|openchrom|com.lablicate.OpenChrom|https://www.openchrom.net/|
+opencpn|OpenCPN|Éducation|1|sciences astronomie math cartographie|OpenCPN.OpenCPN|opencpn|org.opencpn.OpenCPN|https://www.opencpn.org/|opencpn
+praat|Praat|Éducation|1|sciences astronomie math cartographie|UniversityOfAmsterdam.praat|praat|org.praat.Praat|https://praat.org/|praat
+qgis|QGIS|Éducation|1|sciences astronomie math cartographie|OSGeo.QGIS|qgis|org.qgis.qgis|https://www.qgis.org/|qgis
+scidavis|SciDAVis|Éducation|1|sciences astronomie math cartographie|HighPerformanceCoders.SciDAVis|scidavis|net.sourceforge.scidavis|https://scidavis.sourceforge.net/|
+scilab|Scilab|Éducation|1|sciences astronomie math cartographie|Scilab.Scilab|scilab|org.scilab.Scilab|https://www.scilab.org/|scilab
+speedcrunch|SpeedCrunch|Éducation|1|sciences astronomie math cartographie|SpeedCrunch.SpeedCrunch|speedcrunch|org.speedcrunch.SpeedCrunch|https://speedcrunch.org/|
+stellarium|Stellarium|Éducation|1|sciences astronomie math cartographie|Stellarium.Stellarium|stellarium|org.stellarium.Stellarium|https://stellarium.org/|stellarium
+avogadro|Avogadro|Éducation|1|sciences astronomie math cartographie|Avogadro.Avogadro|avogadro||https://avogadro.cc/|avogadro
+celestia|Celestia|Éducation|0|sciences astronomie math cartographie|Celestia.Celestia|celestia||https://celestiaproject.space/|
+kstars|KStars|Éducation|1|sciences astronomie math cartographie||kstars|org.kde.kstars|https://kstars.kde.org/|kstars
+jamovi|jamovi|Éducation|1|sciences astronomie math cartographie||jamovi|org.jamovi.jamovi|https://www.jamovi.org/|
+jasp|JASP|Éducation|1|sciences astronomie math cartographie||jasp|org.jaspstats.JASP|https://jasp-stats.org/|
+scratch|Scratch|Éducation|0|sciences astronomie math cartographie||scratch|edu.mit.Scratch|https://scratch.mit.edu/download|
+openrocket|OpenRocket|Éducation|0|sciences astronomie math cartographie|OpenRocket.OpenRocket|openrocket||https://www.openrocket.info/|
+octave|octave|Éducation|1|sciences astronomie math cartographie||+octave||https://octave.org/index.html|octave
+gdal|gdal|Éducation|1|sciences astronomie math cartographie||+gdal||https://gdal.org/en/stable/|
+geos|geos|Éducation|1|sciences astronomie math cartographie||+geos||https://libgeos.org/|
+proj|proj|Éducation|1|sciences astronomie math cartographie||+proj||https://proj.org/|
+bc|bc|Éducation|1|sciences astronomie math cartographie||+bc||https://www.gnu.org/software/bc/|bc
+maxima|maxima|Éducation|1|sciences astronomie math cartographie||+maxima||https://maxima.sourceforge.io/|maxima
+gmt|gmt|Éducation|1|sciences astronomie math cartographie||+gmt||https://www.generic-mapping-tools.org/|gmt
+bazecor|Bazecor|Électronique|0|circuit carte radio programmation|DygmaLabs.Bazecor|bazecor|com.dygma.bazecor|https://github.com/Dygmalab/Bazecor|
+fldigi|fldigi|Électronique|1|circuit carte radio programmation|w1hkj.fldigi|fldigi|com.w1hkj.fldigi|https://www.w1hkj.org/|fldigi
+flrig|flrig|Électronique|1|circuit carte radio programmation|w1hkj.flrig|flrig|com.w1hkj.flrig|https://www.w1hkj.org/|flrig
+gqrx|Gqrx|Électronique|1|circuit carte radio programmation|gqrx-sdr.gqrx|gqrx|dk.gqrx.gqrx|https://www.gqrx.dk/|gqrx-sdr
+mqttx|MQTTX|Électronique|1|circuit carte radio programmation|EMQ.MQTTX|mqttx|com.emqx.MQTTX|https://mqttx.app/|
+serial-studio|Serial Studio|Électronique|0|circuit carte radio programmation|SerialStudio.SerialStudio|serial-studio|com.serial_studio.Serial-Studio|https://serial-studio.github.io/|
+librepcb|LibrePCB|Électronique|1|circuit carte radio programmation||librepcb|org.librepcb.LibrePCB|https://librepcb.org/|
+cubicsdr|CubicSDR|Électronique|0|circuit carte radio programmation|CubicSDR.CubicSDR|cubicsdr||https://cubicsdr.com/|
+ltspice|LTspice|Électronique|0|circuit carte radio programmation|AnalogDevices.LTspice|ltspice||https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html|
+arduino-cli|arduino-cli|Électronique|1|circuit carte radio programmation||+arduino-cli||https://arduino.github.io/arduino-cli/latest/|
+platformio|platformio|Électronique|1|circuit carte radio programmation||+platformio||https://platformio.org/|
+minicom|minicom|Électronique|1|circuit carte radio programmation||+minicom||https://packages.debian.org/sid/minicom|minicom
+picocom|picocom|Électronique|1|circuit carte radio programmation||+picocom||https://gitlab.com/wsakernel/picocom|picocom
+avrdude|avrdude|Électronique|1|circuit carte radio programmation||+avrdude||https://www.nongnu.org/avrdude/|avrdude
+dfu-util|dfu-util|Électronique|1|circuit carte radio programmation||+dfu-util||https://dfu-util.sourceforge.net/|dfu-util
+esptool|esptool|Électronique|1|circuit carte radio programmation||+esptool||https://docs.espressif.com/projects/esptool/en/latest/esp32/|esptool
+mosquitto|mosquitto|Électronique|1|circuit carte radio programmation||+mosquitto||https://mosquitto.org/|mosquitto
+sigrok-cli|sigrok-cli|Électronique|1|circuit carte radio programmation||+sigrok-cli||https://sigrok.org/|sigrok-cli
+bzflag|BZFlag|Jeux|1|jeu emulateur plateforme 3D multi-player tank|BZFlag.BZFlag|bzflag|org.bzflag.BZFlag|https://www.bzflag.org/|bzflag
+clone-hero|Clone Hero|Jeux|0|jeu emulateur plateforme|CloneHeroTeam.CloneHero|clone-hero|net.clonehero.CloneHero|https://clonehero.net/|
+cockatrice|Cockatrice|Jeux|1|jeu emulateur plateforme|Cockatrice.Cockatrice|cockatrice|io.github.Cockatrice.cockatrice|https://cockatrice.github.io/|
+curseforge|CurseForge|Jeux|0|jeu emulateur plateforme|Overwolf.CurseForge|curseforge|com.overwolf.curseforge|https://curseforge.overwolf.com/|
+dosbox|DOSBox|Jeux|1|jeu emulateur plateforme|DOSBox.DOSBox|dosbox|com.dosbox.DOSBox|https://www.dosbox.com/|dosbox
+dosbox-staging-app|DOSBox Staging|Jeux|1|jeu emulateur plateforme|DOSBoxStaging.DOSBoxStaging|dosbox-staging-app|io.github.dosbox-staging|https://github.com/dosbox-staging/dosbox-staging/|
+flightgear|FlightGear|Jeux|1|jeu emulateur plateforme|FlightGear.FlightGear|flightgear|org.flightgear.FlightGear|https://www.flightgear.org/|flightgear
+gb-studio|GB Studio|Jeux|1|jeu emulateur plateforme|chrismaltby.gb-studio|gb-studio|dev.gbstudio.gb-studio|https://www.gbstudio.dev/|
+itch|itch|Jeux|1|jeu emulateur plateforme|ItchIo.Itch|itch|io.itch.itch|https://itch.io/app|
+luanti|Luanti|Jeux|1|jeu emulateur plateforme|LuantiTeam.Luanti|luanti|org.luanti.luanti|https://www.luanti.org/|luanti
+lunar-client|Lunar Client|Jeux|0|jeu emulateur plateforme|Moonsworth.LunarClient|lunar-client|com.lunarclient.LunarClient|https://www.lunarclient.com/|
+mgba-app|mGBA|Jeux|1|jeu emulateur plateforme|JeffreyPfau.mGBA|mgba-app|io.mgba.mGBA|https://mgba.io/|
+modrinth|Modrinth App|Jeux|1|jeu emulateur plateforme|Modrinth.ModrinthApp|modrinth|com.modrinth.ModrinthApp|https://modrinth.com/|
+moonlight|Moonlight|Jeux|1|jeu emulateur plateforme|MoonlightGameStreamingProject.Moonlight|moonlight|com.moonlight_stream.Moonlight|https://moonlight-stream.org/|
+openhv|OpenHV|Jeux|1|jeu emulateur plateforme|OpenHV.OpenHV|openhv|io.github.openhv.OpenHV|https://www.openhv.net/|
+openttd|OpenTTD|Jeux|1|jeu emulateur plateforme|OpenTTD.OpenTTD|openttd|org.openttd.OpenTTD|https://www.openttd.org/|openttd
+osu|osu!|Jeux|0|jeu emulateur plateforme|ppy.osu|osu|sh.ppy.osu|https://github.com/ppy/osu/|
+parsec|Parsec|Jeux|0|jeu emulateur plateforme|Parsec.Parsec|parsec|com.parsecgaming.parsec|https://parsec.app/|
+pcsx2|PCSX2|Jeux|1|jeu emulateur plateforme|PCSX2Team.PCSX2|pcsx2|net.pcsx2.PCSX2|https://pcsx2.net/|
+ppsspp-emulator|PPSSPP|Jeux|1|jeu emulateur plateforme|PPSSPPTeam.PPSSPP|ppsspp-emulator|org.ppsspp.PPSSPP|https://www.ppsspp.org/|
+prismlauncher|Prism Launcher|Jeux|1|jeu emulateur plateforme|PrismLauncher.PrismLauncher|prismlauncher|org.prismlauncher.PrismLauncher|https://prismlauncher.org/|
+retroarch|RetroArch|Jeux|1|jeu emulateur plateforme|Libretro.RetroArch|retroarch|org.libretro.RetroArch|https://www.retroarch.com/|
+runelite|RuneLite|Jeux|1|jeu emulateur plateforme|RuneLite.RuneLite|runelite|net.runelite.RuneLite|https://runelite.net/|
+sameboy|SameBoy|Jeux|1|jeu emulateur plateforme|LIJI32.SameBoy|sameboy|io.github.sameboy.SameBoy|https://sameboy.github.io/|
+scummvm-app|ScummVM|Jeux|1|jeu emulateur plateforme|ScummVM.ScummVM|scummvm-app|org.scummvm.ScummVM|https://www.scummvm.org/|
+supertuxkart|SuperTuxKart|Jeux|1|jeu emulateur plateforme|SuperTuxKart.SuperTuxKart|supertuxkart|net.supertuxkart.SuperTuxKart|https://supertuxkart.net/Main_Page|supertuxkart
+tiled|Tiled|Jeux|1|jeu emulateur plateforme|Tiled.Tiled|tiled|org.mapeditor.Tiled|https://www.mapeditor.org/|tiled
+twine-app|Twine|Jeux|1|jeu emulateur plateforme|ChrisKlimas.Twine|twine-app|org.twinery.Twine|https://twinery.org/|
+minecraft|Minecraft|Jeux|0|jeu emulateur plateforme||minecraft|com.mojang.Minecraft|https://minecraft.net/|
+nestopia|Nestopia|Jeux|0|jeu emulateur plateforme||nestopia|ca._0ldsk00l.Nestopia|https://www.bannister.org/software/nestopia.htm|
+openra|OpenRA|Jeux|1|jeu emulateur plateforme||openra|net.openra.OpenRA|https://www.openra.net/|
+ruffle|ruffle|Jeux|0|jeu emulateur plateforme||ruffle|rs.ruffle.Ruffle|https://ruffle.rs/|
+runescape|RuneScape|Jeux|0|jeu emulateur plateforme||runescape|com.jagex.RuneScape|https://www.runescape.com/|
+shattered-pixel-dungeon|Shattered Pixel Dungeon|Jeux|0|jeu emulateur plateforme||shattered-pixel-dungeon|com.shatteredpixel.shatteredpixeldungeon|https://shatteredpixel.com/shatteredpd|
+snes9x|Snes9x|Jeux|1|jeu emulateur plateforme||snes9x|com.snes9x.Snes9x|https://www.snes9x.com/|
+gamemaker|GameMaker|Jeux|0|jeu emulateur plateforme|YoYoGames.GameMaker.Studio.2|gamemaker||https://gamemaker.io/|
+mcreator|MCreator|Jeux|0|jeu emulateur plateforme|MCreator.MCreator|mcreator||https://mcreator.net/|
+robloxstudio|Roblox Studio|Jeux|0|jeu emulateur plateforme|Roblox.RobloxStudio|robloxstudio||https://create.roblox.com/|
+0-ad|0 A.D.|Jeux|0|jeu emulateur plateforme|WildfireGames.0AD|0-ad||https://play0ad.com/|0ad
+dolphin|Dolphin|Jeux|0|jeu emulateur plateforme||dolphin|org.kde.dolphin|https://dolphin-emu.org/|
+nethack|nethack|Jeux|1|jeu emulateur plateforme||+nethack||https://www.nethack.org/|nethack-console
+angband|angband|Jeux|1|jeu emulateur plateforme||+angband||https://rephial.org/|angband
+moon-buggy|moon-buggy|Jeux|1|jeu emulateur plateforme||+moon-buggy||https://www.seehuhn.de/programs/moon-buggy|moon-buggy
+1password|1Password|Cybersécurité|0|confidentialite chiffrement mots de passe|AgileBits.1Password|1password||https://1password.com/|
+adguard|AdGuard|Cybersécurité|0|confidentialite chiffrement mots de passe|AdGuard.AdGuard|adguard||https://adguard.com/|
+dangerzone|Dangerzone|Cybersécurité|0|confidentialite chiffrement mots de passe|FreedomofthePressFoundation.Dangerzone|dangerzone||https://dangerzone.rocks/|
+enpass|Enpass|Cybersécurité|0|confidentialite chiffrement mots de passe|Sinew.Enpass|enpass|io.enpass.Enpass|https://www.enpass.io/|
+gpgfrontend|GpgFrontend|Cybersécurité|1|confidentialite chiffrement mots de passe|Saturneric.GpgFrontend|gpgfrontend|com.bktus.gpgfrontend|https://gpgfrontend.bktus.com/|
+keyguard|Keyguard|Cybersécurité|0|confidentialite chiffrement mots de passe|ArtemChepurnyi.Keyguard|keyguard|com.artemchep.keyguard|https://github.com/AChep/keyguard-app|
+keystore-explorer|KeyStore Explorer|Cybersécurité|1|confidentialite chiffrement mots de passe|KaiKramer.KeyStoreExplorer|keystore-explorer|org.keystore_explorer.KeyStoreExplorer|https://keystore-explorer.org/|
+lastpass|LastPass|Cybersécurité|0|confidentialite chiffrement mots de passe|LastPass.LastPass|lastpass||https://www.lastpass.com/|
+nordpass|NordPass|Cybersécurité|0|confidentialite chiffrement mots de passe|NordSecurity.NordPass|nordpass||https://nordpass.com/|
+roboform|RoboForm|Cybersécurité|0|confidentialite chiffrement mots de passe|SiberSystems.RoboForm|roboform||https://www.roboform.com/|
+age|age|Cybersécurité|1|confidentialite chiffrement mots de passe||+age||https://github.com/FiloSottile/age|age
+gnupg|gnupg|Cybersécurité|1|confidentialite chiffrement mots de passe||+gnupg||https://gnupg.org/|gnupg
+pinentry|pinentry|Cybersécurité|1|confidentialite chiffrement mots de passe||+pinentry||https://www.gnupg.org/related_software/pinentry/|
+pinentry-mac|pinentry-mac|Cybersécurité|1|confidentialite chiffrement mots de passe||+pinentry-mac||https://github.com/GPGTools/pinentry|
+pass|pass|Cybersécurité|1|confidentialite chiffrement mots de passe||+pass||https://www.passwordstore.org/|pass
+sops|sops|Cybersécurité|1|confidentialite chiffrement mots de passe||+sops||https://getsops.io/|
+openssl-3|openssl@3|Cybersécurité|1|confidentialite chiffrement mots de passe||+openssl@3||https://openssl-library.org|openssl
+libressl|libressl|Cybersécurité|0|confidentialite chiffrement mots de passe||+libressl||https://www.libressl.org/|
+mkcert|mkcert|Cybersécurité|1|confidentialite chiffrement mots de passe||+mkcert||https://github.com/FiloSottile/mkcert|mkcert
+minisign|minisign|Cybersécurité|1|confidentialite chiffrement mots de passe||+minisign||https://jedisct1.github.io/minisign/|
+gopass|gopass|Cybersécurité|1|confidentialite chiffrement mots de passe||+gopass||https://www.gopass.pw/|
+pwgen|pwgen|Cybersécurité|1|confidentialite chiffrement mots de passe||+pwgen||https://pwgen.sourceforge.net/|pwgen
+cosign|cosign|Cybersécurité|1|confidentialite chiffrement mots de passe||+cosign||https://github.com/sigstore/cosign|
+lynis|lynis|Cybersécurité|1|confidentialite chiffrement mots de passe||+lynis||https://cisofy.com/lynis/|lynis
+clamav|clamav|Cybersécurité|1|confidentialite chiffrement mots de passe||+clamav||https://www.clamav.net/|clamav
+shellharden|shellharden|Cybersécurité|1|confidentialite chiffrement mots de passe||+shellharden||https://github.com/anordal/shellharden|
+anydesk|AnyDesk|Réseau|0|connexion vpn bureau distant|AnyDesk.AnyDesk|anydesk|com.anydesk.Anydesk|https://anydesk.com/|
+hoptodesk|HopToDesk|Réseau|1|connexion vpn bureau distant|HopToDesk.HopToDesk|hoptodesk|com.hoptodesk.HopToDesk|https://www.hoptodesk.com/|
+outline-manager|Outline Manager|Réseau|0|connexion vpn bureau distant|Jigsaw.OutlineManager|outline-manager|org.getoutline.OutlineManager|https://getoutline.org/|
+surfshark|Surfshark|Réseau|0|connexion vpn bureau distant|Surfshark.Surfshark|surfshark|com.surfshark.Surfshark|https://surfshark.com/|
+termius|Termius|Réseau|0|connexion vpn bureau distant|Termius.Termius|termius|com.termius.Termius|https://www.termius.com/|
+amneziavpn|Amnezia VPN|Réseau|0|connexion vpn bureau distant|AmneziaVPN.AmneziaVPN|amneziavpn||https://amnezia.org/|
+expressvpn|ExpressVPN|Réseau|0|connexion vpn bureau distant|ExpressVPN.ExpressVPN|expressvpn||https://www.expressvpn.works/|
+nordvpn|NordVPN|Réseau|0|connexion vpn bureau distant|NordSecurity.NordVPN|nordvpn||https://nordvpn.com/|
+nomachine|NoMachine|Réseau|0|connexion vpn bureau distant|NoMachine.NoMachine|nomachine||https://www.nomachine.com/|
+tunnelblick|Tunnelblick|Réseau|0|connexion vpn bureau distant||tunnelblick||https://www.tunnelblick.net/|
+teamviewer|TeamViewer|Réseau|0|connexion vpn bureau distant|TeamViewer.TeamViewer|teamviewer||https://www.teamviewer.com/|
+mullvad-vpn|Mullvad VPN|Réseau|0|connexion vpn bureau distant||mullvad-vpn||https://mullvad.net/|
+iperf3|iperf3|Réseau|1|connexion vpn bureau distant||+iperf3||https://github.com/esnet/iperf|iperf3
+mtr|mtr|Réseau|1|connexion vpn bureau distant 'traceroute' and||+mtr||https://www.bitwizard.nl/mtr/|mtr
+mosh|mosh|Réseau|1|connexion vpn bureau distant||+mosh||https://mosh.org|mosh
+openvpn|openvpn|Réseau|1|connexion vpn bureau distant||+openvpn||https://openvpn.net/community/|openvpn
+wireguard-tools|wireguard-tools|Réseau|1|connexion vpn bureau distant||+wireguard-tools||https://www.wireguard.com/|wireguard-tools
+openssh|openssh|Réseau|0|connexion vpn bureau distant||+openssh||https://www.openssh.com/|openssh-client
+autossh|autossh|Réseau|1|connexion vpn bureau distant||+autossh||https://www.harding.motd.ca/autossh/|autossh
+doggo|doggo|Réseau|1|connexion vpn bureau distant||+doggo||https://doggo.mrkaran.dev/|
+bind|bind|Réseau|1|connexion vpn bureau distant||+bind||https://www.isc.org/bind/|bind9-utils
+unbound|unbound|Réseau|1|connexion vpn bureau distant||+unbound||https://www.unbound.net|unbound
+bandwhich|bandwhich|Réseau|1|connexion vpn bureau distant||+bandwhich||https://github.com/imsnif/bandwhich|
+nload|nload|Réseau|1|connexion vpn bureau distant||+nload||https://www.roland-riegel.de/nload/|nload
+iftop|iftop|Réseau|1|connexion vpn bureau distant||+iftop||https://pdw.ex-parrot.com/iftop/|iftop
+vnstat|vnstat|Réseau|1|connexion vpn bureau distant||+vnstat||https://humdi.net/vnstat/|vnstat
+rsync|rsync|Réseau|1|connexion vpn bureau distant||+rsync||https://rsync.samba.org/|rsync
+biglybt|biglybt|Transfert|1|fichiers partage cloud sauvegarde|BiglySoftware.BiglyBT|biglybt|com.biglybt.BiglyBT|https://www.biglybt.com/|
+kopiaui|KopiaUI|Transfert|1|fichiers partage cloud sauvegarde|Kopia.KopiaUI|kopiaui|io.kopia.KopiaUI|https://kopia.io/|
+motrix|Motrix|Transfert|1|fichiers partage cloud sauvegarde|agalwood.Motrix|motrix|net.agalwood.Motrix|https://motrix.app/|
+onionshare|OnionShare|Transfert|1|fichiers partage cloud sauvegarde|OnionShare.OnionShare|onionshare|org.onionshare.OnionShare|https://onionshare.org/|
+rclone-ui|Rclone UI|Transfert|0|fichiers partage cloud sauvegarde|RcloneUI.RcloneUI|rclone-ui|com.rcloneui.RcloneUI|https://github.com/rclone/rclone-ui|
+sabnzbd|SABnzbd|Transfert|0|fichiers partage cloud sauvegarde|SABnzbdTeam.SABnzbd|sabnzbd|org.sabnzbd.sabnzbd|https://sabnzbd.org/|
+synology-drive|Synology Drive|Transfert|0|fichiers partage cloud sauvegarde||synology-drive|com.synology.SynologyDrive|https://www.synology.com/|
+vorta|Vorta|Transfert|1|fichiers partage cloud sauvegarde||vorta|com.borgbase.Vorta|https://github.com/borgbase/vorta|
+cyberduck|Cyberduck|Transfert|1|fichiers partage cloud sauvegarde|Iterate.Cyberduck|cyberduck||https://cyberduck.io/|
+dropbox|Dropbox|Transfert|0|fichiers partage cloud sauvegarde|Dropbox.Dropbox|dropbox||https://www.dropbox.com/|
+ente|Ente|Transfert|0|fichiers partage cloud sauvegarde|ente-io.photos-desktop|ente||https://ente.io/|
+megasync|MEGAsync|Transfert|0|fichiers partage cloud sauvegarde|Mega.MEGASync|megasync||https://mega.nz/sync|
+owncloud|ownCloud|Transfert|0|fichiers partage cloud sauvegarde|ownCloud.ownCloudDesktop|owncloud||https://owncloud.com/|
+seadrive|Seadrive|Transfert|0|fichiers partage cloud sauvegarde|Seafile.Seadrive|seadrive||https://www.seafile.com/en/home/|
+landrop|LANDrop|Transfert|0|fichiers partage cloud sauvegarde|SkyArc.LANDrop|landrop||https://landrop.app/|
+transmission|Transmission|Transfert|1|fichiers partage cloud sauvegarde|Transmission.Transmission|transmission|com.transmissionbt.Transmission|https://transmissionbt.com/|transmission-gtk
+google-drive|Google Drive|Transfert|0|fichiers partage cloud sauvegarde|Google.GoogleDrive|google-drive||https://www.google.com/drive/|
+onedrive|OneDrive|Transfert|0|fichiers partage cloud sauvegarde||onedrive||https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage|
+backblaze|Backblaze|Transfert|0|fichiers partage cloud sauvegarde||backblaze||https://backblaze.com/|
+rclone|rclone|Transfert|1|fichiers partage cloud sauvegarde||+rclone||https://rclone.org/|rclone
+restic|restic|Transfert|1|fichiers partage cloud sauvegarde||+restic||https://restic.net/|restic
+borgbackup|borgbackup|Transfert|1|fichiers partage cloud sauvegarde||+borgbackup||https://www.borgbackup.org/|borgbackup
+aria2|aria2|Transfert|1|fichiers partage cloud sauvegarde||+aria2||https://aria2.github.io/|aria2
+magic-wormhole|magic-wormhole|Transfert|1|fichiers partage cloud sauvegarde||+magic-wormhole||https://magic-wormhole.readthedocs.io/en/latest/|magic-wormhole
+bfg|bfg|Transfert|1|fichiers partage cloud sauvegarde||+bfg||https://rtyley.github.io/bfg-repo-cleaner/|
+wget2|wget2|Transfert|1|fichiers partage cloud sauvegarde||+wget2||https://gitlab.com/gnuwget/wget2|
+croc|croc|Transfert|1|fichiers partage cloud sauvegarde||+croc||https://github.com/schollz/croc|
+unison|unison|Transfert|1|fichiers partage cloud sauvegarde||+unison||https://www.cis.upenn.edu/~bcpierce/unison/|unison
+lftp|lftp|Transfert|1|fichiers partage cloud sauvegarde||+lftp||https://lftp.yar.ru/|lftp
+lrzsz|lrzsz|Transfert|1|fichiers partage cloud sauvegarde||+lrzsz||https://www.ohse.de/uwe/software/lrzsz.html|lrzsz
+the-unarchiver|The Unarchiver|Archives|0|zip compression decompression||the-unarchiver||https://theunarchiver.com/|
+betterzip|BetterZip|Archives|0|zip compression decompression||betterzip||https://macitbetter.com/|
+maczip|MacZip|Archives|0|zip compression decompression||maczip||https://ezip.awehunt.com/|
+unar|unar|Archives|1|zip compression decompression||+unar||https://theunarchiver.com/command-line|unar
+xz|xz|Archives|1|zip compression decompression||+xz||https://tukaani.org/xz/|xz-utils
+bzip2|bzip2|Archives|0|zip compression decompression||+bzip2||https://sourceware.org/bzip2/|bzip2
+zstd|zstd|Archives|1|zip compression decompression||+zstd||https://meta.github.io/zstd/|zstd
+brotli|brotli|Archives|1|zip compression decompression||+brotli||https://github.com/google/brotli|brotli
+gzip|gzip|Archives|1|zip compression decompression||+gzip||https://www.gnu.org/software/gzip/|gzip
+pigz|pigz|Archives|1|zip compression decompression||+pigz||https://zlib.net/pigz/|pigz
+lz4|lz4|Archives|1|zip compression decompression||+lz4||https://lz4.github.io/lz4/|lz4
+unzip|unzip|Archives|0|zip compression decompression||+unzip||https://infozip.sourceforge.net/UnZip.html|unzip
+zip|zip|Archives|0|zip compression decompression||+zip||https://infozip.sourceforge.net/Zip.html|zip
+libarchive|libarchive|Archives|1|zip compression decompression||+libarchive||https://www.libarchive.org|libarchive-tools
+zlib|zlib|Archives|1|zip compression decompression||+zlib||https://zlib.net/|
+lzop|lzop|Archives|1|zip compression decompression||+lzop||https://www.lzop.org/|lzop
+atool|atool|Archives|1|zip compression decompression||+atool||https://savannah.nongnu.org/projects/atool/|atool
+lzip|lzip|Archives|1|zip compression decompression||+lzip||https://www.nongnu.org/lzip/|lzip
+cherry-studio|Cherry Studio|IA|0|assistant intelligence artificielle modeles|kangfenmao.CherryStudio|cherry-studio|com.cherry_ai.CherryStudio|https://www.cherry-ai.com/|
+gpt4all|GPT4All|IA|1|assistant intelligence artificielle modeles|nomic.gpt4all|gpt4all|io.gpt4all.gpt4all|https://www.nomic.ai/gpt4all/|
+open-webui|Open WebUI|IA|0|assistant intelligence artificielle modeles|OpenWebUI.OpenWebUI|open-webui|com.openwebui.open-webui|https://openwebui.com/|
+opencode-desktop|OpenCode|IA|0|assistant intelligence artificielle modeles|Anomaly.OpenCode.Desktop|opencode-desktop|ai.opencode.opencode|https://opencode.ai/|
+5ire|5ire|IA|0|assistant intelligence artificielle modeles|Ironben.5ire|5ire||https://5ire.app/|
+aionui|AionUi|IA|0|assistant intelligence artificielle modeles|iOfficeAI.AionUi|aionui||https://www.aionui.com/|
+chatbox|Chatbox|IA|0|assistant intelligence artificielle modeles|Bin-Huang.Chatbox|chatbox||https://chatboxai.app/en|
+deepchat|DeepChat|IA|0|assistant intelligence artificielle modeles|ThinkInAIXYZ.DeepChat|deepchat||https://deepchat.thinkinai.xyz/|
+kimi|kimi|IA|0|assistant intelligence artificielle modeles||kimi||https://www.moonshot.ai/|
+lobehub|LobeHub|IA|0|assistant intelligence artificielle modeles|LobeHub.LobeHub|lobehub||https://github.com/lobehub/lobe-chat|
+netron|Netron|IA|0|assistant intelligence artificielle modeles|LutzRoeder.Netron|netron||https://github.com/lutzroeder/netron|
+poe|Poe|IA|0|assistant intelligence artificielle modeles|Quora.Poe|poe||https://poe.com/|
+llama-cpp|llama.cpp|IA|1|assistant intelligence artificielle modeles||+llama.cpp||https://llama.app|
+aider|aider|IA|1|assistant intelligence artificielle modeles||+aider||https://aider.chat/|
+goose|goose|IA|1|assistant intelligence artificielle modeles||+goose||https://pressly.github.io/goose/|
+gptme|gptme|IA|1|assistant intelligence artificielle modeles||+gptme||https://gptme.org/docs/|
+fabric-ai|fabric-ai|IA|1|assistant intelligence artificielle modeles||+fabric-ai||https://github.com/danielmiessler/fabric|
+contour|Contour|Terminal|0|shell cli outils console|contour-terminal.Contour|contour|org.contourterminal.Contour|https://github.com/contour-terminal/contour/|
+rio|Rio|Terminal|1|shell cli outils console|raphamorim.rio|rio|com.rioterm.Rio|https://github.com/raphamorim/rio/|
+electerm|electerm|Terminal|0|shell cli outils console|electerm.electerm|electerm||https://electerm.org/|
+ghostty|Ghostty|Terminal|1|shell cli outils console||ghostty||https://ghostty.org/|
+iterm2|iTerm2|Terminal|1|shell cli outils console||iterm2||https://iterm2.com/|
+kitty|kitty|Terminal|1|shell cli outils console||kitty||https://github.com/kovidgoyal/kitty|kitty
+warp|Warp|Terminal|0|shell cli outils console|Warp.Warp|warp||https://www.warp.dev/terminal|
+tabby|Tabby|Terminal|1|shell cli outils console||tabby||https://eugeny.github.io/tabby/|
+bottom|bottom|Terminal|1|shell cli outils console||+bottom||https://clementtsang.github.io/bottom/|
+btop|btop|Terminal|1|shell cli outils console||+btop||https://github.com/aristocratos/btop|btop
+duf|duf|Terminal|1|shell cli outils console||+duf||https://github.com/muesli/duf|duf
+eza|eza|Terminal|0|shell cli outils console||+eza||https://eza.rocks|eza
+fastfetch|fastfetch|Terminal|1|shell cli outils console||+fastfetch||https://github.com/fastfetch-cli/fastfetch|fastfetch
+gdu|gdu|Terminal|1|shell cli outils console||+gdu||https://github.com/dundee/gdu|gdu
+htop|htop|Terminal|1|shell cli outils console||+htop||https://htop.dev/|htop
+ncdu|ncdu|Terminal|1|shell cli outils console||+ncdu||https://dev.yorhel.nl/ncdu|ncdu
+micro|micro|Terminal|1|shell cli outils console||+micro||https://github.com/micro-editor/micro|micro
+zoxide|zoxide|Terminal|1|shell cli outils console||+zoxide||https://github.com/ajeetdsouza/zoxide|zoxide
+fish|fish|Terminal|1|shell cli outils console||+fish||https://fishshell.com|fish
+bash|bash|Terminal|1|shell cli outils console||+bash||https://www.gnu.org/software/bash/|bash
+zsh|zsh|Terminal|1|shell cli outils console||+zsh||https://www.zsh.org/|zsh
+powershell|powershell|Terminal|1|shell cli outils console||+powershell||https://github.com/PowerShell/PowerShell|
+nushell|nushell|Terminal|1|shell cli outils console||+nushell||https://www.nushell.sh|
+starship|starship|Terminal|1|shell cli outils console||+starship||https://starship.rs/|
+oh-my-posh|oh-my-posh|Terminal|1|shell cli outils console||+oh-my-posh||https://ohmyposh.dev|
+tmux|tmux|Terminal|1|shell cli outils console||+tmux||https://tmux.github.io/|tmux
+zellij|zellij|Terminal|1|shell cli outils console||+zellij||https://zellij.dev|
+screen|screen|Terminal|1|shell cli outils console||+screen||https://www.gnu.org/software/screen/|screen
+fzf|fzf|Terminal|1|shell cli outils console||+fzf||https://junegunn.github.io/fzf/|fzf
+tealdeer|tealdeer|Terminal|1|shell cli outils console||+tealdeer||https://tealdeer-rs.github.io/tealdeer/|
+tree|tree|Terminal|1|shell cli outils console||+tree||https://oldmanprogrammer.net/source.php?dir=projects/tree|tree
+broot|broot|Terminal|1|shell cli outils console||+broot||https://dystroy.org/broot/|broot
+yazi|yazi|Terminal|1|shell cli outils console||+yazi||https://yazi-rs.github.io|
+ranger|ranger|Terminal|1|shell cli outils console||+ranger||https://ranger.github.io|ranger
+lf|lf|Terminal|1|shell cli outils console||+lf||https://godoc.org/github.com/gokcehan/lf|lf
+nnn|nnn|Terminal|1|shell cli outils console||+nnn||https://github.com/jarun/nnn|nnn
+vim|vim|Terminal|0|shell cli outils console||+vim||https://www.vim.org/|vim
+emacs|emacs|Terminal|1|shell cli outils console||+emacs||https://www.gnu.org/software/emacs/|emacs
+nano|nano|Terminal|1|shell cli outils console||+nano||https://www.nano-editor.org/|nano
+helix|helix|Terminal|1|shell cli outils console||+helix||https://helix-editor.com|
+kakoune|kakoune|Terminal|1|shell cli outils console||+kakoune||https://github.com/mawww/kakoune|kakoune
+xplr|xplr|Terminal|1|shell cli outils console||+xplr||https://xplr.dev|
+lsd|lsd|Terminal|1|shell cli outils console||+lsd||https://github.com/lsd-rs/lsd|
+dust|dust|Terminal|1|shell cli outils console||+dust||https://github.com/bootandy/dust|
+procs|procs|Terminal|1|shell cli outils console||+procs||https://github.com/dalance/procs|
+glances|glances|Terminal|1|shell cli outils console||+glances||https://nicolargo.github.io/glances/|glances
+hyperfine|hyperfine|Terminal|1|shell cli outils console||+hyperfine||https://github.com/sharkdp/hyperfine|hyperfine
+tokei|tokei|Terminal|1|shell cli outils console||+tokei||https://github.com/XAMPPRocky/tokei|
+cloc|cloc|Terminal|1|shell cli outils console||+cloc||https://github.com/AlDanial/cloc/|cloc
+direnv|direnv|Terminal|1|shell cli outils console||+direnv||https://direnv.net/|direnv
+just|just|Terminal|1|shell cli outils console||+just||https://just.systems|just
+watchexec|watchexec|Terminal|1|shell cli outils console||+watchexec||https://watchexec.github.io/|
+entr|entr|Terminal|1|shell cli outils console||+entr||https://eradman.com/entrproject/|entr
+coreutils|coreutils|Terminal|1|shell cli outils console||+coreutils||https://www.gnu.org/software/coreutils/|coreutils
+findutils|findutils|Terminal|1|shell cli outils console||+findutils||https://www.gnu.org/software/findutils/|findutils
+diffutils|diffutils|Terminal|1|shell cli outils console||+diffutils||https://www.gnu.org/software/diffutils/|diffutils
+gnu-sed|gnu-sed|Terminal|1|shell cli outils console||+gnu-sed||https://www.gnu.org/software/sed/|sed
+grep|grep|Terminal|1|shell cli outils console||+grep||https://www.gnu.org/software/grep/|grep
+parallel|parallel|Terminal|1|shell cli outils console||+parallel||https://savannah.gnu.org/projects/parallel/|parallel
+moreutils|moreutils|Terminal|1|shell cli outils console||+moreutils||https://joeyh.name/code/moreutils/|moreutils
+dos2unix|dos2unix|Terminal|1|shell cli outils console||+dos2unix||https://waterlander.net/dos2unix/|dos2unix
+watch|watch|Terminal|1|shell cli outils console||+watch||https://gitlab.com/procps-ng/procps|
+ack|ack|Terminal|1|shell cli outils console||+ack||https://beyondgrep.com/|ack
+the-silver-searcher|the_silver_searcher|Terminal|1|shell cli outils console||+the_silver_searcher||https://geoff.greer.fm/ag/|silversearcher-ag
+sd|sd|Terminal|1|shell cli outils console||+sd||https://github.com/chmln/sd|sd
+trash|trash|Terminal|1|shell cli outils console||+trash||https://hasseg.org/trash/|trash-cli
+fzf-tab|fzf-tab|Terminal|1|shell cli outils console||+fzf-tab||https://github.com/Aloxaf/fzf-tab|
+atuin|atuin|Terminal|1|shell cli outils console||+atuin||https://atuin.sh/|
+asciinema|asciinema|Terminal|1|shell cli outils console||+asciinema||https://asciinema.org|asciinema
+figlet|figlet|Terminal|1|shell cli outils console||+figlet||https://www.figlet.org/|figlet
+lolcat|lolcat|Terminal|1|shell cli outils console||+lolcat||https://github.com/busyloop/lolcat|lolcat
+cowsay|cowsay|Terminal|1|shell cli outils console||+cowsay||https://cowsay.diamonds|cowsay
+fortune|fortune|Terminal|1|shell cli outils console||+fortune||https://www.ibiblio.org/pub/linux/games/amusements/fortune/!INDEX.html|fortune-mod
+cmatrix|cmatrix|Terminal|1|shell cli outils console||+cmatrix||https://github.com/abishekvashok/cmatrix/|cmatrix
+sl|sl|Terminal|1|shell cli outils console||+sl||https://github.com/mtoyoda/sl|sl
+kando|Kando|Utilitaires|1|systeme fenetres clavier gestion bureau|KandoMenu.Kando|kando|menu.kando.Kando|https://kando.menu/|
+synologyassistant|Synology Assistant|Utilitaires|0|systeme fenetres clavier gestion bureau|Synology.Assistant|synologyassistant|com.synology.SynologyAssistant|https://www.synology.com/|
+caffeine|Caffeine|Utilitaires|0|systeme fenetres clavier gestion bureau||caffeine||https://intelliscapesolutions.com/apps/caffeine|
+clipaste|Clipaste|Utilitaires|0|systeme fenetres clavier gestion bureau|ntwind.Clipaste|clipaste||https://www.ntwind.com/cross-platform/clipaste.html|
+espanso|Espanso|Utilitaires|1|systeme fenetres clavier gestion bureau|Espanso.Espanso|espanso||https://espanso.org/|
+fman|fman|Utilitaires|0|systeme fenetres clavier gestion bureau|MichaelHerrmann.fman|fman||https://fman.io/|
+imazing|iMazing|Utilitaires|0|systeme fenetres clavier gestion bureau iPhone|DigiDNA.iMazing|imazing||https://imazing.com/|
+licecap|LICEcap|Utilitaires|0|systeme fenetres clavier gestion bureau|Cockos.LICEcap|licecap||https://www.cockos.com/licecap/|
+logitune|LogiTune|Utilitaires|0|systeme fenetres clavier gestion bureau|Logitech.LogiTune|logitune||https://www.logitech.com/en-us/video-collaboration/software/logi-tune-software.html|
+snipaste|Snipaste|Utilitaires|0|systeme fenetres clavier gestion bureau|liule.Snipaste|snipaste||https://www.snipaste.com/|
+raycast|Raycast|Utilitaires|0|systeme fenetres clavier gestion bureau||raycast||https://raycast.com/|
+alfred|Alfred|Utilitaires|0|systeme fenetres clavier gestion bureau||alfred||https://www.alfredapp.com/|
+macs-fan-control|Macs Fan Control|Utilitaires|0|systeme fenetres clavier gestion bureau||macs-fan-control||https://crystalidea.com/macs-fan-control|
+stats|Stats|Utilitaires|1|systeme fenetres clavier gestion bureau||stats||https://github.com/exelban/stats|
+appcleaner|FreeMacSoft AppCleaner|Utilitaires|0|systeme fenetres clavier gestion bureau||appcleaner||https://freemacsoft.net/appcleaner/|
+maccy|Maccy|Utilitaires|1|systeme fenetres clavier gestion bureau||maccy||https://maccy.app/|
+monitorcontrol|MonitorControl|Utilitaires|0|systeme fenetres clavier gestion bureau||monitorcontrol||https://github.com/MonitorControl/MonitorControl|
+betterdisplay|BetterDisplay|Utilitaires|0|systeme fenetres clavier gestion bureau||betterdisplay||https://betterdisplay.pro/|
+keepingyouawake|KeepingYouAwake|Utilitaires|0|systeme fenetres clavier gestion bureau||keepingyouawake||https://keepingyouawake.app/|
+tiles|Sempliva Tiles|Utilitaires|0|systeme fenetres clavier gestion bureau||tiles||https://www.sempliva.com/tiles/|
+lunar|Lunar|Utilitaires|0|systeme fenetres clavier gestion bureau||lunar||https://lunar.fyi/|
+karabiner-elements|Karabiner Elements|Utilitaires|0|systeme fenetres clavier gestion bureau||karabiner-elements||https://karabiner-elements.pqrs.org/|
+jordanbaird-ice|Ice|Utilitaires|0|systeme fenetres clavier gestion bureau||jordanbaird-ice||https://icemenubar.app/|
+hiddenbar|Hidden Bar|Utilitaires|0|systeme fenetres clavier gestion bureau||hiddenbar||https://github.com/consolelabs/hidden/|
+smartmontools|smartmontools|Utilitaires|1|systeme fenetres clavier gestion bureau||+smartmontools||https://www.smartmontools.org/|smartmontools
+lnav|lnav|Utilitaires|1|systeme fenetres clavier gestion bureau||+lnav||https://lnav.org/|lnav
+multitail|multitail|Utilitaires|1|systeme fenetres clavier gestion bureau||+multitail||https://vanheusden.com/multitail/|multitail
+duti|duti|Utilitaires|0|systeme fenetres clavier gestion bureau||+duti||https://github.com/moretension/duti/|
+mas|mas|Utilitaires|1|systeme fenetres clavier gestion bureau||+mas||https://github.com/mas-cli/mas|

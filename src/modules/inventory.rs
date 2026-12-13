@@ -19,7 +19,11 @@ pub fn inspect(host: &Host) -> Receiver<BTreeSet<String>> {
         }
     };
     match host.platform {
-        Platform::Windows => add("winget", &["list", "--disable-interactivity"], 0),
+        Platform::Windows => add(
+            "winget",
+            &["list", "--source", "winget", "--disable-interactivity"],
+            0,
+        ),
         Platform::MacOS => {
             add("brew", &["list", "--cask", "-1"], 1);
             add("brew", &["list", "--formula", "-1"], 2);
@@ -27,6 +31,7 @@ pub fn inspect(host: &Host) -> Receiver<BTreeSet<String>> {
         _ => {
             add("flatpak", &["list", "--app", "--columns=application"], 3);
             add("pacman", &["-Qq"], 4);
+            add("rpm", &["-qa", "--qf", "%{NAME}\n"], 4);
             add(
                 "dpkg-query",
                 &["-W", "-f=${db:Status-Abbrev} ${Package}\\n"],

@@ -454,7 +454,9 @@ fn set_value(table: &mut dyn toml_edit::TableLike, key: &str, mut value: toml_ed
     }
 }
 
-fn edit_config(edit: impl FnOnce(&mut toml_edit::DocumentMut) -> Result<()>) -> Result<()> {
+pub(crate) fn edit_config(
+    edit: impl FnOnce(&mut toml_edit::DocumentMut) -> Result<()>,
+) -> Result<()> {
     let path = path()?;
     let directory = path
         .parent()

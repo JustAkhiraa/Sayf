@@ -6,7 +6,7 @@ mod terminal;
 mod ui;
 mod vf;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum, error::ErrorKind};
 use std::{
     io::{self, IsTerminal, Write},
@@ -51,6 +51,25 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Consulter les dernières opérations sans données privées
+    #[command(visible_alias = "history")]
+    H {
+        #[arg(long,default_value_t=20,value_parser=clap::value_parser!(u16).range(1..=200))]
+        limit: u16,
+    },
+    /// Sauvegarder les réglages visuels dans un nouveau fichier
+    Backup { fichier: PathBuf },
+    /// Prévisualiser un profil visuel, puis le restaurer avec --apply
+    Restore {
+        fichier: PathBuf,
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Revenir à la génération précédente du profil Nix
+    Undo {
+        #[arg(long)]
+        apply: bool,
+    },
     /// Ouvrir le menu linéaire en texte simple
     Simple,
     /// Modifier un fichier texte UTF-8 dans le terminal
@@ -66,6 +85,8 @@ enum Action {
     Z {
         #[arg(long, conflicts_with = "query")]
         add: Option<PathBuf>,
+        #[arg(long,conflicts_with_all=["add","query"])]
+        init: Option<String>,
         query: Vec<String>,
     },
     /// Afficher les commandes et simuler le plan APT avec les index actuels
@@ -342,6 +363,26 @@ fn exit_help(error: clap::Error, args: &[std::ffi::OsString]) -> ! {
 }
 
 fn run(cli: Cli) -> Result<()> {
+    use modules::history::{Kind, Session};
+    let op = match &cli.command {
+        Some(Action::U { dry_run: false, .. }) => Some(Kind::Update),
+        Some(Action::I {
+            paquets,
+            dry_run: false,
+            ..
+        }) if !paquets.is_empty() => Some(Kind::Install),
+        Some(Action::Rm { dry_run: false, .. }) => Some(Kind::Remove),
+        Some(Action::Undo { apply: true }) => Some(Kind::Rollback),
+        _ => None,
+    };
+    let session = op.and_then(Session::begin);
+    let status = dispatch(cli);
+    if let Some(record) = session {
+        record.finish(status.is_ok());
+    }
+    status
+}
+fn dispatch(cli: Cli) -> Result<()> {
     if let Some(Action::SelfUpdate { background }) = cli.command {
         return modules::self_update::update(background);
     }
@@ -368,7 +409,12 @@ fn run(cli: Cli) -> Result<()> {
             && !matches!(
                 &cli.command,
                 Some(
-                    Action::Theme { .. }
+                    Action::H { .. }
+                        | Action::Backup { .. }
+                        | Action::Restore { .. }
+                        | Action::Undo { .. }
+                        | Action::Z { .. }
+                        | Action::Theme { .. }
                         | Action::Lang { .. }
                         | Action::Info
                         | Action::Plan
@@ -449,8 +495,47 @@ fn run(cli: Cli) -> Result<()> {
             ensure!(modules.files, "Module files désactivé");
             ui::edit::run(fichier, None, &config).map(|_| ())
         }
-        Some(Action::Z { add, query }) => {
+        Some(Action::H { limit }) => {
+            let lines = modules::history::lines(limit.into())?;
+            if lines.is_empty() {
+                println!("Aucune opération enregistrée");
+            }
+            for line in lines {
+                println!("{line}");
+            }
+            Ok(())
+        }
+        Some(Action::Backup { fichier }) => modules::profile::save(&config, &fichier),
+        Some(Action::Restore { fichier, apply }) => modules::profile::restore(&fichier, apply),
+        Some(Action::Undo { apply }) => {
+            ensure!(modules.pkg, "Module paquets désactivé");
+            let host = os::Host::detect()?;
+            ensure!(
+                host.platform == os::Platform::NixOS && config.packages.nix_flake.is_none(),
+                "Retour automatique disponible pour un profil utilisateur Nix uniquement. Consultez sf h pour le bilan."
+            );
+            let nix = host.tool("nix").context("Nix introuvable")?;
+            println!("Profil Nix de l’utilisateur · nix profile rollback");
+            if apply {
+                ensure!(
+                    std::process::Command::new(nix)
+                        .args(["profile", "rollback"])
+                        .status()?
+                        .success(),
+                    "Retour Nix interrompu"
+                );
+            } else {
+                println!(
+                    "Vérifiez la génération avec nix profile history, puis utilisez sf undo --apply"
+                );
+            }
+            Ok(())
+        }
+        Some(Action::Z { add, query, init }) => {
             ensure!(modules.files, "Module files désactivé");
+            if let Some(shell) = init {
+                return modules::jump::init(&shell);
+            }
             modules::jump::run(add, query)
         }
         Some(Action::Du { chemin, once }) => {

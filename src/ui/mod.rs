@@ -196,6 +196,7 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                     PlanOption,
                     report::{Report, advice},
                 };
+                let history = crate::modules::history::Session::begin(plan.operation());
                 let start = std::time::Instant::now();
                 let mut session = Report {
                     total: plan.step_count(),
@@ -242,6 +243,9 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                     session.done.max(completed) + usize::from(matches!(refresh, Ok(true)));
                 session.total += usize::from(plan.refresh_sayf);
                 let result = result.and(refresh.map(|_| ()));
+                if let Some(record) = history {
+                    record.finish(result.is_ok());
+                }
                 session.seconds = start.elapsed().as_secs();
                 match result {
                     Ok(()) => {

@@ -19,6 +19,7 @@ pub struct App {
     windows: &'static str,
     mac: &'static str,
     linux: &'static str,
+    debian: &'static str,
     pub site: &'static str,
 }
 
@@ -44,7 +45,18 @@ pub static APPS: LazyLock<Vec<App>> = LazyLock::new(|| {
         .filter(|l| !l.starts_with('#'))
         .filter_map(|line| {
             let fields: Vec<_> = line.split('|').collect();
-            let &[id, name, category, license, tags, windows, mac, linux, site] = fields.as_slice()
+            let &[
+                id,
+                name,
+                category,
+                license,
+                tags,
+                windows,
+                mac,
+                linux,
+                site,
+                debian,
+            ] = fields.as_slice()
             else {
                 return None;
             };
@@ -58,6 +70,7 @@ pub static APPS: LazyLock<Vec<App>> = LazyLock::new(|| {
                 windows,
                 mac,
                 linux,
+                debian,
                 site,
                 tags,
                 keywords: normalize(&format!("{name} {id} {category} {tags} {license}")),
@@ -75,7 +88,29 @@ pub enum Source {
     Native(&'static str),
 }
 
+pub fn lookup(id: &str) -> Option<&'static App> {
+    static INDEX: LazyLock<std::collections::BTreeMap<&str, &App>> =
+        LazyLock::new(|| APPS.iter().map(|a| (a.id, a)).collect());
+    INDEX.get(id).copied()
+}
 impl App {
+    pub fn compatible_systems(&self) -> String {
+        let mut v = vec![];
+        if !self.windows.is_empty() {
+            v.push("Windows");
+        }
+        if !self.mac.is_empty() {
+            v.push("macOS");
+        }
+        if !self.linux.is_empty() {
+            v.push("Flatpak");
+        }
+        if !self.debian.is_empty() {
+            v.push("Debian");
+        }
+        v.join(" · ")
+    }
+
     pub fn matches(&self, query: &str) -> bool {
         query
             .split_whitespace()
@@ -111,6 +146,9 @@ impl App {
                     return Ok(Source::Flatpak(self.linux));
                 }
                 let native = match self.id {
+                    _ if platform == Platform::Debian && !self.debian.is_empty() => {
+                        Some(self.debian)
+                    }
                     "git" | "ripgrep" | "jq" | "bat" | "neovim" | "vlc" | "gimp" | "blender"
                     | "inkscape" | "krita" | "audacity" | "libreoffice" | "qbittorrent"
                     | "keepassxc" | "kdenlive" | "thunderbird" | "kicad" | "syncthing"
@@ -249,6 +287,22 @@ mod tests {
     use crate::modules::pkg::catalog_plan;
     #[test]
     fn personal_list_round_trip() -> Result<()> {
+        assert!(APPS.len() >= 500);
+        for app in APPS.iter() {
+            assert_eq!(lookup(app.id).map(|a| a.id), Some(app.id));
+            assert!(
+                app.site.is_empty() || app.site.starts_with("https://"),
+                "{}",
+                app.id
+            );
+            for package in [app.windows, app.mac, app.linux, app.debian] {
+                assert!(
+                    !package.starts_with('-') && !package.contains(char::is_whitespace),
+                    "{}",
+                    app.id
+                );
+            }
+        }
         assert_eq!(APPS.len(), include_str!("apps.txt").lines().count() - 1);
         assert_eq!(
             APPS.len(),

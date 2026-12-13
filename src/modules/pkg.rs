@@ -113,6 +113,25 @@ impl UpdatePlan {
         })
     }
 
+    pub fn operation(&self) -> super::history::Kind {
+        use super::history::Kind;
+        if self.refresh_sayf {
+            return Kind::Update;
+        }
+        let Some(s) = self.planned().next() else {
+            return Kind::Update;
+        };
+        let action = if s.action() == Some("profile") {
+            s.args.get(1).and_then(|v| v.to_str())
+        } else {
+            s.action()
+        };
+        match action {
+            Some("uninstall" | "remove" | "-Rs" | "-R") => Kind::Remove,
+            Some("install" | "-S") => Kind::Install,
+            _ => Kind::Update,
+        }
+    }
     pub fn rights(&self) -> &'static str {
         if self.enabled(PlanOption::Simulation) {
             "Aucun droit requis"
@@ -670,6 +689,8 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
                         "--id",
                         package,
                         "--exact",
+                        "--source",
+                        "winget",
                         "--silent",
                         "--disable-interactivity",
                     ],
@@ -709,7 +730,26 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
 }
 
 pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Result<UpdatePlan> {
+    catalog_change(host, selection, Change::Install)
+}
+pub fn catalog_change(
+    host: &Host,
+    selection: &super::catalog::Selection,
+    change: Change,
+) -> Result<UpdatePlan> {
     use super::catalog::{APPS, Source};
+    let verb = change.choose("install", "uninstall");
+    let removing = matches!(change, Change::Remove);
+    if removing {
+        ensure!(
+            !selection.apps.is_empty()
+                && selection
+                    .apps
+                    .iter()
+                    .all(|id| super::catalog::lookup(id).is_some_and(|a| a.source(host).is_ok())),
+            "Retrait annulé · sélection incompatible"
+        );
+    }
     let mut steps = Vec::new();
     let mut native = std::collections::BTreeSet::new();
     let mut flatpaks = std::collections::BTreeSet::new();
@@ -718,16 +758,14 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
             continue;
         };
         let mut step = match source {
-            Source::Cask(id) => Step::new(host, app.name, "brew", &["install", "--cask", id])?,
-            Source::Formula(id) => {
-                Step::new(host, app.name, "brew", &["install", "--formula", id])?
-            }
+            Source::Cask(id) => Step::new(host, app.name, "brew", &[verb, "--cask", id])?,
+            Source::Formula(id) => Step::new(host, app.name, "brew", &[verb, "--formula", id])?,
             Source::Winget(id) => Step::new(
                 host,
                 app.name,
                 "winget",
                 &[
-                    "install",
+                    verb,
                     "--id",
                     id,
                     "--exact",
@@ -746,34 +784,31 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
                 continue;
             }
             Source::Native(id) => {
-                let name = if host.platform == Platform::NixOS {
+                let name = if host.platform == Platform::NixOS && !removing {
                     format!("nixpkgs#{id}")
                 } else {
                     id.to_owned()
                 };
-                change_plan(host, Change::Install, &[name])?.steps.remove(0)
+                change_plan(host, change, &[name])?.steps.remove(0)
             }
         };
-        step.label = app.name;
+        step.label = if removing { "Désinstaller" } else { app.name };
         step.interactive = !matches!(source, Source::Winget(_));
         steps.push(step);
     }
     if !native.is_empty() {
-        steps.extend(
-            change_plan(
-                host,
-                Change::Install,
-                &native.into_iter().collect::<Vec<_>>(),
-            )?
-            .steps,
-        );
+        steps.extend(change_plan(host, change, &native.into_iter().collect::<Vec<_>>())?.steps);
     }
     if !flatpaks.is_empty() {
         let mut step = Step::new(
             host,
             "Applications Flatpak",
             "flatpak",
-            &["install", "flathub"],
+            if removing {
+                &["uninstall"]
+            } else {
+                &["install", "flathub"]
+            },
         )?;
         step.args.extend(flatpaks.into_iter().map(OsString::from));
         step.interactive = true;
@@ -787,7 +822,9 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
         refresh_sayf: false,
         unavailable: None,
         parallel_tail: false,
-        options: if steps.iter().all(|s| s.linux_tool().is_some()) {
+        options: if removing {
+            vec![PlanOption::Secondary]
+        } else if steps.iter().all(|s| s.linux_tool().is_some()) {
             vec![PlanOption::Secondary, PlanOption::Cleanup]
         } else {
             default_options()
@@ -880,6 +917,8 @@ mod tests {
                         "--id",
                         package,
                         "--exact",
+                        "--source",
+                        "winget",
                         "--silent",
                         "--disable-interactivity"
                     ]

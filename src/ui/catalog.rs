@@ -4,7 +4,7 @@ use super::{
 };
 use crate::{
     modules::{
-        catalog::{APPS, Selection},
+        catalog::{APPS, Selection, lookup},
         pkg,
     },
     os::Host,
@@ -37,6 +37,8 @@ enum Mode {
 
 pub(super) struct Catalog {
     selection: Selection,
+    suspended: Option<(Selection, Vec<String>, Option<Vec<String>>)>,
+    recommended: bool,
     recent: Vec<String>,
     undo: Option<Vec<String>>,
     available: bool,
@@ -67,6 +69,8 @@ impl Default for Catalog {
         }
         Self {
             selection: Selection::new(),
+            suspended: None,
+            recommended: false,
             recent: vec![],
             undo: None,
             available: false,
@@ -98,6 +102,11 @@ impl Catalog {
             .iter()
             .filter(|a| {
                 (!self.basket || self.selection.apps.contains(a.id))
+                    && (self.suspended.is_none() || self.installed.contains(a.id))
+                    && (!self.recommended
+                        || (a.source(host).is_ok()
+                            && !self.installed.contains(a.id)
+                            && self.recommends(a)))
                     && (!self.available || a.source(host).is_ok())
                     && (!self.libre || a.libre)
                     && (self.category == 0 || self.categories[self.category] == a.category)
@@ -115,6 +124,38 @@ impl Catalog {
             );
         }
         rows
+    }
+    fn recommends(&self, a: &crate::modules::catalog::App) -> bool {
+        if self.selection.apps.contains(a.id) {
+            return false;
+        }
+        let peers = self
+            .selection
+            .apps
+            .iter()
+            .filter_map(|id| lookup(id))
+            .any(|b| {
+                b.category == a.category
+                    && b.tags
+                        .split_whitespace()
+                        .any(|w| a.tags.split_whitespace().any(|v| w == v))
+            });
+        peers
+            || (self.selection.apps.is_empty()
+                && matches!(
+                    a.id,
+                    "vlc"
+                        | "firefox"
+                        | "libreoffice"
+                        | "7zip"
+                        | "keka"
+                        | "keepassxc"
+                        | "localsend"
+                        | "git"
+                        | "vscode"
+                        | "gimp"
+                        | "blender"
+                ))
     }
     fn reset(&mut self) {
         self.cursor = ListState::default().with_selected(Some(0));
@@ -163,6 +204,13 @@ impl Catalog {
                 _ => {}
             }
             self.inventory = None;
+            if self.suspended.is_some() {
+                self.notice = format!(
+                    "{} détectées · Espace sélectionner · Entrée vérifier · Échap retour",
+                    self.installed.len()
+                );
+            }
+            self.reset();
             return true;
         }
         false
@@ -234,6 +282,7 @@ impl Catalog {
     }
     fn clear_filters(&mut self) {
         self.libre = false;
+        self.recommended = false;
         self.available = false;
         self.category = 0;
         self.query.clear();
@@ -288,6 +337,42 @@ impl Catalog {
                 Char('u') if ctrl => self.path.clear(),
                 Char(c) if !ctrl => self.paste(&c.to_string()),
                 _ => {}
+            }
+            return Action::Stay;
+        }
+        if (ctrl && key.code == Char('x'))
+            || key.code == F(15)
+            || (key.code == Esc && self.suspended.is_some())
+        {
+            self.clear_filters();
+            self.basket = false;
+            if let Some((selection, recent, undo)) = self.suspended.take() {
+                self.selection = selection;
+                self.recent = recent;
+                self.undo = undo;
+                self.notice = "Installation · sélection retrouvée".into();
+            } else {
+                self.suspended = Some((
+                    std::mem::replace(&mut self.selection, Selection::new()),
+                    std::mem::take(&mut self.recent),
+                    self.undo.take(),
+                ));
+                self.installed.clear();
+                self.inventory = Some(crate::modules::inventory::inspect(host));
+                self.notice = "Retrait · recherche des installations…".into();
+            }
+            return Action::Stay;
+        }
+        if self.suspended.is_some() && matches!(key.code, F(4..=6) | F(16)) {
+            self.notice = "Échap pour retrouver le panier d’installation".into();
+            return Action::Stay;
+        }
+        if self.suspended.is_none() && ((ctrl && key.code == Char('r')) || key.code == F(16)) {
+            self.recommended = !self.recommended;
+            self.basket = false;
+            self.reset();
+            if self.recommended && self.inventory.is_none() {
+                self.inventory = Some(crate::modules::inventory::inspect(host));
             }
             return Action::Stay;
         }
@@ -400,7 +485,22 @@ impl Catalog {
                     }
                 }
             }
-            Enter => match pkg::catalog_plan(host, &self.selection) {
+            Enter => match if self.suspended.is_some() {
+                if self
+                    .selection
+                    .apps
+                    .iter()
+                    .all(|id| self.installed.contains(id))
+                {
+                    pkg::catalog_change(host, &self.selection, pkg::Change::Remove)
+                } else {
+                    Err(anyhow::anyhow!(
+                        "Retrait interrompu · vérifiez les installations"
+                    ))
+                }
+            } else {
+                pkg::catalog_plan(host, &self.selection)
+            } {
                 Ok(plan) => return Action::Preview(plan),
                 Err(err) => self.notice = err.to_string(),
             },
@@ -462,6 +562,8 @@ impl Catalog {
             .add_modifier(Modifier::BOLD);
         let cyan = Style::default().fg(palette.secondary);
         let (label, value) = match self.mode {
+            Mode::Search if self.suspended.is_some() => ("RETRAIT · installées", &self.query),
+            Mode::Search if self.recommended => ("Suggestions", &self.query),
             Mode::Search => ("Recherche", &self.query),
             Mode::Import => ("Importer", &self.path),
             Mode::Export => ("Exporter", &self.path),
@@ -539,7 +641,21 @@ impl Catalog {
             let x = button(commands, 0, "F4 Manuel".into(), KeyCode::F(4));
             let x = button(commands, x, "F5 Importer".into(), KeyCode::F(5));
             let x = button(commands, x, "F6 Exporter".into(), KeyCode::F(6));
-            button(commands, x, "F8 Fiche".into(), KeyCode::F(8));
+            let x = button(commands, x, "F8 Fiche".into(), KeyCode::F(8));
+            let x = button(
+                commands,
+                x,
+                if self.suspended.is_some() {
+                    "^X Retour"
+                } else {
+                    "^X Retirer"
+                }
+                .into(),
+                KeyCode::F(15),
+            );
+            if self.suspended.is_none() {
+                button(commands, x, "^R Idées".into(), KeyCode::F(16));
+            }
         } else {
             frame.render_widget(
                 Paragraph::new("Entrée Valider · Ctrl+U Effacer · Échap Annuler").style(accent),
@@ -593,10 +709,14 @@ impl Catalog {
             .iter()
             .map(|&id| {
                 let checked = self.selection.apps.contains(id);
-                let app = APPS.iter().find(|a| a.id == id);
+                let app = lookup(id);
                 let result = app.map_or(Err("Inconnue"), |a| a.source(host));
                 let name = app.map_or(id, |a| a.name);
-                let status = result.map_or_else(|e| e, |_| app.map_or("", |a| a.category));
+                let status = if self.installed.contains(id) {
+                    "Installée"
+                } else {
+                    result.map_or_else(|e| e, |_| app.map_or("", |a| a.category))
+                };
                 if selected == Some(id) {
                     detail = if let Some(a) = app
                         && !a.site.is_empty()

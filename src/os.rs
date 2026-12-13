@@ -68,7 +68,7 @@ impl Host {
             Platform::Debian => &["apt-get", "nala", "flatpak", "sudo", "dpkg-query"],
             Platform::NixOS => &["nix", "nixos-rebuild", "sudo", "flatpak"],
             Platform::Arch => &["paru", "yay", "pacman", "sudo", "flatpak"],
-            Platform::Fedora => &["dnf5", "dnf", "sudo", "flatpak"],
+            Platform::Fedora => &["dnf5", "dnf", "sudo", "flatpak", "rpm"],
             Platform::MacOS => &["brew", "mas"],
             Platform::Windows => &["winget", "scoop", "pwsh", "powershell"],
             Platform::Other => &["flatpak"],

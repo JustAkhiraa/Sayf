@@ -123,6 +123,32 @@ pub(super) fn draw(frame: &mut Frame, r: Rect, a: &App, host: &Host, query: &str
             lines.extend(options.lines().map(|l| Line::raw(l.to_owned())));
         }
     }
+    if r.height >= 13 {
+        let systems = a.compatible_systems();
+        if !systems.is_empty() {
+            lines.push(Line::styled("Sources du catalogue", title));
+            lines.push(Line::raw(systems));
+        }
+        if install.is_ok() {
+            let peers = APPS
+                .iter()
+                .filter(|b| {
+                    b.id != a.id
+                        && b.category == a.category
+                        && b.source(host).is_ok()
+                        && b.tags
+                            .split_whitespace()
+                            .any(|word| a.tags.split_whitespace().any(|w| w == word))
+                })
+                .take(3)
+                .map(|b| b.name)
+                .collect::<Vec<_>>();
+            if !peers.is_empty() {
+                lines.push(Line::styled("Dans le même domaine", title));
+                lines.push(Line::raw(peers.join(" · ")));
+            }
+        }
+    }
     if !a.site.is_empty() {
         lines.push(Line::raw("F7  Site officiel"));
     }
