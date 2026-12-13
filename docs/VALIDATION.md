@@ -18,6 +18,8 @@ La version en développement se trouve sur [next/sayf-0.5](https://github.com/Ju
 
 [Essais isolés des gestionnaires et de NixOS](https://github.com/JustAkhiraa/Sayf/actions/runs/49122817550) · [Intégration continue de la branche](https://github.com/JustAkhiraa/Sayf/actions?query=branch%3Anext%2Fsayf-0.5)
 
+Le test du terminal ouvre le panneau d’apparence en dix langues. Il vérifie le passage à la lecture guidée, le retour au tableau de bord et la persistance du réglage. Ce test automatique ne remplace pas une évaluation par des lecteurs.
+
 Le script `scripts/real_managers.py` réserve les modifications de paquets aux machines temporaires hébergées par GitHub. Les essais locaux emploient des gestionnaires factices et une installation de Sayf isolée. Les vérifications de mise à jour couvrent la simulation, la désactivation, une empreinte erronée et le passage à une version de test.
 
 ### Mesure sur Ubuntu

@@ -160,15 +160,18 @@ pub(super) fn draw(
                         "{} {}  ·  {}",
                         plan.total_actions(),
                         if plan.total_actions() == 1 {
-                            "étape"
+                            lang.text("étape", "step")
                         } else {
-                            "étapes"
+                            lang.text("étapes", "steps")
                         },
-                        plan.rights()
+                        plan.rights_in(lang)
                     ),
                     secondary,
                 ));
-                lines.push(Line::raw("Entrée pour vérifier les commandes."));
+                lines.push(Line::raw(lang.text(
+                    "Entrée pour vérifier les commandes.",
+                    "Press Enter to review commands.",
+                )));
             }
             Err(e) => lines.push(Line::raw(e.to_string())),
         }
@@ -215,9 +218,15 @@ pub(super) fn draw(
     } else if details.height >= 14 && !app.focus {
         lines.extend([
             Line::default(),
-            Line::styled("Raccourcis", secondary),
-            Line::raw("P  Épingler     D  Démo     ,  Apparence"),
-            Line::raw("L  Journal      R  Reçu     ?  Aide"),
+            Line::styled(lang.text("Raccourcis", "Shortcuts"), secondary),
+            Line::raw(lang.text(
+                "P  Épingler     D  Démo     ,  Apparence",
+                "P  Pin    D  Demo    ,  Appearance",
+            )),
+            Line::raw(lang.text(
+                "L  Journal      R  Reçu     ?  Aide",
+                "L  Log    R  Receipt    ?  Help",
+            )),
         ]);
     }
     let card = rounded_block(palette)

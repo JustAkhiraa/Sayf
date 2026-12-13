@@ -74,7 +74,12 @@ class Screen:
                 if self.x >= 100:
                     self.x = 0; self.y = min(29, self.y + 1)
                 self.rows[self.y][self.x] = char
-                self.x += 2 if unicodedata.east_asian_width(char) in ['W', 'F'] else 1
+                width = 2 if unicodedata.east_asian_width(char) in ['W', 'F'] else 1
+                # A wide glyph overwrites the next cell even if a previous frame
+                # displayed narrow characters there.
+                if width == 2 and self.x + 1 < 100:
+                    self.rows[self.y][self.x + 1] = ' '
+                self.x += width
 
     def text(self):
         return '\n'.join(''.join(row) for row in self.rows)
@@ -615,6 +620,40 @@ def apt_preview(root):
         assert 'Plan APT' in preview.stdout and '--no-remove' in preview.stdout
 
 
+def localized_reading(root):
+    # The French flow is covered in new_cockpit. Exercise every other locale
+    # against the checked-in labels in a fresh configuration.
+    table = Path(__file__).resolve().parents[1] / 'src' / 'locales.txt'
+    labels = {row.split('|')[0]: row.split('|') for row in table.read_text(encoding='utf-8').splitlines()
+              if row and not row.startswith('#')}
+    for column, lang in enumerate(['en', 'es', 'de', 'it', 'ar', 'ru', 'pt', 'zh', 'ja']):
+        home = root / lang
+        (home / 'bin').mkdir(parents=True)
+        config = home / 'config' / 'sayf' / 'config.toml'
+        config.parent.mkdir(parents=True)
+        config.write_text(f'lang="{lang}"\n')
+
+        def exercise(expect, send):
+            def check(key):
+                expect(labels[key][column])
+            check('Update')
+            send(b',')
+            check('Dashboard')
+            check('Guided reading · calm and spacious')
+            send(b'9\r')
+            check('Next step')
+            check('Maintain')
+            check('Explore')
+            send(b',')
+            check('Appearance · preview')
+            send(b'98\r')
+            check('Recent operations')
+            send(b'q')
+
+        run_session(home, [], exercise)
+        assert 'dashboard = true' in config.read_text()
+
+
 with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     root = Path(directory)
     (root / 'bin').mkdir()
@@ -648,6 +687,7 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     assert (root / 'more.txt').read_text() == 'bonjour world\nbonjour'
     run_session(root, ['du'], usage)
     run_session(root, [], new_cockpit)
+    localized_reading(root)
     import subprocess
     subprocess.run([sys.executable, str(Path(__file__).with_name('test_maintenance.py')), str(BINARY)], check=True)
     print('Terminal OK: files, mouse, search, guide, favorites, themes, packages, system pause, terminal restoration.')

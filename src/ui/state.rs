@@ -1760,7 +1760,7 @@ pub(super) fn confirmation(plan: &pkg::UpdatePlan, lang: Lang) -> String {
     format!(
         "{}\n\n{}\n\n{}",
         lang.text("Vérifier les commandes", "Review the commands"),
-        format_args!("{}\n{}", plan.rights(), plan.preview()),
+        format_args!("{}\n{}", plan.rights_in(lang), plan.preview()),
         if plan.enabled(pkg::PlanOption::Simulation) {
             lang.text(
                 "Simulation · Aucun paquet ne sera modifié.",

@@ -68,7 +68,11 @@ impl App {
                             crate::modules::history::lines(3, config.lang).unwrap_or_default();
                     }
                     self.prefs_dirty = true;
-                    self.notice = Some("✓ Préférences enregistrées");
+                    self.notice = Some(
+                        config
+                            .lang
+                            .text("✓ Préférences enregistrées", "✓ Settings saved"),
+                    );
                     close = true;
                 }
                 (Preferences, Char(c)) => {

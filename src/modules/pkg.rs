@@ -134,15 +134,24 @@ impl UpdatePlan {
         }
     }
     pub fn rights(&self) -> &'static str {
+        self.rights_in(crate::config::Lang::Fr)
+    }
+    pub fn rights_in(&self, lang: crate::config::Lang) -> &'static str {
         if self.enabled(PlanOption::Simulation) {
-            "Aucun droit requis"
+            lang.text("Aucun droit requis", "No special permissions needed")
         } else if self
             .planned()
             .any(|s| s.program.file_name().is_some_and(|p| p == "sudo"))
         {
-            "Administrateur requis · sudo"
+            lang.text(
+                "Administrateur requis · sudo",
+                "Administrator required · sudo",
+            )
         } else {
-            "Droits administrateur possibles"
+            lang.text(
+                "Droits administrateur possibles",
+                "May need administrator access",
+            )
         }
     }
     pub fn preview(&self) -> String {

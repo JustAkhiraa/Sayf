@@ -189,3 +189,36 @@ Free|Libre|Frei|Libero|متاح|Свободно|Livre|可用|空き
 Capacity|Capacidad|Kapazität|Capacità|السعة|Ёмкость|Capacidade|容量|容量
 Used|Usado|Belegt|Usato|مستخدم|Занято|Usado|已用|使用済み
 Volume|Volumen|Laufwerk|Volume|وحدة التخزين|Том|Volume|卷|ボリューム
+Maintain|Mantener|Warten|Manutenzione|صيانة|Обслуживание|Manutenção|维护|メンテナンス
+Explore|Explorar|Durchsuchen|Esplora|استعراض|Обзор|Explorar|浏览|参照
+Enable this feature in settings.|Activa esta función en ajustes.|In den Einstellungen aktivieren.|Attiva la funzione nelle impostazioni.|فعّل الميزة من الإعدادات.|Включите функцию в настройках.|Ative a função nas configurações.|请在设置中启用此功能。|設定でこの機能を有効にしてください。
+✓ Settings saved|✓ Ajustes guardados|✓ Einstellungen gespeichert|✓ Impostazioni salvate|✓ تم حفظ الإعدادات|✓ Настройки сохранены|✓ Configurações salvas|✓ 设置已保存|✓ 設定を保存しました
+step|paso|Schritt|passaggio|خطوة|шаг|etapa|步|ステップ
+steps|pasos|Schritte|passaggi|خطوات|шагов|etapas|步|ステップ
+Press Enter to review commands.|Pulsa Intro para revisar los comandos.|Enter zum Prüfen der Befehle.|Invio per verificare i comandi.|اضغط Enter لمراجعة الأوامر.|Enter для проверки команд.|Enter para conferir os comandos.|按 Enter 查看命令。|Enter でコマンドを確認します。
+No special permissions needed|Sin permisos especiales|Keine Sonderrechte nötig|Nessun permesso speciale|لا حاجة لصلاحيات خاصة|Особые права не нужны|Sem permissões especiais|无需特殊权限|特別な権限は不要
+Administrator required · sudo|Administrador necesario · sudo|Adminrechte nötig · sudo|Amministratore richiesto · sudo|يلزم مسؤول · sudo|Нужны права администратора · sudo|Administrador necessário · sudo|需要管理员权限 · sudo|管理者権限が必要 · sudo
+May need administrator access|Puede requerir permisos de administrador|Evtl. Adminrechte nötig|Possibili permessi di amministratore|قد تحتاج إلى صلاحيات مسؤول|Возможен запрос прав администратора|Pode exigir acesso de administrador|可能需要管理员权限|管理者権限が必要な場合があります
+Shortcuts|Atajos|Tastenkürzel|Scorciatoie|اختصارات|Сочетания клавиш|Atalhos|快捷键|ショートカット
+P  Pin    D  Demo    ,  Appearance|P  Fijar    D  Demo    ,  Aspecto|P  Anheften    D  Demo    ,  Ansicht|P  Fissa    D  Demo    ,  Aspetto|P  تثبيت    D  عرض    ,  المظهر|P  Закрепить    D  Демо    ,  Вид|P  Fixar    D  Demo    ,  Aparência|P  固定    D  演示    ,  外观|P  固定    D  デモ    ,  外観
+L  Log    R  Receipt    ?  Help|L  Registro    R  Recibo    ?  Ayuda|L  Protokoll    R  Beleg    ?  Hilfe|L  Registro    R  Ricevuta    ?  Aiuto|L  السجل    R  الإيصال    ?  مساعدة|L  Журнал    R  Отчёт    ?  Помощь|L  Registro    R  Recibo    ?  Ajuda|L  日志    R  回执    ?  帮助|L  ログ    R  記録    ?  ヘルプ
+? Help|? Ayuda|? Hilfe|? Aiuto|? مساعدة|? Помощь|? Ajuda|? 帮助|? ヘルプ
+F12 Help|F12 Ayuda|F12 Hilfe|F12 Aiuto|F12 مساعدة|F12 Помощь|F12 Ajuda|F12 帮助|F12 ヘルプ
+↑ ↓ Choose · [F1] Guide · [F2] Favorites|↑ ↓ Elegir · [F1] Guía · [F2] Favoritos|↑ ↓ Wählen · [F1] Anleitung · [F2] Favoriten|↑ ↓ Scegli · [F1] Guida · [F2] Preferiti|↑ ↓ اختر · [F1] الدليل · [F2] المفضلة|↑ ↓ Выбор · [F1] Справка · [F2] Избранное|↑ ↓ Escolher · [F1] Guia · [F2] Favoritos|↑ ↓ 选择 · [F1] 指南 · [F2] 收藏|↑ ↓ 選択 · [F1] ガイド · [F2] お気に入り
+[Q] Quit\n[H] Recent files|[Q] Salir\n[H] Recientes|[Q] Beenden\n[H] Zuletzt geöffnet|[Q] Esci\n[H] Recenti|[Q] خروج\n[H] الملفات الأخيرة|[Q] Выход\n[H] Недавние файлы|[Q] Sair\n[H] Recentes|[Q] 退出\n[H] 最近文件|[Q] 終了\n[H] 最近のファイル
+[Enter] Open\n[Ctrl+P] Quick search|[Intro] Abrir\n[Ctrl+P] Búsqueda rápida|[Enter] Öffnen\n[Ctrl+P] Schnellsuche|[Invio] Apri\n[Ctrl+P] Ricerca rapida|[Enter] فتح\n[Ctrl+P] بحث سريع|[Enter] Открыть\n[Ctrl+P] Быстрый поиск|[Enter] Abrir\n[Ctrl+P] Busca rápida|[Enter] 打开\n[Ctrl+P] 快速搜索|[Enter] 開く\n[Ctrl+P] クイック検索
+Preview · No packages will change.|Simulación · Ningún paquete cambiará.|Vorschau · Keine Paketänderungen.|Anteprima · Nessun pacchetto verrà modificato.|معاينة · لن تتغير الحزم.|Просмотр · Пакеты не изменятся.|Prévia · Nenhum pacote será alterado.|预览 · 不会更改软件包。|プレビュー · パッケージは変更されません。
+These commands will modify packages.\nO: execute · Esc: cancel · arrow keys: scroll|Estas órdenes cambiarán paquetes.\nO ejecutar · Esc cancelar · flechas desplazar|Diese Befehle ändern Pakete.\nO ausführen · Esc abbrechen · Pfeile scrollen|Questi comandi modificano i pacchetti.\nO esegui · Esc annulla · frecce scorri|ستغير هذه الأوامر الحزم.\nO تنفيذ · Esc إلغاء · الأسهم للتمرير|Команды изменят пакеты.\nO выполнить · Esc отменить · стрелки прокрутка|Estes comandos alterarão pacotes.\nO executar · Esc cancelar · setas rolar|这些命令将更改软件包。\nO 执行 · Esc 取消 · 方向键滚动|パッケージが変更されます。\nO 実行 · Esc キャンセル · 矢印でスクロール
+Homebrew index|Índice de Homebrew|Homebrew-Index|Indice Homebrew|فهرس Homebrew|Индекс Homebrew|Índice do Homebrew|Homebrew 索引|Homebrew インデックス
+Cache|Caché|Cache|Cache|ذاكرة مؤقتة|Кэш|Cache|缓存|キャッシュ
+freed|liberados|freigegeben|liberati|محررة|освобождено|liberados|已释放|解放済み
+updates|actualizaciones|Updates|aggiornamenti|تحديثات|обновлений|atualizações|项更新|件の更新
+Already up to date|Ya está actualizado|Bereits aktuell|Già aggiornato|محدّث بالفعل|Уже обновлено|Já atualizado|已是最新|最新版です
+Refreshed|Actualizado|Aktualisiert|Aggiornato|تم التحديث|Обновлено|Atualizado|已刷新|更新済み
+Cleanup complete|Limpieza terminada|Bereinigung abgeschlossen|Pulizia completata|اكتمل التنظيف|Очистка завершена|Limpeza concluída|清理完成|クリーンアップ完了
+No changes reported|Sin cambios|Keine Änderungen gemeldet|Nessuna modifica segnalata|لم تُسجّل تغييرات|Нет изменений|Nenhuma alteração indicada|未报告更改|変更の報告なし
+Complete|Completado|Fertig|Completato|اكتمل|Готово|Concluído|已完成|完了
+Updates|Actualizaciones|Updates|Aggiornamenti|تحديثات|Обновления|Atualizações|更新|アップデート
+Skipped|Omitido|Übersprungen|Saltato|تم التخطي|Пропущено|Ignorado|已跳过|スキップ
+Waiting|En espera|Wartet|In attesa|في الانتظار|Ожидание|Aguardando|等待中|待機中
+Running…|En curso…|Läuft…|In corso…|جارٍ التنفيذ…|Выполняется…|Em andamento…|进行中…|実行中…
