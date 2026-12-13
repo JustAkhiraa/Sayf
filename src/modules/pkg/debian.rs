@@ -72,7 +72,8 @@ impl Forecast {
             if let Some(why) = reason
                 && line.starts_with("  ")
             {
-                for name in line.split_whitespace() {
+                // With -V, APT appends a parenthesized version change to each name.
+                for name in line.split_whitespace().take_while(|s| !s.starts_with('(')) {
                     f.held.insert(name.to_string(), why.into());
                 }
                 continue;
@@ -210,6 +211,16 @@ impl UpdatePlan {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn held_versions_are_not_packages() {
+        let f = Forecast::parse(
+            "The following packages have been kept back:\n   linux-base (4.10 => 4.12)\n   libfoo:amd64 (1:2.1 => 1:2.2)\n0 upgraded, 0 newly installed, 0 to remove and 2 not upgraded.",
+        );
+        assert_eq!(f.held.len(), 2);
+        assert!(f.held.contains_key("linux-base"));
+        assert!(f.held.contains_key("libfoo:amd64"));
+    }
+
     #[test]
     fn distinguishes_installs_and_records_holds() {
         let src = "The following packages have been kept back:\n  held-1 held-2\nThe following upgrades have been deferred due to phasing:\n  staged\nInst foo [1.2] (1.3 Debian:stable [amd64])\nInst extra (1.0 Debian:stable [amd64])\nRemv legacy [1]\nConf foo (1.3 Debian:stable [amd64])";
