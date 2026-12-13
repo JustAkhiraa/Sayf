@@ -242,6 +242,22 @@ fn one(file: &FileSpec, dir: &Path, probe: bool) -> Result<()> {
     fs::remove_file(&part)?;
     Ok(())
 }
+
+// Workers share partial files keyed by digest. Reserve both names and
+// digests before touching the destination, even for non-adjacent entries.
+fn unique_archives(mut files: Vec<FileSpec>) -> Result<Vec<FileSpec>> {
+    ensure!(!files.is_empty(), "Aucune archive à télécharger");
+    files.sort_by(|a, b| a.name.cmp(&b.name));
+    files.dedup_by(|a, b| a.name == b.name && a.digest == b.digest && a.size == b.size);
+    let mut digests = std::collections::BTreeSet::new();
+    ensure!(
+        files.windows(2).all(|s| s[0].name != s[1].name)
+            && files.iter().all(|f| digests.insert(&f.digest)),
+        "Archives APT en conflit"
+    );
+    Ok(files)
+}
+
 pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) -> Result<()> {
     ensure!(
         host.platform == Platform::Debian,
@@ -283,21 +299,20 @@ pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) 
         result.status.success(),
         "APT ne trouve pas tous les paquets. Vérifiez les noms et les index."
     );
-    let mut files = String::from_utf8_lossy(&result.stdout)
+    let files = String::from_utf8_lossy(&result.stdout)
         .lines()
         .filter(|s| s.starts_with('\''))
         .map(parse)
         .collect::<Result<Vec<_>>>()?;
-    ensure!(!files.is_empty(), "Aucune archive à télécharger");
-    files.sort_by(|a, b| a.name.cmp(&b.name));
-    files.dedup_by(|a, b| a.name == b.name && a.digest == b.digest);
-    ensure!(
-        files
-            .windows(2)
-            .all(|s| s[0].name != s[1].name && s[0].digest != s[1].digest),
-        "Archives APT en conflit"
-    );
-    fs::create_dir_all(dir)?;
+    let files = unique_archives(files)?;
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(dir)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -357,6 +372,30 @@ pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parallel_workers_never_share_partial_files() -> Result<()> {
+        let archive = |name: &str, data: &[u8]| {
+            parse(&format!(
+                "'https://example.org/{name}.deb' {name}.deb {} SHA256:{:x}",
+                data.len(),
+                Sha256::digest(data)
+            ))
+        };
+        assert_eq!(
+            unique_archives(vec![archive("a", b"x")?, archive("a", b"x")?])?.len(),
+            1
+        );
+        assert!(unique_archives(vec![archive("a", b"x")?, archive("a", b"y")?]).is_err());
+        assert!(
+            unique_archives(vec![
+                archive("a", b"x")?,
+                archive("b", b"y")?,
+                archive("c", b"x")?,
+            ])
+            .is_err()
+        );
+        Ok(())
+    }
     #[test]
     fn protected_downloads() -> Result<()> {
         let digest = format!("{:x}", Sha256::digest(b"abc"));
