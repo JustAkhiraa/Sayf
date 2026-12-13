@@ -1,8 +1,8 @@
 # Validation de Sayf
 
-## 0.5.0-dev · 13 décembre 2026
+## Sayf 0.5.0 · 13 décembre 2026
 
-La version en développement se trouve sur [next/sayf-0.5](https://github.com/JustAkhiraa/Sayf/tree/next/sayf-0.5). Les scripts officiels suivent la [version stable 0.4.0](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.4.0).
+La [version 0.5.0](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.5.0) reprend le code du [commit testé](https://github.com/JustAkhiraa/Sayf/commit/92f4b09b4e785ba4ad01b1970d65ab05c51a9483). La préparation de la version stable actualise le numéro de version et la documentation.
 
 ### Résultats
 
@@ -16,7 +16,7 @@ La version en développement se trouve sur [next/sayf-0.5](https://github.com/Ju
 | macOS 15 et Windows Server 2025 | Installation, vérification, simulation du retrait et retrait de `hello` via Homebrew ou de `sharkdp.hyperfine` via WinGet | Présence puis absence vérifiées avec le gestionnaire |
 | Machine virtuelle NixOS x86-64 | Installer `hello` puis `tree` dans un profil de test. Vérifier `sf undo` et `sf undo --apply` | L’aperçu conserve les deux commandes. Après retour, `hello` reste disponible et `tree` disparaît |
 
-[Essais isolés des gestionnaires et de NixOS](https://github.com/JustAkhiraa/Sayf/actions/runs/49122817550) · [Intégration continue de la branche](https://github.com/JustAkhiraa/Sayf/actions?query=branch%3Anext%2Fsayf-0.5)
+[Essais isolés des gestionnaires et de NixOS](https://github.com/JustAkhiraa/Sayf/actions/runs/49123826508) · [Intégration continue de la branche](https://github.com/JustAkhiraa/Sayf/actions/runs/49123826452)
 
 Le test du terminal ouvre le panneau d’apparence en dix langues. Il vérifie le passage à la lecture guidée, le retour au tableau de bord et la persistance du réglage. Ce test automatique ne remplace pas une évaluation par des lecteurs.
 

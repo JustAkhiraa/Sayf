@@ -1,6 +1,6 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-13T15:45:28+01:00",
+  "updated_at": "2026-12-13T22:44:43+01:00",
   "steps": [
     {
       "id": "downloads05",
@@ -142,7 +142,7 @@
       "id": "release",
       "title": "Compilation de distribution macOS",
       "state": "done",
-      "detail": "Les deux exécutables optimisés locaux indiquent 0.5.0-dev. Les essais en pseudo-terminal passent avec et sans couleurs. La dernière version stable publiée reste la 0.4.0.",
+      "detail": "Version 0.5.0 de sf et sayf. Le processus de publication prépare les archives pour Linux, Windows et les deux architectures macOS, les sources et les empreintes SHA-256.",
       "files": [
         "Cargo.toml"
       ]
@@ -305,7 +305,7 @@
       "id": "dist_flake_releases",
       "title": "Distribution multi-OS et validation NixOS",
       "state": "done",
-      "detail": "Publication stable 0.4.0 avec quatre archives binaires, sources, empreintes et formule Homebrew. Construction Nix de la 0.5.0-dev et retour à la génération antérieure du profil utilisateur vérifiés en machine virtuelle.",
+      "detail": "Distribution par GitHub Releases et formule Homebrew générée à partir des deux archives macOS. Construction Nix et retour à la génération antérieure du profil utilisateur vérifiés en machine virtuelle.",
       "files": [
         "flake.nix",
         ".github/workflows/release.yml",
@@ -360,7 +360,7 @@
       "id": "git_ci_trigger",
       "title": "Initialisation Git et exécution de la CI distante",
       "state": "done",
-      "detail": "Compilation et tests de la branche 0.5.0-dev exécutés sur Ubuntu, macOS et Windows. Essais distincts des gestionnaires et de la machine virtuelle NixOS.",
+      "detail": "Compilation et tests du code de la 0.5.0 sur Ubuntu, macOS et Windows. Essais distincts des gestionnaires de paquets et du profil utilisateur NixOS.",
       "files": [
         ".github/workflows/ci.yml",
         ".github/workflows/integration.yml"
@@ -431,6 +431,12 @@
     }
   ],
   "history": [
+    {
+      "time": "2026-12-13T22:44:42+01:00",
+      "title": "Préparation de Sayf 0.5.0",
+      "state": "done",
+      "detail": "Les treize commits de développement sont réunis dans la version 0.5.0 avec le guide, les contrôles des gestionnaires et les tests de lecture guidée en dix langues."
+    },
     {
       "time": "2026-12-13T15:45:04+01:00",
       "title": "Téléchargement et reprise sous Debian et Ubuntu",

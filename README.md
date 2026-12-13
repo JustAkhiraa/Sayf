@@ -2,9 +2,11 @@
 
 Sayf rassemble la gestion des paquets, la lecture et la recherche de fichiers et un moniteur système dans une interface de terminal. `sayf` et `sf` exposent les mêmes commandes.
 
-**Branche de développement · 0.5.0-dev**
+**Sayf 0.5.0** · [Notes de version](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.5.0)
 
-Les commandes d’installation et `sf u` suivent la [version stable](https://github.com/JustAkhiraa/Sayf/releases/latest). Pour essayer les nouveautés de cette branche sans remplacer votre installation, lancez `cargo run --locked --release --bin sf` depuis les sources avec Rust stable.
+Vous avez déjà installé Sayf avec le script officiel ? Tapez `sf self-update` pour mettre à jour Sayf seul ou `sf u` pour mettre aussi à jour vos applications. Vérifiez ensuite la version avec `sf --version`.
+
+Pour commencer, ouvrez le catalogue avec `sf i`. Pour un accueil plus aéré, lancez `sf`, appuyez sur `F10`, puis sur `9` et validez avec Entrée.
 
 ## Installation en une commande
 
