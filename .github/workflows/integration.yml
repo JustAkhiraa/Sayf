@@ -18,6 +18,7 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      PYTHONIOENCODING: utf-8
       SAYF_NO_UPDATE: '1'
     steps:
       - uses: actions/checkout@v5
@@ -47,12 +48,17 @@ jobs:
           persist-credentials: false
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y nix-bin
+          sudo apt-get install -y nix-bin nix-setup-systemd
+          sudo systemctl start nix-daemon.socket
+          if getent group nix-users; then sudo adduser "$USER" nix-users; fi
+          ls -ld /nix/var/nix/daemon-socket*
           sudo mkdir -p /nix/var/nix/profiles/per-user/"$USER"
           sudo chown "$USER" /nix/var/nix/profiles/per-user/"$USER"
+          sudo -u "$USER" -H bash -e <<'NIX'
           export NIX_CONFIG="experimental-features = nix-command flakes"
           nix --version
           nix flake check --no-write-lock-file
           nix build --no-write-lock-file .#sayf
           result/bin/sf --version
           result/bin/sayf --version
+          NIX
