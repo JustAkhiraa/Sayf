@@ -135,6 +135,39 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
                 ("select", "Regular expression applied to file names"),
             ][..],
         ),
+        (
+            "fetch",
+            "Download Debian packages",
+            &[
+                ("fast", "Compare mirror response times"),
+                ("dry_run", "Show the plan without executing commands"),
+            ],
+        ),
+        ("h", "Recent operations", &[("limit", "Result limit")]),
+        ("backup", "Save display settings", &[]),
+        (
+            "restore",
+            "Preview or restore display settings",
+            &[("apply", "Apply the previewed change")],
+        ),
+        (
+            "undo",
+            "Roll back the Nix user profile",
+            &[("apply", "Apply the previewed change")],
+        ),
+        ("simple", "Open the simple menu", &[]),
+        ("e", "Edit a UTF-8 file", &[]),
+        (
+            "du",
+            "Explore disk usage",
+            &[
+                ("allocated", "Count allocated blocks on Unix"),
+                ("top", "Show the largest entries"),
+            ],
+        ),
+        ("z", "Find saved folders", &[]),
+        ("plan", "Show the package plan", &[]),
+        ("self-update", "Update Sayf", &[]),
         ("fr", "Configure French command names", &[]),
         ("info", "Show system and configuration information", &[]),
         (
@@ -175,6 +208,12 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
                 ("ignore_case", "Ignore letter case"),
                 ("literal", "Search for the exact text entered"),
                 ("extension", "Limit results to a file extension"),
+                ("names", "Search names only"),
+                ("content", "Search contents only"),
+                ("count", "Count matches"),
+                ("depth", "Maximum depth"),
+                ("limit", "Result limit"),
+                ("exclude", "Exclude a path pattern"),
             ],
         ),
         (

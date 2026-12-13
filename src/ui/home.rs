@@ -197,7 +197,10 @@ pub(super) fn draw(
             Line::raw(host.available_tools().collect::<Vec<_>>().join(" · ")),
             Line::default(),
             Line::styled(
-                lang.text("Dernières opérations · sf h", "Recent operations · sf h"),
+                format!(
+                    "{} · sf h",
+                    lang.text("Dernières opérations", "Recent operations")
+                ),
                 secondary,
             ),
         ]);

@@ -125,3 +125,28 @@ Folder to open|Carpeta que abrir|Ordner öffnen|Cartella da aprire|المجلد 
 File to open|Archivo que abrir|Datei öffnen|File da aprire|الملف المراد فتحه|Файл для открытия|Arquivo a abrir|要打开的文件|開くファイル
 Word or pattern to find|Palabra o patrón|Suchwort oder Muster|Parola o criterio|كلمة أو نمط البحث|Слово или шаблон|Palavra ou padrão|要搜索的词语或模式|探す単語やパターン
 Packages to select|Paquetes que seleccionar|Pakete auswählen|Pacchetti da selezionare|الحزم المراد تحديدها|Пакеты для выбора|Pacotes a selecionar|要选择的软件包|選ぶパッケージ
+Download Debian packages|Descargar paquetes Debian|Debian-Pakete herunterladen|Scarica pacchetti Debian|تنزيل حزم ديبيان|Загрузить пакеты Debian|Baixar pacotes Debian|下载 Debian 软件包|Debian パッケージをダウンロード
+Compare mirror response times|Comparar tiempos de respuesta|Antwortzeiten der Spiegel vergleichen|Confronta i tempi di risposta|مقارنة زمن استجابة المرايا|Сравнить время отклика зеркал|Comparar tempos de resposta|比较镜像响应时间|ミラー応答時間を比較
+Recent operations|Operaciones recientes|Letzte Vorgänge|Operazioni recenti|العمليات الأخيرة|Недавние операции|Operações recentes|最近的操作|最近の操作
+Save display settings|Guardar ajustes visuales|Anzeigeeinstellungen speichern|Salva impostazioni visive|حفظ إعدادات العرض|Сохранить настройки экрана|Salvar ajustes de exibição|保存显示设置|表示設定を保存
+Preview or restore display settings|Ver o restaurar ajustes visuales|Anzeigeeinstellungen prüfen oder wiederherstellen|Verifica o ripristina le impostazioni visive|معاينة إعدادات العرض أو استعادتها|Просмотреть или восстановить настройки экрана|Visualizar ou restaurar ajustes de exibição|预览或恢复显示设置|表示設定を確認または復元
+Roll back the Nix user profile|Revertir el perfil de usuario de Nix|Nix-Benutzerprofil zurücksetzen|Ripristina il profilo Nix precedente|استعادة ملف مستخدم نيكس السابق|Откатить профиль Nix|Reverter perfil de usuário do Nix|回退 Nix 用户配置|Nix ユーザープロファイルを戻す
+Apply the previewed change|Aplicar el cambio previsto|Angezeigte Änderung anwenden|Applica la modifica mostrata|تطبيق التغيير المعروض|Применить изменение|Aplicar a alteração exibida|应用预览的更改|確認した変更を適用
+Open the simple menu|Abrir el menú simple|Einfaches Menü öffnen|Apri il menu semplice|فتح القائمة المبسطة|Открыть простое меню|Abrir o menu simples|打开简易菜单|シンプルメニューを開く
+Edit a UTF-8 file|Editar un archivo UTF-8|UTF-8-Datei bearbeiten|Modifica un file UTF-8|تحرير ملف UTF-8|Изменить файл UTF-8|Editar um arquivo UTF-8|编辑 UTF-8 文件|UTF-8 ファイルを編集
+Explore disk usage|Explorar el uso del disco|Speicherbelegung durchsuchen|Esamina lo spazio su disco|استكشاف استخدام القرص|Изучить использование диска|Explorar uso do disco|查看磁盘使用情况|ディスク使用量を表示
+Count allocated blocks on Unix|Contar bloques asignados en Unix|Belegte Blöcke unter Unix zählen|Conta i blocchi allocati su Unix|عد الكتل المحجوزة على يونكس|Считать выделенные блоки Unix|Contar blocos alocados no Unix|统计 Unix 已分配的块|Unix の割り当てブロックを集計
+Show the largest entries|Mostrar las entradas más grandes|Größte Einträge anzeigen|Mostra gli elementi più grandi|عرض أكبر العناصر|Показать самые крупные объекты|Mostrar os maiores itens|显示占用最大的条目|サイズの大きい項目を表示
+Find saved folders|Buscar carpetas guardadas|Gespeicherte Ordner suchen|Trova cartelle salvate|البحث في المجلدات المحفوظة|Найти сохранённые папки|Buscar pastas salvas|查找已保存的文件夹|保存したフォルダーを検索
+Show the package plan|Mostrar el plan de paquetes|Paketplan anzeigen|Mostra il piano dei pacchetti|عرض خطة الحزم|Показать план пакетов|Mostrar o plano de pacotes|显示软件包计划|パッケージ計画を表示
+Update Sayf|Actualizar Sayf|Sayf aktualisieren|Aggiorna Sayf|تحديث Sayf|Обновить Sayf|Atualizar Sayf|更新 Sayf|Sayf を更新
+Search names only|Buscar solo nombres|Nur Namen durchsuchen|Cerca solo i nomi|البحث في الأسماء فقط|Искать только в именах|Buscar apenas nomes|仅搜索名称|名前のみ検索
+Search contents only|Buscar solo contenido|Nur Inhalte durchsuchen|Cerca solo nei contenuti|البحث في المحتوى فقط|Искать только в содержимом|Buscar apenas conteúdo|仅搜索内容|内容のみ検索
+Count matches|Contar coincidencias|Treffer zählen|Conta corrispondenze|عدد النتائج|Подсчитать совпадения|Contar resultados|统计匹配项|一致数を表示
+Exclude a path pattern|Excluir un patrón de ruta|Pfadmuster ausschließen|Escludi un modello di percorso|استبعاد نمط مسار|Исключить шаблон пути|Excluir um padrão de caminho|排除路径模式|指定したパスを除外
+Maximum depth|Profundidad máxima|Maximale Tiefe|Profondità massima|العمق الأقصى|Максимальная глубина|Profundidade máxima|最大深度|最大深度
+Result limit|Límite de resultados|Maximale Trefferzahl|Limite risultati|الحد الأقصى للنتائج|Лимит результатов|Limite de resultados|结果上限|結果の上限
+Next step|Paso siguiente|Nächster Schritt|Passo successivo|الخطوة التالية|Следующий шаг|Próxima etapa|下一步|次の手順
+Enter to continue · Esc to return|Intro para continuar · Esc para volver|Eingabe weiter · Esc zurück|Invio continua · Esc indietro|إدخال للمتابعة · Esc للرجوع|Enter продолжить · Esc назад|Enter para avançar · Esc para voltar|回车继续 · Esc 返回|Enter で続行 · Esc で戻る
+No operations recorded|Sin operaciones registradas|Keine Vorgänge gespeichert|Nessuna operazione registrata|لا توجد عمليات مسجلة|Нет записанных операций|Nenhuma operação registrada|暂无操作记录|操作記録なし
+apps|aplicaciones|Apps|app|تطبيقات|приложений|aplicativos|应用|アプリ

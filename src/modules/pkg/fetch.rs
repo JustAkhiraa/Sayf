@@ -29,11 +29,7 @@ fn parse(line: &str) -> Result<FileSpec> {
         .strip_prefix('\'')
         .and_then(|s| s.strip_suffix('\''))
         .context("Lien APT invalide")?;
-    let (_, path) = uri
-        .strip_prefix("https://")
-        .or_else(|| uri.strip_prefix("http://"))
-        .and_then(|s| s.split_once('/'))
-        .context("Source réseau APT non compatible")?;
+    let path = uri.split_once(':').context("Source APT invalide")?.1;
     ensure!(
         !uri.contains(['@', '?', '#', '\\'])
             && !path.contains("..")
@@ -45,7 +41,9 @@ fn parse(line: &str) -> Result<FileSpec> {
         "Nom ou source APT invalide"
     );
     let digest = digest
-        .strip_prefix("SHA256:")
+        .split_once(':')
+        .filter(|(algo, _)| algo.eq_ignore_ascii_case("sha256"))
+        .map(|(_, sum)| sum)
         .context("SHA-256 absent des index APT")?;
     ensure!(
         digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()),
@@ -147,6 +145,39 @@ fn valid(path: &Path, file: &FileSpec) -> Result<bool> {
     io::copy(&mut fs::File::open(path)?, &mut hash)?;
     Ok(format!("{:x}", hash.finalize()) == file.digest)
 }
+fn native(apt: &Path, file: &FileSpec, dir: &Path) -> Result<()> {
+    // APT alone interprets mirror+file, local or other source transports.
+    let dest = dir.join(&file.name);
+    if valid(&dest, file)? {
+        return Ok(());
+    }
+    ensure!(
+        !dest.try_exists()?,
+        "Archive existante différente · {}",
+        file.name
+    );
+    let name = file
+        .name
+        .split_once('_')
+        .context("Nom de paquet APT inconnu")?
+        .0;
+    ensure!(
+        name.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".+-".contains(&b)),
+        "Nom de paquet invalide"
+    );
+    let temp = tempfile::tempdir_in(dir)?;
+    let op = Command::new(apt)
+        .current_dir(temp.path())
+        .args(["-o", "Acquire::Retries=3", "download", "--", name])
+        .stdin(Stdio::null())
+        .output()?;
+    ensure!(op.status.success(), "APT ne peut pas télécharger {name}");
+    let archive = temp.path().join(&file.name);
+    ensure!(valid(&archive, file)?, "Archive APT inattendue · {name}");
+    fs::hard_link(archive, dest)?;
+    Ok(())
+}
 fn one(file: &FileSpec, dir: &Path, probe: bool) -> Result<()> {
     let dest = dir.join(&file.name);
     let part = dir.join(format!(".{}.part", file.digest));
@@ -164,6 +195,11 @@ fn one(file: &FileSpec, dir: &Path, probe: bool) -> Result<()> {
                 let meta = fs::symlink_metadata(&part).ok();
                 if let Some(m) = meta {
                     ensure!(m.is_file(), "Cache non ordinaire");
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::MetadataExt;
+                        ensure!(m.nlink() == 1, "Fichier de reprise partagé");
+                    }
                     if m.len() >= file.size || attempt > 0 {
                         fs::remove_file(&part)?;
                     }
@@ -262,6 +298,15 @@ pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) 
         "Archives APT en conflit"
     );
     fs::create_dir_all(dir)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let meta = fs::symlink_metadata(dir)?;
+        ensure!(
+            meta.is_dir() && meta.mode() & 0o022 == 0,
+            "Choisissez un dossier privé, accessible en écriture uniquement par votre compte."
+        );
+    }
     let lock = fs::OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -275,7 +320,12 @@ pub fn run(host: &Host, packages: &[String], dir: &Path, fast: bool, dry: bool) 
         for _ in 0..files.len().min(4) {
             s.spawn(|| {
                 while let Some(file) = files.get(cursor.fetch_add(1, Ordering::Relaxed)) {
-                    let result = one(file, dir, fast);
+                    let result =
+                        if file.uri.starts_with("https://") || file.uri.starts_with("http://") {
+                            one(file, dir, fast)
+                        } else {
+                            native(apt, file, dir)
+                        };
                     let mut p = progress
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner);
