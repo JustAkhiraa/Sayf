@@ -27,7 +27,7 @@ pub(super) fn shell_block(palette: &Palette) -> Block<'static> {
     Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
-        .title(" Sayf · Cockpit ")
+        .title(" ╱ Sayf · Cockpit ")
         .style(style)
         .border_style(accent)
 }
@@ -178,4 +178,47 @@ pub(super) fn highlighted_preview(text: &str) -> Vec<Line<'static>> {
             Line::from(spans)
         })
         .collect()
+}
+
+pub(super) fn shorten(text: &str, width: usize) -> String {
+    use unicode_segmentation::UnicodeSegmentation;
+    if Line::raw(text).width() <= width {
+        return text.to_owned();
+    }
+    if width == 0 {
+        return String::new();
+    }
+    let mut left = String::new();
+    let mut right = String::new();
+    let mut remaining = width - 1;
+    for g in text.graphemes(true).rev() {
+        let n = Line::raw(g).width();
+        if n > remaining.saturating_sub(width / 2) {
+            break;
+        }
+        right.insert_str(0, g);
+        remaining -= n;
+    }
+    for g in text.graphemes(true) {
+        let n = Line::raw(g).width();
+        if n > remaining {
+            break;
+        }
+        left.push_str(g);
+        remaining -= n;
+    }
+    format!("{left}…{right}")
+}
+
+#[cfg(test)]
+mod clipping_tests {
+    use super::*;
+    #[test]
+    fn short_names_preserve_both_ends() {
+        let short = shorten("re\u{301}sume\u{301} fichier très long 日本語.pdf", 11);
+        assert!(short.starts_with("re\u{301}"));
+        assert!(short.ends_with(".pdf"));
+        assert!(Line::raw(short).width() <= 11);
+        assert_eq!(shorten("日", 0), "");
+    }
 }

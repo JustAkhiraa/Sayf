@@ -1,6 +1,9 @@
 //! Compact only recognised Nala/Flatpak output. The manager keeps the terminal
 //! for stdin and stderr, including sudo, debconf and permission questions.
-use super::{PlanOption, Step, UpdatePlan};
+use super::{
+    PlanOption, Step, UpdatePlan,
+    report::{self, Report},
+};
 use crate::{
     config::Theme,
     terminal::{Ink, paint},
@@ -38,7 +41,7 @@ impl Step {
             args = tail;
         }
         match program.file_name()?.to_str()? {
-            "nala" => Some(match args.first()?.to_str()? {
+            "apt-get" | "nala" => Some(match args.first()?.to_str()? {
                 "update" => Tool::Index,
                 "upgrade" => Tool::Upgrade,
                 _ => Tool::Nala,
@@ -55,6 +58,25 @@ impl UpdatePlan {
     }
 
     pub fn run_linux(&self, theme: Theme, completed: &mut usize) -> Result<()> {
+        self.linux_report(theme, completed, &mut Report::default())
+    }
+    pub fn linux_report(
+        &self,
+        theme: Theme,
+        completed: &mut usize,
+        session: &mut Report,
+    ) -> Result<()> {
+        session.manager = if self.planned().any(|s| s.apt().is_some()) {
+            "APT"
+        } else if self
+            .planned()
+            .any(|s| s.linux_tool() != Some(Tool::Flatpak))
+        {
+            "Nala"
+        } else {
+            "Flatpak"
+        }
+        .into();
         ensure!(
             self.compact_linux() && !self.enabled(PlanOption::Simulation),
             "Plan Linux invalide"
@@ -66,7 +88,10 @@ impl UpdatePlan {
         let mut reboot = false;
         for (index, step) in self.planned().enumerate() {
             let tool = step.linux_tool().context("Gestionnaire inconnu")?;
+            let apt = step.apt().is_some();
             let label = match tool {
+                Tool::Index if apt => "Sources  ·  APT",
+                Tool::Upgrade if apt => "Paquets système  ·  APT",
                 Tool::Index => "Sources  ·  Nala",
                 Tool::Upgrade => "Paquets système  ·  Nala",
                 Tool::Flatpak if step.args.first().is_some_and(|a| a == "update") => {
@@ -77,18 +102,54 @@ impl UpdatePlan {
             let badge = paint(format!(" {}/{} ", index + 1, total), Ink::Badge, color);
             writeln!(out, "\n  {badge}  {}", paint(label, Ink::Accent, color))?;
             out.flush()?;
+            let mut view = View::new(color);
+            view.apt = apt;
+            if apt && tool != Tool::Index {
+                let forecast = self.forecast(step)?;
+                forecast.print(&mut out, false, color)?;
+                for (name, reason) in &forecast.held {
+                    session.hold(name, reason);
+                }
+                for (name, (old, new)) in &forecast.upgrades {
+                    session.record(&format!("{name}  {old} → {new}"));
+                }
+                session.planned = Some(session.planned.unwrap_or(0) + forecast.upgrades.len());
+                session.withheld += forecast.held.len();
+                session.removed += forecast.removals.len();
+                session.warning |= !forecast.notes.is_empty();
+                view.upgrades = forecast
+                    .upgrades
+                    .into_iter()
+                    .map(|(k, (_, v))| (k, v))
+                    .collect();
+                view.prompt_shown = true;
+                out.flush()?;
+            }
             let mut child = std::process::Command::new(&step.program)
                 .args(self.args(step))
                 .stdout(Stdio::piped())
                 .spawn()
                 .with_context(|| format!("Lancement de {label}"))?;
-            let mut view = View::new(color);
+            view.report = std::mem::take(session);
+            view.report.record(label);
             let stdout = child.stdout.take().context("Sortie indisponible")?;
             let read = stream(stdout, &mut view, &mut out);
             let status = child.wait()?;
+            reboot |= view.reboot;
+            view.report.reboot = reboot;
+            if tool == Tool::Upgrade && !view.upgrades.is_empty() {
+                if let Some(db) = super::debian::Installed::read() {
+                    view.report.confirmed = Some(db.count(&view.upgrades, &mut view.report));
+                } else if status.success() && !view.configured.is_empty() {
+                    view.report.confirmed = Some(view.configured.len());
+                }
+            }
+            *session = std::mem::take(&mut view.report);
             read?;
             view.finish(&mut out)?;
-            reboot |= view.reboot;
+            if tool == Tool::Upgrade && session.planned.is_some() {
+                writeln!(out, "  ╱ {}", session.balance())?;
+            }
             if !status.success() {
                 writeln!(
                     out,
@@ -135,7 +196,15 @@ enum Group {
 #[derive(Default)]
 struct View {
     theme: Option<Theme>,
+    report: Report,
+    apt: bool,
     group: Group,
+    waiting: bool,
+    prompt_shown: bool,
+    removing: usize,
+    upgrades: std::collections::BTreeMap<String, String>,
+    configured: std::collections::BTreeSet<String>,
+    permissions: bool,
     table: bool,
     sample: Vec<String>,
     listed: usize,
@@ -167,6 +236,9 @@ impl View {
     }
 
     fn activity(&mut self, out: &mut impl Write, phase: &str, name: &str) -> io::Result<()> {
+        if self.report.calm || self.waiting {
+            return Ok(());
+        }
         let now = Instant::now();
         if self.live
             && self
@@ -179,7 +251,13 @@ impl View {
         let width = crossterm::terminal::size().map_or(72, |s| usize::from(s.0));
         let name: String = name
             .chars()
-            .take(width.saturating_sub(phase.chars().count() + 10) / 2)
+            .scan(
+                width.saturating_sub(phase.chars().count() + 10),
+                |left, c| {
+                    *left = left.checked_sub(if c.is_ascii() { 1 } else { 2 })?;
+                    Some(c)
+                },
+            )
             .collect();
         write!(
             out,
@@ -232,18 +310,79 @@ impl View {
         out.flush()
     }
 
+    fn prompt(&mut self, out: &mut impl Write) -> io::Result<()> {
+        self.clear(out)?;
+        if !self.prompt_shown
+            && (self.report.planned.is_some()
+                || self.report.removed > 0
+                || self.report.withheld > 0)
+        {
+            let counts = [
+                format!(
+                    "{} mises à jour",
+                    self.report
+                        .planned
+                        .map_or_else(|| "—".into(), |v| v.to_string())
+                ),
+                format!("{} retenus", self.report.withheld),
+                format!("{} retraits", self.report.removed),
+            ];
+            let gap = if crossterm::terminal::size().is_ok_and(|(w, _)| w < 60) {
+                "\n     "
+            } else {
+                "  ·  "
+            };
+            writeln!(out, "  ╱ Prévu  {}", counts.join(gap))?;
+            self.prompt_shown = true;
+        }
+        self.waiting = true;
+        writeln!(
+            out,
+            "  {}",
+            paint("À toi de répondre", Ink::Badge, self.theme)
+        )
+    }
     fn line(&mut self, raw: &str, out: &mut impl Write) -> io::Result<()> {
         let line = raw.trim();
         if line.is_empty() {
             return self.end_table(out);
         }
         let lower = line.to_lowercase();
-        if lower.contains("redémarrage")
-            || lower.contains("reboot required")
-            || lower.contains("please reboot")
-            || lower.contains("reboot may be required")
-        {
-            self.reboot = true;
+        self.report.record(line);
+        self.waiting = false;
+        self.reboot |= report::reboot_signal(line);
+        if self.permissions && !line.contains('?') {
+            let mut meanings = Vec::new();
+            for (key, meaning) in [
+                ("network", "réseau et Internet"),
+                ("filesystems", "accès aux fichiers indiqués"),
+                ("file access", "accès aux fichiers indiqués"),
+                ("ipc", "mémoire partagée entre applications"),
+                ("dbus", "communication entre applications"),
+                ("bus access", "communication entre applications"),
+            ] {
+                if lower.contains(key) {
+                    meanings.push(meaning);
+                }
+            }
+            if !meanings.is_empty() {
+                self.detail(out, line)?;
+                return self.detail(out, &format!("↳ {}", meanings.join(" · ")));
+            }
+        }
+        if lower.ends_with(" permissions:") || lower.starts_with("permissions pour ") {
+            self.permissions = true;
+        }
+        if let Some((app, runtime)) = line.split_once(" runtime is required by ") {
+            self.detail(out, line)?;
+            return self.detail(out, &format!("{runtime}\n     ↳ {app} · dépendance"));
+        }
+        if let Some((app, dependency)) = line.split_once(" requires runtime ") {
+            self.detail(out, line)?;
+            return self.detail(
+                out,
+                &format!("{app}\n     ↳ {dependency} · environnement requis"),
+            );
         }
         if line.contains('?')
             || line.ends_with("]:")
@@ -256,6 +395,9 @@ impl View {
             self.end_table(out)?;
             self.end_sources(out)?;
             self.clear(out)?;
+            if line.contains('?') || line.ends_with("]:") {
+                self.prompt(out)?;
+            }
             writeln!(
                 out,
                 "  {}  {line}",
@@ -266,6 +408,42 @@ impl View {
                 )
             )?;
             return out.flush();
+        }
+        if self.apt {
+            for prefix in [
+                "Setting up ",
+                "Paramétrage de ",
+                "Unpacking ",
+                "Dépaquetage de ",
+            ] {
+                if let Some(rest) = line.strip_prefix(prefix)
+                    && let Some(pkg) = rest.split_whitespace().next()
+                {
+                    let configured = matches!(prefix, "Setting up " | "Paramétrage de ");
+                    if configured
+                        && let Some(version) = self.upgrades.get(pkg)
+                        && rest.contains(&format!("({version})"))
+                    {
+                        self.configured.insert(pkg.to_string());
+                    }
+                    return self.activity(
+                        out,
+                        if configured {
+                            "Configuration"
+                        } else {
+                            "Déballage"
+                        },
+                        pkg,
+                    );
+                }
+            }
+            if line.starts_with("Hit:") || line.starts_with("Atteint :") {
+                self.repo += 1;
+                return Ok(());
+            }
+            if line.starts_with("Get:") || line.starts_with("Réception de :") {
+                return self.activity(out, "Téléchargement", line);
+            }
         }
         if self.repo > 0 && line == "InRelease" {
             return Ok(());
@@ -335,23 +513,41 @@ impl View {
             {
                 match self.group {
                     Group::Remove => {
+                        self.removing += 1;
+                        self.report.removed = self.removing;
+                        if self.removing == 1 {
+                            self.detail(out, "Suppressions prévues · vérifier chaque ligne")?;
+                        }
                         return self.detail(
                             out,
                             &format!(
-                                "{}  {name}  {old}",
+                                "{}  {line}",
                                 paint("− Retrait prévu", Ink::Error, self.theme)
                             ),
                         );
                     }
                     Group::Upgrade if new.starts_with(|c: char| c.is_ascii_digit()) => {
                         self.listed += 1;
+                        self.upgrades.insert(name.to_string(), new.to_string());
+                        self.report.planned = Some(self.upgrades.len());
                         if self.sample.is_empty() {
+                            let new = report::change(
+                                old,
+                                new,
+                                self.theme.is_some_and(Theme::allows_color),
+                            );
                             self.sample.push(format!("{name}  {old} → {new}"));
                         }
                         return Ok(());
                     }
                     Group::Held => {
                         self.listed += 1;
+                        self.report.withheld += 1;
+                        let why = line
+                            .split_once("Reason:")
+                            .or_else(|| line.split_once("Motif :"))
+                            .map_or("motif inconnu", |(_, v)| v.trim());
+                        self.report.hold(name, why);
                         if self.sample.len() < 3 {
                             self.sample.push(name.to_string());
                         }
@@ -373,6 +569,16 @@ impl View {
             && let Some((title, count)) = left.trim().rsplit_once(' ')
             && count.parse::<u32>().is_ok()
         {
+            if let Ok(n) = count.parse::<usize>() {
+                match title.trim() {
+                    "mettre à niveau" | "upgrade" => self.report.planned = Some(n),
+                    "retenu" | "kept back" => self.report.withheld = n,
+                    "auto-suppression" | "auto-remove" | "remove" | "supprimer" => {
+                        self.report.removed = self.report.removed.max(n)
+                    }
+                    _ => {}
+                }
+            }
             let (action, ink) = match title.trim() {
                 "mettre à niveau" | "upgrade" => ("à mettre à jour", Ink::Success),
                 "retenu" | "kept back" => ("retenus", Ink::Accent),
@@ -430,6 +636,11 @@ impl View {
             {
                 if phase == "Configuration" {
                     self.updated += 1;
+                    if let Some(version) = self.upgrades.get(pkg)
+                        && item.contains(&format!("({version})"))
+                    {
+                        self.configured.insert(pkg.to_owned());
+                    }
                 }
                 return self.activity(out, phase, pkg);
             }
@@ -483,6 +694,15 @@ impl View {
                     .filter(|s| !s.contains('█') && !s.contains('░'))
                     .collect::<Vec<_>>()
                     .join(" ");
+                if let Some(data) = report::transfer(&text) {
+                    let name = text
+                        .split_whitespace()
+                        .find(|f| {
+                            f.contains('.') && f.chars().next().is_some_and(char::is_alphabetic)
+                        })
+                        .unwrap_or("Flatpak");
+                    return self.activity(out, name, data);
+                }
                 self.activity(out, "Flatpak", &text)
             }
             _ => self.detail(out, line),
@@ -512,10 +732,14 @@ fn stream(mut input: impl Read + Send, view: &mut View, out: &mut impl Write) ->
             }
         })?;
         let mut buf = Vec::new();
+        let mut active = Instant::now();
+        let mut last_idle = 0;
         let result = (|| -> io::Result<()> {
             loop {
                 match rx.recv_timeout(Duration::from_millis(120)) {
                     Ok(bytes) => {
+                        active = Instant::now();
+                        last_idle = 0;
                         for byte in bytes {
                             if matches!(byte, b'\r' | b'\n') || buf.len() >= 16384 {
                                 view.line(&clean(&buf), out)?;
@@ -530,6 +754,11 @@ fn stream(mut input: impl Read + Send, view: &mut View, out: &mut impl Write) ->
                         view.end_table(out)?;
                         view.end_sources(out)?;
                         view.clear(out)?;
+                        let text = clean(&buf);
+                        if text.contains('?') || text.trim_end().ends_with("]:") {
+                            view.prompt(out)?;
+                        }
+                        view.waiting = true;
                         write!(
                             out,
                             "  {}  {}",
@@ -539,7 +768,17 @@ fn stream(mut input: impl Read + Send, view: &mut View, out: &mut impl Write) ->
                         out.flush()?;
                         buf.clear();
                     }
-                    Err(RecvTimeoutError::Timeout) => {}
+                    Err(RecvTimeoutError::Timeout) => {
+                        let elapsed = active.elapsed().as_secs();
+                        if elapsed >= 5 && last_idle != elapsed && view.live && !view.waiting {
+                            view.activity(
+                                out,
+                                "Dernière activité",
+                                &format!("il y a {elapsed} s"),
+                            )?;
+                            last_idle = elapsed;
+                        }
+                    }
                     Err(RecvTimeoutError::Disconnected) => {
                         if !buf.is_empty() {
                             view.line(&clean(&buf), out)?;

@@ -816,7 +816,7 @@ dependencies = [
 
 [[package]]
 name = "sayf"
-version = "0.3.3"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -833,6 +833,7 @@ dependencies = [
  "thiserror",
  "toml",
  "toml_edit",
+ "unicode-segmentation",
  "which",
 ]
 

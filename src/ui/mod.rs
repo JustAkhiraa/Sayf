@@ -1,12 +1,18 @@
+mod card;
 mod catalog;
+pub(crate) mod edit;
 mod explorer;
 mod guide;
 mod home;
+pub(crate) mod linear;
 mod monitor;
+mod panels;
 mod reader_search;
 mod render;
+pub(crate) mod space;
 mod state;
 pub(crate) mod theme;
+mod tools;
 pub(crate) mod updates;
 mod widgets;
 
@@ -79,6 +85,8 @@ pub fn assistant(host: &Host, config: &Config) -> Result<()> {
 }
 
 fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
+    app.prefs = config.interface.clone();
+    app.prefs.validate();
     let mut updated_config = None;
     loop {
         let config = updated_config.as_ref().unwrap_or(config);
@@ -88,7 +96,9 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             let mut redraw = true;
             loop {
                 app.poll(config.lang);
+                redraw |= app.catalog.poll();
                 if let View::System(system) = &mut app.view {
+                    system.inspect.configure(&app.prefs, app.focus);
                     system.refresh();
                 }
                 if redraw {
@@ -108,6 +118,12 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                     Event::Mouse(mouse) => app.mouse(mouse, host, config),
                     _ => Decision::Continue,
                 };
+                if app.prefs_dirty {
+                    app.prefs_dirty = false;
+                    if crate::config::save_interface(&app.prefs).is_err() {
+                        app.notice = Some("Préférences non enregistrées");
+                    }
+                }
                 if !matches!(decision, Decision::Continue) {
                     break decision;
                 }
@@ -115,6 +131,19 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
         };
         match decision {
             Decision::Quit => return Ok(()),
+            Decision::Edit(path, line) => match edit::run(path.clone(), line, config) {
+                Ok(true) if matches!(app.view, View::Output { .. }) => {
+                    app.refresh_document(path, line, config.lang)
+                }
+                Ok(true) => app.notice = Some("✓ Enregistré"),
+                Ok(false) => {}
+                Err(e) => app.output("Édition", &e.to_string()),
+            },
+            Decision::Space(path) => {
+                if let Err(error) = space::browse(path, config) {
+                    app.output("Espace disque", &error.to_string())
+                }
+            }
             action @ (Decision::SetLang(_)
             | Decision::SetTheme(_)
             | Decision::SetVf(_)
@@ -163,42 +192,103 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
             }
             Decision::Execute(plan) => {
                 app.from_catalog = false;
-                if plan.compact_linux()
-                    && !plan.enabled(crate::modules::pkg::PlanOption::Simulation)
-                {
-                    let mut completed = 0;
-                    if let Err(error) = plan.run_linux(config.theme, &mut completed) {
-                        eprintln!(
-                            "✗ {error:#}\n{completed}/{} étapes réussies.",
-                            plan.step_count()
-                        );
+                use crate::modules::pkg::{
+                    PlanOption,
+                    report::{Report, advice},
+                };
+                let start = std::time::Instant::now();
+                let mut session = Report {
+                    total: plan.step_count(),
+                    manager: if plan.compact_upgrade() {
+                        "WinGet"
+                    } else {
+                        "Paquets"
                     }
-                } else if !plan.enabled(crate::modules::pkg::PlanOption::Verbose)
-                    && plan.mac_tasks().is_some()
-                    && !plan.enabled(crate::modules::pkg::PlanOption::Simulation)
-                {
-                    if let Err(error) = updates::run(&plan, config, true) {
-                        eprintln!("✗ {error:#}");
+                    .into(),
+                    calm: app.prefs.calm,
+                    ..Default::default()
+                };
+                let refresh = plan.check_sayf(false);
+                session.sayf = match &refresh {
+                    Ok(false) => None,
+                    Ok(true) => Some("Sayf · version stable vérifiée"),
+                    Err(e) => {
+                        eprintln!("  ! {e:#} · réessayez avec sf self-update");
+                        session.warning = true;
+                        session.record(&format!("{e:#}"));
+                        Some("Sayf · vérification à relancer")
                     }
+                };
+                if let Some(message) = session.sayf {
+                    session.record(message);
+                }
+                let mut completed = 0;
+                let result = if let Err(e) = plan.manager_ready() {
+                    Err(e)
+                } else if plan.compact_linux() {
+                    plan.linux_report(config.theme, &mut completed, &mut session)
+                } else if !plan.enabled(PlanOption::Verbose) && plan.mac_tasks().is_some() {
+                    updates::run_report(&plan, config, true, &mut session)
                 } else {
                     let mut diagnostics = VecDeque::new();
-                    let mut completed = 0;
-                    let total = plan.step_count();
-                    match plan.run_in_cockpit(&mut diagnostics, &mut completed, config.theme) {
-                        Ok(()) if plan.compact_upgrade() => println!("✓ Opération terminée"),
-                        Ok(()) => println!("✓ Opération terminée · {completed}/{total}"),
-                        Err(error) => {
-                            eprintln!("✗ {error:#}\n{completed}/{total} étapes réussies.");
-                            let details = diagnostics.into_iter().collect::<Vec<_>>().join("\n");
-                            app.output(
-                                "Erreur du gestionnaire",
-                                &format!(
-                                    "{completed}/{total} étapes réussies.\n\n{error:#}\n\n{details}"
-                                ),
-                            );
-                        }
+                    plan.run_in_cockpit(
+                        &mut diagnostics,
+                        &mut completed,
+                        config.theme,
+                        &mut session,
+                    )
+                };
+                session.done =
+                    session.done.max(completed) + usize::from(matches!(refresh, Ok(true)));
+                session.total += usize::from(plan.refresh_sayf);
+                let result = result.and(refresh.map(|_| ()));
+                session.seconds = start.elapsed().as_secs();
+                match result {
+                    Ok(()) => {
+                        let clean = !session.warning
+                            && !session.reboot
+                            && session.withheld == 0
+                            && session.removed == 0
+                            && session.done == session.total
+                            && (session.planned.is_none() || session.planned == session.confirmed);
+                        let stars = if app.prefs.celebrate && !app.prefs.calm && clean {
+                            "  · ✧ ˚ ✦"
+                        } else {
+                            ""
+                        };
+                        println!(
+                            "  ✓ Opération terminée · {}/{} · {} s{stars}",
+                            session.done, session.total, session.seconds
+                        );
+                    }
+                    Err(e) => {
+                        let message = format!("{e:#}");
+                        let cause = session
+                            .lines
+                            .iter()
+                            .rev()
+                            .take(6)
+                            .cloned()
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        session.record(&message);
+                        eprintln!(
+                            "  ✗ {message}\n  {} étapes réussies sur {}.\n  → {}",
+                            session.done,
+                            session.total,
+                            advice(&format!("{message} {cause}"))
+                        );
                     }
                 }
+                if session.reboot {
+                    app.prefs.reboot = Some(sysinfo::System::boot_time());
+                    app.prefs.manager = session.manager.clone();
+                    if let Err(e) = crate::config::save_interface(&app.prefs) {
+                        eprintln!("Rappel non enregistré · {e}");
+                    }
+                }
+                app.report = session;
+                println!("  Au retour   L  Journal   R  Reçu");
                 print!(
                     "\n  {}  {} ",
                     crate::terminal::paint(

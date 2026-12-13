@@ -20,7 +20,7 @@ Le mode Sniper privilégie les commandes à une ou deux lettres. Préserver la c
 
 `src/os.rs` détecte l’OS, lit `ID` et `ID_LIKE` dans `/etc/os-release` sous Linux et résout les exécutables disponibles. La famille reconnue est déterminée par l’identité de la distribution avant les héritages. Pour une plateforme inconnue, expliquer le blocage.
 
-- Debian et Ubuntu utilisent obligatoirement `nala`. Ne jamais exécuter `apt` ni `apt-get`. La seule suggestion autorisée quand Nala manque est une commande servant à installer Nala. Ajouter `flatpak update` si Flatpak est disponible.
+- Sayf prépare le plan sur Debian et Ubuntu. APT résout les dépendances et exécute les opérations, avec `--no-remove` pour les mises à jour et installations. Nala est facultatif via `SAYF_DEBIAN_BACKEND=nala` ou en l’absence de `apt-get`. Préserver les confirmations du gestionnaire et proposer Flatpak si disponible.
 - NixOS utilise un flake explicitement configuré ou le profil utilisateur. Mettre à jour le flake puis reconstruire la génération ciblée. Le mode profil utilise `nix profile upgrade`.
 - Arch préfère `paru`, avec repli sur `pacman`. Fedora utilise `dnf5`.
 - macOS utilise `brew` et ajoute `mas` si disponible. Paralléliser uniquement les étapes indépendantes après validation des contraintes des moteurs.

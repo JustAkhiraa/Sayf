@@ -53,7 +53,8 @@ chmod 755 "$tmp/sf"
 ln -s sf "$tmp/sayf"
 mv -f "$tmp/sf" "$bin/sf"
 mv -f "$tmp/sayf" "$bin/sayf"
-touch "$bin/.sayf-managed"
+printf '%s\n' "$version" > "$tmp/managed"
+mv -f "$tmp/managed" "$bin/.sayf-managed"
 if [ -z "${SAYF_CURRENT_VERSION:-}" ]; then
   case "${SHELL:-}" in
     */zsh) profiles="${ZDOTDIR:-$HOME}/.zshrc" ;;

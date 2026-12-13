@@ -1,15 +1,28 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-06T22:07:14+01:00",
+  "updated_at": "2026-12-12T23:46:34+01:00",
   "steps": [
     {
       "id": "packages",
       "title": "Gestion des paquets",
       "state": "done",
-      "detail": "Installation, suppression et mise à jour ; plusieurs paquets, simulation et sortie détaillée. Plans testés pour Debian, Fedora, Arch, NixOS, macOS et Windows.",
+      "detail": "Planification Debian avec APT par défaut et Nala en option. Regroupement des demandes natives, protection contre les retraits et vérification des versions. Mise à jour intégrée de Sayf pour les installations gérées.",
       "files": [
         "src/modules/pkg.rs",
         "src/lib.rs"
+      ]
+    },
+    {
+      "id": "native04",
+      "title": "Cockpit et outils intégrés",
+      "state": "done",
+      "detail": "Catalogue et comparaison avant import, suivi des opérations, personnalisation, moniteur, éditeur UTF-8, tailles des dossiers et chemins enregistrés.",
+      "files": [
+        "src/ui/panels.rs",
+        "src/ui/monitor.rs",
+        "src/ui/edit.rs",
+        "src/modules/usage.rs",
+        "docs/INTERFACE-0.4.md"
       ]
     },
     {
@@ -366,6 +379,16 @@
       "detail": "Le diagnostic a interrogé le vrai Homebrew en lecture seule. Les changements de paquets ont été testés avec des gestionnaires factices et restent à valider sur des environnements de test adaptés.",
       "files": [
         "docs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "validation04",
+      "title": "Validation sur des postes réels",
+      "state": "external",
+      "detail": "Comparer sur machines identiques les temps d’installation, les retenues, les autorisations, les réponses interactives et le bilan après intervention. Les essais simulés ne mesurent pas les performances des gestionnaires.",
+      "files": [
+        "scripts/terminal_smoke.py",
+        "scripts/test_maintenance.py"
       ]
     }
   ],

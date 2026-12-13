@@ -14,6 +14,7 @@ pub struct App {
     pub name: &'static str,
     pub category: &'static str,
     pub libre: bool,
+    pub tags: &'static str,
     keywords: String,
     windows: &'static str,
     mac: &'static str,
@@ -21,7 +22,7 @@ pub struct App {
     pub site: &'static str,
 }
 
-fn normalize(text: &str) -> String {
+pub(crate) fn normalize(text: &str) -> String {
     text.to_lowercase()
         .chars()
         .filter(|c| c.is_alphanumeric())
@@ -58,6 +59,7 @@ pub static APPS: LazyLock<Vec<App>> = LazyLock::new(|| {
                 mac,
                 linux,
                 site,
+                tags,
                 keywords: normalize(&format!("{name} {id} {category} {tags} {license}")),
             })
         })
@@ -128,7 +130,7 @@ impl App {
                 };
                 if let Some(name) = native {
                     let tools: &[&str] = match platform {
-                        Platform::Debian => &["nala"],
+                        Platform::Debian => &["apt-get", "nala"],
                         Platform::Arch => &["pacman", "paru", "yay"],
                         Platform::Fedora => &["dnf5", "dnf"],
                         Platform::NixOS => &["nix"],
@@ -138,7 +140,7 @@ impl App {
                         return Ok(Source::Native(name));
                     }
                     if platform == Platform::Debian && self.linux.is_empty() {
-                        return Err("Nala requis");
+                        return Err("APT ou Nala requis");
                     }
                 }
                 if self.linux.is_empty() {

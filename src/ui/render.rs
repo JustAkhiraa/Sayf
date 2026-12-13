@@ -22,7 +22,17 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
         View::Themes(picker) => picker.preview(),
         _ => config.theme,
     };
-    let palette = Palette::from_theme(theme);
+    app.crumbs.clear();
+    let mut palette = Palette::from_theme(theme);
+    if app.appearance().ansi && !matches!(app.view, View::Themes(_)) {
+        use ratatui::style::Color;
+        palette.background = Color::Reset;
+        palette.text = Color::Reset;
+        if !super::theme::no_color() && theme.allows_color() {
+            palette.accent = Color::Cyan;
+            palette.secondary = Color::Yellow;
+        }
+    }
     let lang = config.lang;
     let accent = Style::default().fg(palette.accent);
     let shell = shell_block(&palette);
@@ -76,13 +86,56 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
         View::Palette { .. } => lang.text("Chercher une commande", "Find a command"),
         View::Input { kind, .. } | View::Loading { kind, .. } => kind.title(lang),
         View::Output { .. } => lang.text("Aperçu", "Preview"),
+        View::Confirm { .. } if app.from_catalog => lang.text("Vérification", "Review"),
         View::Confirm { .. } => lang.text("Paquets", "Packages"),
         View::System(_) => menu_items(lang)[6],
     };
-    let title = Line::from(vec![
-        Span::styled(location, accent.add_modifier(Modifier::BOLD)),
-        Span::raw(format!("  ·  {}", safe_text(&host.label))),
-    ]);
+    let mut title = Line::default();
+    if !matches!(app.view, View::Menu) && !app.standalone {
+        let home = lang.text("Accueil", "Home");
+        app.crumbs
+            .push((Rect::new(header.x, header.y, home.len() as u16, 1), 10));
+        title.push_span(Span::styled(
+            format!("{home} › "),
+            Style::default().fg(palette.secondary),
+        ));
+    }
+    if let Some(parent) = app.parent_label(lang) {
+        let x = header.x + title.width() as u16;
+        app.crumbs.push((
+            Rect::new(x, header.y, Line::raw(parent).width() as u16, 1),
+            1,
+        ));
+        title.push_span(Span::styled(
+            format!("{parent} › "),
+            Style::default().fg(palette.secondary),
+        ));
+    }
+    title.push_span(Span::styled(location, accent.add_modifier(Modifier::BOLD)));
+    if matches!(app.view, View::Menu) && app.prefs.reboot.is_some() {
+        title.push_span(Span::raw(format!(
+            "  ! Redémarrage · {} · X fermer",
+            safe_text(&app.prefs.manager)
+        )));
+    } else if app.focus {
+        title.push_span(Span::raw(" · F9 Concentration"));
+    } else if title.width() + host.label.len() + 11 < header.width as usize {
+        title.push_span(Span::raw(format!("  ·  {}", safe_text(&host.label))));
+    }
+    if title.width() + 10 <= header.width as usize {
+        title.push_span(Span::styled(
+            format!(
+                "{:>width$}",
+                if app.is_reading() {
+                    lang.text("F12 Aide", "F12 Help")
+                } else {
+                    lang.text("? Aide", "? Help")
+                },
+                width = header.width as usize - title.width() - 1
+            ),
+            accent,
+        ));
+    }
     let mut header_lines = vec![title];
     let description = app.notice.unwrap_or_else(|| {
         if matches!(app.view, View::Menu) {
@@ -129,7 +182,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
 
     let (back, action) = match &mut app.view {
         View::Catalog => {
-            app.catalog.draw(frame, body, host, &palette);
+            app.catalog.draw(frame, body, host, &palette, app.focus);
             if app.catalog.editing() {
                 ("[Échap] Annuler", "[Entrée] Valider")
             } else {
@@ -140,7 +193,7 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             }
         }
         View::Menu => {
-            home::draw(frame, body, app, config, &palette);
+            home::draw(frame, body, app, config, &palette, host);
             (
                 lang.text("[Q] Quitter\n[H] Historique", "[Q] Quit\n[H] Recent files"),
                 lang.text(
@@ -263,10 +316,15 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 let star = if pinned(path) { "★" } else { "" };
                 ListItem::new(format!(
                     "{icon}{star} {}",
-                    path.file_name()
-                        .unwrap_or(path.as_os_str())
-                        .to_string_lossy()
-                        .escape_debug()
+                    super::widgets::shorten(
+                        &path
+                            .file_name()
+                            .unwrap_or(path.as_os_str())
+                            .to_string_lossy()
+                            .escape_debug()
+                            .to_string(),
+                        area.width.saturating_sub(6) as usize
+                    )
                 ))
             });
             frame.render_stateful_widget(
@@ -342,7 +400,8 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                     lang.text("inactif", "off")
                 }
             ));
-            let block = section_block(lang.text(" Paramètres ", " Settings "), &palette);
+            lines.push_str(lang.text("\n[,] Apparence et lecture", "\n[,] Appearance and reading"));
+            let block = rounded_block(&palette).title(lang.text(" ╱ Paramètres ", " ╱ Settings "));
             let mut rows = block.inner(body);
             rows.height = rows.height.min(super::state::SETTINGS_KEYS.len() as u16);
             app.settings_area = rows;
@@ -781,6 +840,14 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 Rect::new(header.x, header.y + 1, header.width, 1),
             );
             frame.render_widget(reader_view.scroll((*scroll, *horizontal)), inner);
+            if *reader && app.prefs.guide && inner.height > 0 {
+                let y = inner.y
+                    + (inner.height / 3).min(rows.saturating_sub(1 + *scroll as usize) as u16);
+                frame.buffer_mut().set_style(
+                    Rect::new(inner.x, y, inner.width, 1),
+                    Style::default().add_modifier(Modifier::UNDERLINED),
+                );
+            }
             (
                 if search.draft.is_some() {
                     lang.text("[Échap] Annuler", "[Esc] Cancel")
@@ -856,10 +923,36 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                     }
                 }
             }
-            frame.render_widget(
-                Paragraph::new(safe_text(&confirmation(plan, lang))).scroll((*scroll, *horizontal)),
-                preview,
-            );
+            let text = safe_text(&confirmation(plan, lang));
+            let steps = text
+                .lines()
+                .map(|line| {
+                    if line.starts_with("➜")
+                        || line.starts_with("Vérifier")
+                        || line.starts_with("Review")
+                    {
+                        Line::styled(line, accent.add_modifier(Modifier::BOLD))
+                    } else if line.starts_with("  ") {
+                        Line::styled(line, Style::default().fg(palette.secondary))
+                    } else {
+                        Line::raw(line)
+                    }
+                })
+                .collect::<Vec<_>>();
+            let block = rounded_block(&palette).title(format!(
+                " ╱ {} {} ",
+                plan.total_actions(),
+                if plan.total_actions() == 1 {
+                    "étape"
+                } else {
+                    "étapes"
+                }
+            ));
+            let inner = block.inner(preview);
+            frame.render_widget(block, preview);
+            let max = text.lines().count().saturating_sub(inner.height.into());
+            *scroll = (*scroll).min(max.min(65535) as u16);
+            frame.render_widget(Paragraph::new(steps).scroll((*scroll, *horizontal)), inner);
             (
                 lang.text("[Échap] Annuler", "[Esc] Cancel"),
                 if plan.enabled(PlanOption::Simulation) {
@@ -892,6 +985,13 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
         }
     };
 
+    app.shortcuts = format!("{back}\n{action}").replace('\n', "   ");
+    let action = if app.focus {
+        action.lines().next().unwrap_or_default()
+    } else {
+        action
+    };
+    let back = back.lines().next().unwrap_or_default();
     let (back_area, action_area) = render_footer(frame, footer, back, action, &palette);
     app.back_area = back_area;
     app.action_area = action_area;
@@ -902,5 +1002,41 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             (Line::from(label).width() as u16).min(footer.right() - action_area.x),
             1,
         );
+    }
+
+    let ascii = app.appearance().ascii;
+    super::panels::draw(frame, area, app, &palette, config);
+    if ascii {
+        let protect = matches!(
+            app.view,
+            View::Output { .. }
+                | View::Input { .. }
+                | View::Confirm { .. }
+                | View::SearchResults(_)
+                | View::Explorer(_)
+        ) && app.panel.is_none();
+        let width = frame.area().width as usize;
+        for (i, c) in frame.buffer_mut().content.iter_mut().enumerate() {
+            if protect && body.contains(((i % width) as u16, (i / width) as u16).into()) {
+                continue;
+            }
+            let symbol = match c.symbol() {
+                "─" | "━" | "┄" => "-",
+                "╱" => "/",
+                "│" => "|",
+                "╭" | "╮" | "╯" | "╰" => "+",
+                "✓" => "x",
+                "➜" | "›" | "→" | "▸" => ">",
+                "←" => "<",
+                "↑" => "^",
+                "↓" => "v",
+                "★" | "●" | "◉" => "*",
+                "·" | "…" => ".",
+                "▏" => "|",
+                "▁" | "▂" | "▃" | "▄" | "▅" | "▆" | "▇" | "█" => "#",
+                _ => continue,
+            };
+            c.set_symbol(symbol);
+        }
     }
 }

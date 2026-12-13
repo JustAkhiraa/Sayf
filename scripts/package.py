@@ -13,7 +13,7 @@ name = 'sayf-' + version
 system = {'Darwin': 'macos', 'Linux': 'linux', 'Windows': 'windows'}.get(platform.system(), platform.system().lower())
 platform_name = f'{system}-{platform.machine().lower()}'
 suffix = '.exe' if system == 'windows' else ''
-files = [ROOT / path for path in ['Cargo.toml', 'Cargo.lock', 'flake.nix', 'config.example.toml', 'README.md', 'AGENT.md', 'CLAUDE.md', 'RANGEMENT.md', 'docs/PROPOSITIONS_V0.2.md', 'docs/REFERENCES.md', 'docs/VALIDATION.md', 'docs/SUIVI.html', 'docs/GUIDE.html', '.gitignore', 'work/project-status.json']]
+files = [ROOT / path for path in ['Cargo.toml', 'Cargo.lock', 'flake.nix', 'config.example.toml', 'README.md', 'AGENT.md', 'CLAUDE.md', 'RANGEMENT.md', 'docs/PROPOSITIONS_V0.2.md', 'docs/REFERENCES.md', 'docs/VALIDATION.md', 'docs/INTERFACE-0.4.md', 'docs/SUIVI.html', 'docs/GUIDE.html', '.gitignore', 'work/project-status.json']]
 for directory in ['src', 'tests', 'scripts', '.github']:
     files.extend(path for path in (ROOT / directory).rglob('*') if path.is_file() and '__pycache__' not in path.parts)
 for path in files:

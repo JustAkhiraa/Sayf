@@ -15,6 +15,8 @@ pub struct Config {
     pub vf_mode: VfMode,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub guided: bool,
+    #[serde(skip_serializing_if = "Interface::standard")]
+    pub interface: Interface,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favorites: Vec<String>,
     pub modules: Modules,
@@ -516,4 +518,56 @@ fn parse(path: &std::path::Path, contents: &str) -> Result<Config> {
             source,
         })?,
     )
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Interface {
+    pub simple: bool,
+    pub calm: bool,
+    pub density: usize,
+    pub guide: bool,
+    pub ansi: bool,
+    pub ascii: bool,
+    pub celebrate: bool,
+    pub pinned: Option<usize>,
+    pub layout: String,
+    pub custom: String,
+    pub threshold: u8,
+    pub reboot: Option<u64>,
+    pub manager: String,
+}
+
+impl Interface {
+    fn standard(&self) -> bool {
+        self == &Self::default()
+    }
+    pub fn validate(&mut self) {
+        self.density = self.density.min(2);
+        self.pinned = self.pinned.filter(|i| *i < 9);
+        self.threshold = self.threshold.min(100);
+        for layout in [&mut self.layout, &mut self.custom] {
+            let mut seen = String::new();
+            for c in layout.chars() {
+                if "cdn".contains(c) && !seen.contains(c) {
+                    seen.push(c);
+                }
+            }
+            *layout = seen;
+        }
+        if self
+            .reboot
+            .is_some_and(|boot| boot.abs_diff(sysinfo::System::boot_time()) > 2)
+        {
+            self.reboot = None;
+        }
+    }
+}
+
+pub fn save_interface(settings: &Interface) -> Result<()> {
+    edit_config(|doc| {
+        let table = toml::to_string(settings)?.parse::<toml_edit::DocumentMut>()?;
+        doc["interface"] = toml_edit::Item::Table(table.into_table());
+        Ok(())
+    })
 }

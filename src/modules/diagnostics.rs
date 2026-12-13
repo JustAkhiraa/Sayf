@@ -36,9 +36,22 @@ pub fn info(host: &Host, config: &Config, wide: bool, color: bool) -> String {
     .filter_map(|(name, active)| active.then_some(name))
     .collect::<Vec<_>>()
     .join(", ");
+    let sys = if config.modules.sys {
+        let mut system = sysinfo::System::new();
+        system.refresh_memory();
+        format!(
+            "RAM · {} / {}   ·   {} h d’activité",
+            super::sys::size(system.used_memory()),
+            super::sys::size(system.total_memory()),
+            sysinfo::System::uptime() / 3600
+        )
+    } else {
+        "Système · mesures désactivées".to_string()
+    };
     let facts = [
         format!("Sayf (سيف) · {}", env!("CARGO_PKG_VERSION")),
         format!("Système · {} · {}", host.label, std::env::consts::ARCH),
+        sys,
         format!("Outils · {}", tools(host)),
         format!("Thème · {}", config.theme.name()),
         format!("Langue · {}", config.lang.name()),
@@ -105,7 +118,14 @@ pub fn doctor(host: &Host, config: &Config, updates: bool, mut out: impl Write) 
     if updates {
         let choices: &[(&str, &[&str], &[i32])] = match host.platform {
             Platform::MacOS => &[("brew", &["outdated"], &[0])],
-            Platform::Debian => &[("nala", &["list", "--upgradable", "--no-tui"], &[0])],
+            Platform::Debian => &[
+                (
+                    "apt-get",
+                    &["--simulate", "upgrade", "--with-new-pkgs", "--no-remove"],
+                    &[0],
+                ),
+                ("nala", &["list", "--upgradable", "--no-tui"], &[0]),
+            ],
             Platform::Fedora => &[
                 ("dnf5", &["--cacheonly", "check-upgrade"], &[0, 100]),
                 ("dnf", &["--cacheonly", "check-update"], &[0, 100]),

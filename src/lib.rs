@@ -51,6 +51,25 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
+    /// Ouvrir le menu linéaire en texte simple
+    Simple,
+    /// Modifier un fichier texte UTF-8 dans le terminal
+    E { fichier: PathBuf },
+    /// Analyser le poids des dossiers et ouvrir la vue interactive
+    Du {
+        #[arg(default_value = ".")]
+        chemin: PathBuf,
+        #[arg(long)]
+        once: bool,
+    },
+    /// Classer les dossiers enregistrés et retrouver leur chemin
+    Z {
+        #[arg(long, conflicts_with = "query")]
+        add: Option<PathBuf>,
+        query: Vec<String>,
+    },
+    /// Afficher les commandes et simuler le plan APT avec les index actuels
+    Plan,
     /// Mettre à jour Sayf depuis la dernière version stable
     SelfUpdate {
         #[arg(long, hide = true)]
@@ -352,6 +371,8 @@ fn run(cli: Cli) -> Result<()> {
                     Action::Theme { .. }
                         | Action::Lang { .. }
                         | Action::Info
+                        | Action::Plan
+                        | Action::Simple
                         | Action::Doctor { .. }
                         | Action::Vf { .. }
                         | Action::Ask { .. }
@@ -424,6 +445,29 @@ fn run(cli: Cli) -> Result<()> {
                 Ok(())
             }
         }
+        Some(Action::E { fichier }) => {
+            ensure!(modules.files, "Module files désactivé");
+            ui::edit::run(fichier, None, &config).map(|_| ())
+        }
+        Some(Action::Z { add, query }) => {
+            ensure!(modules.files, "Module files désactivé");
+            modules::jump::run(add, query)
+        }
+        Some(Action::Du { chemin, once }) => {
+            ensure!(modules.files, "Module files désactivé");
+            if once || !io::stdout().is_terminal() || !io::stdin().is_terminal() {
+                modules::usage::Usage::scan(&chemin, &std::sync::atomic::AtomicBool::new(false))?
+                    .write(&mut io::stdout().lock())
+            } else {
+                ui::space::browse(chemin, &config)
+            }
+        }
+        Some(Action::Plan) => {
+            ensure!(modules.pkg, "Le module pkg est désactivé");
+            modules::pkg::update_plan(&os::Host::detect()?, &config.packages)?
+                .inspect(&mut io::stdout().lock())
+        }
+        Some(Action::Simple) => ui::linear::run(&os::Host::detect()?, &config),
         Some(Action::Info) => {
             let host = os::Host::detect()?;
             let tty = io::stdout().is_terminal();
@@ -474,8 +518,14 @@ fn run(cli: Cli) -> Result<()> {
             ensure!(modules.pkg, "Le module pkg est désactivé dans config.toml");
             let host = os::Host::detect()?;
             let plan = modules::pkg::update_plan(&host, &config.packages)?;
+            let refresh = plan.check_sayf(dry_run);
+            if let Err(e) = &refresh {
+                eprintln!("! {e:#} · la mise à jour des paquets continue.");
+            }
+            plan.manager_ready()?;
             if !dry_run && !verbose && io::stdout().is_terminal() && plan.mac_tasks().is_some() {
-                return ui::updates::run(&plan, &config, false);
+                ui::updates::run(&plan, &config, false)?;
+                return refresh.map(|_| ());
             }
             println!(
                 "{} · {}",
@@ -486,7 +536,8 @@ fn run(cli: Cli) -> Result<()> {
                 },
                 host.label
             );
-            plan.run(dry_run, verbose, config.theme)
+            plan.run(dry_run, verbose, config.theme)?;
+            refresh.map(|_| ())
         }
         Some(Action::I {
             ref paquets,

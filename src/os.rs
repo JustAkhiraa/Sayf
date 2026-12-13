@@ -65,7 +65,7 @@ impl Host {
         };
 
         let names: &[&str] = match platform {
-            Platform::Debian => &["nala", "flatpak", "sudo"],
+            Platform::Debian => &["apt-get", "nala", "flatpak", "sudo", "dpkg-query"],
             Platform::NixOS => &["nix", "nixos-rebuild", "sudo", "flatpak"],
             Platform::Arch => &["paru", "yay", "pacman", "sudo", "flatpak"],
             Platform::Fedora => &["dnf5", "dnf", "sudo", "flatpak"],

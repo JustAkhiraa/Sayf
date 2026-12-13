@@ -1,9 +1,9 @@
 use super::{
-    state::{App, ITEMS, menu_help, menu_items},
+    state::{App, menu_help, menu_items},
     theme::Palette,
     widgets::rounded_block,
 };
-use crate::config::Config;
+use crate::{config::Config, modules::pkg, os::Host};
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
@@ -12,12 +12,37 @@ use ratatui::{
     widgets::{Padding, Paragraph, Wrap},
 };
 
+impl App {
+    fn order(&self) -> Vec<usize> {
+        let mut order = if self.prefs.simple {
+            vec![0, 1, 3]
+        } else {
+            (0..9).collect()
+        };
+        if let Some(i) = self.prefs.pinned {
+            order.retain(|v| *v != i);
+            order.insert(0, i);
+        }
+        order
+    }
+    pub(super) fn move_menu(&mut self, delta: isize) {
+        let order = self.order();
+        let pos = order
+            .iter()
+            .position(|i| Some(*i) == self.selection.selected())
+            .unwrap_or_default();
+        self.selection.select(Some(
+            order[pos.saturating_add_signed(delta).min(order.len() - 1)],
+        ));
+    }
+}
 pub(super) fn draw(
     frame: &mut Frame,
     body: Rect,
     app: &mut App,
     config: &Config,
     palette: &Palette,
+    host: &Host,
 ) {
     let lang = config.lang;
     let groups = [
@@ -25,57 +50,95 @@ pub(super) fn draw(
         lang.text("Fichiers", "Files"),
         lang.text("Système et réglages", "System and settings"),
     ];
-    let labels = menu_items(lang);
-    let selected = app.selection.selected().unwrap_or_default();
-    let wide = body.width >= 76;
-    let rows = (ITEMS.len() + groups.len()) as u16;
+    let mut labels = menu_items(lang);
+    if app.prefs.simple {
+        labels[0] = lang.text("Entretenir", "Maintain");
+        labels[3] = lang.text("Explorer", "Explore");
+    }
+    let order = app.order();
+    let selected = app
+        .selection
+        .selected()
+        .filter(|i| order.contains(i))
+        .unwrap_or(order[0]);
+    app.selection.select(Some(selected));
+    let wide = body.width >= 76 && !app.focus;
     let [menu, details] = if wide {
-        Layout::horizontal([Constraint::Length(34), Constraint::Min(1)])
+        Layout::horizontal([Constraint::Length(33), Constraint::Min(1)])
             .spacing(2)
             .areas(body)
     } else {
-        Layout::vertical([Constraint::Length(rows), Constraint::Min(0)]).areas(body)
+        Layout::vertical([
+            Constraint::Length(if app.focus {
+                2
+            } else if app.prefs.simple {
+                8
+            } else {
+                12
+            }),
+            Constraint::Min(0),
+        ])
+        .areas(body)
     };
-    let accent = Style::default().fg(palette.accent);
-    let section = Style::default()
+    let accent = Style::default()
+        .fg(palette.accent)
+        .add_modifier(Modifier::BOLD);
+    let secondary = Style::default()
         .fg(palette.secondary)
         .add_modifier(Modifier::BOLD);
-
-    for (group, heading) in groups.into_iter().enumerate() {
-        let top = menu.y + group as u16 * 4;
+    let heads = !app.prefs.simple && !app.focus && app.prefs.density != 1;
+    let stride = if app.prefs.density == 2
+        && menu.height >= order.len() as u16 * 2 + if heads { 3 } else { 0 }
+    {
+        2
+    } else {
+        1
+    };
+    let mut y = menu.y;
+    let mut last = None;
+    for i in order {
+        if app.focus && i != selected {
+            continue;
+        }
+        let pinned = app.prefs.pinned == Some(i);
+        if heads && !pinned && last != Some(i / 3) {
+            frame.render_widget(
+                Line::styled(format!("  {}", groups[i / 3]), secondary),
+                Rect::new(menu.x, y, menu.width, 1),
+            );
+            last = Some(i / 3);
+            y += 1;
+        }
+        let row = Rect::new(menu.x, y, menu.width, 1);
+        app.menu_rows[i] = row;
+        let active = i == selected;
+        let marker = if active { "╱" } else { " " };
+        let suffix = if !App::enabled(i, config) {
+            lang.text(" · désactivé", " · disabled")
+        } else if pinned {
+            "  ★"
+        } else {
+            ""
+        };
+        let line = Line::from(vec![
+            Span::styled(format!(" {marker} {}  ", i + 1), accent),
+            Span::raw(format!("{}{suffix}", labels[i])),
+        ]);
         frame.render_widget(
-            Paragraph::new(format!("  {heading}")).style(section),
-            Rect::new(menu.x, top, menu.width, 1),
-        );
-        for offset in 0..3 {
-            let index = group * 3 + offset;
-            let row = Rect::new(menu.x, top + 1 + offset as u16, menu.width, 1);
-            app.menu_rows[index] = row;
-            let disabled = !App::enabled(index, config);
-            let focused = selected == index;
-            let key = if focused { "›" } else { " " };
-            let suffix = if disabled {
-                lang.text(" · désactivé", " · disabled")
-            } else {
-                ""
-            };
-            let style = if focused {
-                accent.add_modifier(Modifier::BOLD | Modifier::REVERSED)
+            Paragraph::new(line).style(if active {
+                accent.add_modifier(Modifier::REVERSED)
             } else {
                 Style::default()
-            };
-            frame.render_widget(
-                Paragraph::new(Line::from(vec![
-                    Span::styled(format!(" {key} {}  ", index + 1), accent),
-                    Span::raw(format!("{}{suffix}", labels[index])),
-                ]))
-                .style(style),
-                row,
-            );
-        }
+            }),
+            row,
+        );
+        y += stride;
     }
-
-    let help = if App::enabled(selected, config) {
+    if details.height == 0 {
+        return;
+    }
+    let enabled = App::enabled(selected, config);
+    let help = if enabled {
         menu_help(lang)[selected]
     } else {
         lang.text(
@@ -83,24 +146,53 @@ pub(super) fn draw(
             "Enable this feature in settings.",
         )
     };
-    if wide {
-        let card = rounded_block(palette)
-            .padding(Padding::horizontal(2))
-            .title(format!(
-                " {} ",
-                lang.text("Action sélectionnée", "Selected action")
-            ));
-        let lines = vec![
-            Line::styled(labels[selected], accent.add_modifier(Modifier::BOLD)),
+    let mut lines = vec![
+        Line::styled(format!("{}  ·  {}", selected + 1, labels[selected]), accent),
+        Line::default(),
+        Line::raw(help),
+    ];
+    if !app.focus && selected == 0 && enabled && details.height >= 10 {
+        lines.push(Line::default());
+        match pkg::update_plan(host, &config.packages) {
+            Ok(plan) => {
+                lines.push(Line::styled(
+                    format!(
+                        "{} {}  ·  {}",
+                        plan.total_actions(),
+                        if plan.total_actions() == 1 {
+                            "étape"
+                        } else {
+                            "étapes"
+                        },
+                        plan.rights()
+                    ),
+                    secondary,
+                ));
+                lines.push(Line::raw("Entrée pour vérifier les commandes."));
+            }
+            Err(e) => lines.push(Line::raw(e.to_string())),
+        }
+    }
+    if details.height >= 14 && !app.focus {
+        lines.extend([
             Line::default(),
-            Line::raw(help),
-        ];
-        let area = Rect::new(details.x, details.y, details.width, details.height.min(7));
+            Line::styled("Raccourcis", secondary),
+            Line::raw("P  Épingler     D  Démo     ,  Apparence"),
+            Line::raw("L  Journal      R  Reçu     ?  Aide"),
+        ]);
+    }
+    let card = rounded_block(palette)
+        .padding(Padding::horizontal(1))
+        .title(format!(
+            " ╱ {} ",
+            lang.text("Action sélectionnée", "Selected action")
+        ));
+    if details.height > 5 {
         frame.render_widget(
             Paragraph::new(lines).block(card).wrap(Wrap { trim: true }),
-            area,
+            details,
         );
-    } else if details.height >= 2 {
+    } else {
         frame.render_widget(Paragraph::new(help).wrap(Wrap { trim: true }), details);
     }
 }

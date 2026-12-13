@@ -65,9 +65,7 @@ sayf/
 Au démarrage, `os.rs` identifie l'environnement cible et expose une interface unifiée `SystemEnvironment`.
 
 * **Linux — Debian / Ubuntu / dérivés (`ID=debian` ou `ID_LIKE=debian` dans `/etc/os-release`) :**
-  * **RÈGLE CRITIQUE :** Utiliser **exclusivement `nala`** (`sudo nala update && sudo nala upgrade -y`, `sudo nala install`, `sudo nala remove --autoremove`).
-  * **Ne jamais appeler ni suggérer `apt` ou `apt-get`**, sauf si le binaire `nala` est absent du système (auquel cas afficher une invite claire pour installer `nala` en premier lieu).
-  * Si `flatpak` est installé sur la machine, chaîner automatiquement `flatpak update -y` lors de `sf u`.
+  * Sayf prépare le plan sur Debian et Ubuntu. APT résout les dépendances et exécute les opérations, avec `--no-remove` pour les mises à jour et installations. Nala est facultatif via `SAYF_DEBIAN_BACKEND=nala` ou en l’absence de `apt-get`. Préserver les confirmations du gestionnaire et proposer Flatpak si disponible.
 * **Linux — NixOS (`ID=nixos`) :**
   * Détecter la présence d'un flake système (`/etc/nixos/flake.nix`) ou d'une configuration classique, et orchestrer la mise à jour avec un résumé clair des paquets modifiés.
 * **Linux — Arch / Fedora :**
@@ -123,7 +121,7 @@ Chaque écran, commande et message d’erreur doit satisfaire les 3 niveaux de p
 ### Modèle *Hooked* (Nir Eyal — *Hooked*) appliqué de façon éthique
 Transformer `sf` en réflexe quotidien utile — sans manipulation, bruit ni notifications intrusives :
 1. **Déclencheur (*Trigger*) :**
-   * *Externe discret* : commande unique de 2 lettres (`sf`), aide contextuelle directe, et suggestion claire de l’étape suivante après un blocage (ex. installer `nala` si absent).
+   * *Externe discret* : commande unique de 2 lettres (`sf`), aide contextuelle directe, et suggestion claire de l’étape suivante après un blocage (ex. vérifier le plan avec `sf plan`).
    * *Interne* : associer `sf` aux moments clés du poste de travail (« je veux vérifier mon système / trouver un fichier / mettre à jour ma machine » → `sf s`, `sf f`, `sf u`).
 2. **Action (Friction minimale — modèle Fogg `B = MAP`) :**
    * Aucun drapeau verbeux obligatoire pour les usages courants ; saisie tolérante aux espaces dans le Cockpit ; valeurs par défaut intelligentes (auto-détection OS, TTY vs pipe).

@@ -21,3 +21,15 @@ sys = true
 # Les commandes intégrées restent prioritaires sur les raccourcis.
 [aliases]
 ll = ["l", "-l"]
+
+# Apparence du Cockpit. Ces choix sont aussi disponibles avec F10.
+[interface]
+simple = false
+density = 0
+calm = false
+guide = false
+ansi = false
+ascii = false
+celebrate = false
+layout = "cdn"
+threshold = 0

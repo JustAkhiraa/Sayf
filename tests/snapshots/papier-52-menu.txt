@@ -1,8 +1,8 @@
-╭ Sayf · Cockpit ──────────────────────────────────╮
-│Accueil  ·  MacOS                                 │
+╭ ╱ Sayf · Cockpit ────────────────────────────────╮
+│Accueil  ·  MacOS                          ? Aide │
 │↑ ↓ Choisir · [F1] Guide · [F2] Favoris           │
 │  Paquets                                         │
-│ › 1  Mettre à jour                               │
+│ ╱ 1  Mettre à jour                               │
 │   2  Installer                                   │
 │   3  Supprimer                                   │
 │  Fichiers                                        │
@@ -14,5 +14,5 @@
 │   8  Paramètres                                  │
 │   9  À propos                                    │
 │[Q] Quitter            [Entrée] Ouvrir            │
-│[H] Historique         [Ctrl+P] Recherche rapide  │
+│                       [Ctrl+P] Recherche rapide  │
 ╰──────────────────────────────────────────────────╯

@@ -42,7 +42,10 @@ struct Metric<'a> {
 }
 
 impl Metric<'_> {
-    fn draw(&self, frame: &mut Frame, area: Rect, palette: &Palette) {
+    fn draw(&self, frame: &mut Frame, area: Rect, palette: &Palette, s: &LiveSystem, index: usize) {
+        if area.height < 3 || area.width < 5 {
+            return;
+        }
         let compact = area.height < 5;
         let mut inner = area;
         if !compact {
@@ -69,10 +72,12 @@ impl Metric<'_> {
         );
         if inner.height > 3 && !self.history.is_empty() {
             let count = self.history.len().min(width as usize);
+            let skip = (s.inspect.cursor + 1).saturating_sub(count);
             let samples: Vec<_> = self
                 .history
                 .iter()
-                .skip(self.history.len() - count)
+                .skip(self.history.len() - count - skip)
+                .take(count)
                 .copied()
                 .collect();
             let graph = Rect::new(
@@ -88,6 +93,49 @@ impl Metric<'_> {
                     .style(Style::default().fg(self.color)),
                 graph,
             );
+            if s.inspect.threshold > 0 {
+                let y = graph.bottom()
+                    - 1
+                    - ((graph.height - 1) * u16::from(s.inspect.threshold) / 100);
+                frame.buffer_mut().set_style(
+                    Rect::new(graph.x, y, graph.width, 1),
+                    Style::default().add_modifier(Modifier::UNDERLINED),
+                );
+            }
+            if s.paused {
+                let x = graph.right() - 1 - (s.inspect.cursor - skip) as u16;
+                frame.buffer_mut().set_style(
+                    Rect::new(x, graph.y, 1, graph.height),
+                    Style::default().add_modifier(Modifier::REVERSED),
+                );
+            }
+            if !s.inspect.times.is_empty() {
+                let axis = if s.paused {
+                    let val = self
+                        .history
+                        .iter()
+                        .rev()
+                        .nth(s.inspect.cursor)
+                        .copied()
+                        .unwrap_or_default();
+                    format!(" −{} · {val} %", s.inspect.time(s.inspect.cursor))
+                } else if let Some(t) = s.inspect.since[index] {
+                    format!(
+                        " ≥{} % · {} s",
+                        s.inspect.threshold,
+                        s.inspect
+                            .times
+                            .back()
+                            .map_or(0, |now| now.duration_since(t).as_secs())
+                    )
+                } else {
+                    format!(" −{} → 0 s", s.inspect.time(count - 1))
+                };
+                frame.render_widget(
+                    Line::styled(axis, strong(self.color)),
+                    Rect::new(area.x + 1, area.bottom() - 1, area.width - 2, 1),
+                );
+            }
         }
     }
 }
@@ -104,6 +152,11 @@ fn metrics(
     let [cpu, mem] = Layout::horizontal([Constraint::Fill(1); 2])
         .spacing(1)
         .areas(cards);
+    let (cpu, mem) = match system.inspect.zoom {
+        Some('1') => (cards, Rect::default()),
+        Some('2') => (Rect::default(), cards),
+        _ => (cpu, mem),
+    };
     let load = s.cpu.clamp(0.0, 100.0);
     let ram = sys::percent(s.memory_used, s.memory_total);
     Metric {
@@ -114,7 +167,7 @@ fn metrics(
         detail: format!("{} {}", s.cores, lang.text("cœurs", "cores")),
         history: &system.cpu_history,
     }
-    .draw(frame, cpu, palette);
+    .draw(frame, cpu, palette, system, 0);
     Metric {
         label: lang.text("Mémoire", "Memory"),
         color: palette.accent,
@@ -127,7 +180,7 @@ fn metrics(
         detail: format!("{} / {}", size(s.memory_used), size(s.memory_total)),
         history: &system.memory_history,
     }
-    .draw(frame, mem, palette);
+    .draw(frame, mem, palette, system, 1);
     let uptime = format!(
         "{} {} {:02} h {:02} min",
         s.uptime / 86400,
@@ -158,6 +211,34 @@ fn metrics(
         swap
     };
     frame.render_widget(Line::raw(swap), right);
+    if system.paused && !system.inspect.times.is_empty() {
+        let pos = system.inspect.cursor;
+        let cpu = system
+            .cpu_history
+            .iter()
+            .rev()
+            .nth(pos)
+            .copied()
+            .unwrap_or_default();
+        let ram = system
+            .memory_history
+            .iter()
+            .rev()
+            .nth(pos)
+            .copied()
+            .unwrap_or_default();
+        frame.render_widget(ratatui::widgets::Clear, meta);
+        frame.render_widget(
+            Line::styled(
+                format!(
+                    " ← −{}   CPU {cpu} %   RAM {ram} % →",
+                    system.inspect.time(pos)
+                ),
+                strong(palette.accent),
+            ),
+            meta,
+        );
+    }
 }
 
 struct Row {
@@ -215,18 +296,21 @@ fn disks(
         lang.text("Aucun volume accessible", "No volumes available")
     } else {
         lang.text(
-            "Disques  ·  utilisé / capacité",
-            "Disks  ·  used / capacity",
+            "Disques  ·  libre / capacité  ·  % utilisé",
+            "Disks  ·  free / capacity  ·  % used",
         )
     };
-    let rows = s
-        .disks
-        .iter()
+    let mut sorted: Vec<_> = s.disks.iter().collect();
+    if !system.inspect.by_name {
+        sorted.sort_by_key(|d| d.total.saturating_sub(d.used));
+    }
+    let rows = sorted
+        .into_iter()
         .map(|d| {
             let percent = sys::percent(d.used, d.total);
             let mut spans = vec![Span::raw(format!(
                 "{:>10} / {:>10}   ",
-                size(d.used),
+                size(d.total.saturating_sub(d.used)),
                 size(d.total)
             ))];
             if area.width >= 80 {
@@ -258,7 +342,7 @@ fn network(
     palette: &Palette,
 ) {
     let mut interfaces: Vec<_> = s.networks.iter().collect();
-    if system.section == Section::All {
+    if system.section == Section::All && system.inspect.zoom != Some('4') {
         interfaces.retain(|n| n.received != 0 || n.transmitted != 0);
         interfaces.sort_by_key(|n| std::cmp::Reverse(n.received.saturating_add(n.transmitted)));
     }
@@ -274,17 +358,38 @@ fn network(
             .text("Aucune interface accessible", "No interfaces available")
             .into();
     }
+    let scale = interfaces
+        .iter()
+        .map(|n| n.received.max(n.transmitted))
+        .max()
+        .unwrap_or(1)
+        .max(1);
+    let half = (area.width.saturating_sub(46) / 2).min(14) as usize;
+    let bar = |n: u64, left: bool| {
+        let k = (n as u128 * half as u128).div_ceil(scale as u128) as usize;
+        let solid = "━".repeat(k);
+        let blank = " ".repeat(half - k);
+        if left {
+            format!("{blank}{solid}")
+        } else {
+            format!("{solid}{blank}")
+        }
+    };
     let mut rows: Vec<_> = interfaces
         .into_iter()
         .map(|n| Row {
             name: n.name.escape_debug().to_string(),
             values: Line::from(vec![
                 Span::styled(
-                    format!("↓ {:>10}/s   ", size(n.received)),
+                    format!("↓ {:>10}/s {}│", size(n.received), bar(n.received, true)),
                     strong(palette.secondary),
                 ),
                 Span::styled(
-                    format!("↑ {:>10}/s", size(n.transmitted)),
+                    format!(
+                        "{} ↑ {:>10}/s",
+                        bar(n.transmitted, false),
+                        size(n.transmitted)
+                    ),
                     strong(palette.accent),
                 ),
             ]),
@@ -353,35 +458,60 @@ pub(super) fn draw(
         );
         return;
     };
-    let max_scroll = match system.section {
+    let section = match system.inspect.zoom {
+        Some('p' | 'c') => return super::tools::extras(frame, body, system, palette),
+        Some('1' | '2') => Section::Core,
+        Some('3') => Section::Disks,
+        Some('4') => Section::Network,
+        _ if system.inspect.focus && system.section == Section::All => Section::Core,
+        _ => system.section,
+    };
+    let max_scroll = match section {
         Section::Core => {
             metrics(frame, body, s, system, lang, palette);
             0
         }
         Section::All => {
+            let layout = if system.inspect.layout.is_empty() {
+                "cdn"
+            } else {
+                &system.inspect.layout
+            };
             let height = match body.height {
                 0..=13 => 4,
                 14..=16 => 6,
                 _ => 8,
             };
-            let [core, storage, net] = Layout::vertical([
-                Constraint::Length(height),
-                Constraint::Fill(1),
-                Constraint::Fill(1),
-            ])
-            .areas(body);
-            metrics(frame, core, s, system, lang, palette);
-            disks(frame, storage, s, system, lang, palette);
-            network(frame, net, s, system, lang, palette);
-            let active = s
-                .networks
-                .iter()
-                .filter(|n| n.received != 0 || n.transmitted != 0)
-                .count();
-            s.disks
-                .len()
-                .saturating_sub(storage.height as usize - 1)
-                .max(active.saturating_sub(net.height as usize - 1))
+            let parts = Layout::vertical(layout.chars().map(|c| {
+                if c == 'c' && layout.len() > 1 {
+                    Constraint::Length(height)
+                } else {
+                    Constraint::Fill(1)
+                }
+            }))
+            .split(body);
+            let mut max = 0;
+            for (panel, r) in layout.chars().zip(parts.iter().copied()) {
+                let count = match panel {
+                    'd' => {
+                        disks(frame, r, s, system, lang, palette);
+                        s.disks.len()
+                    }
+                    'n' => {
+                        network(frame, r, s, system, lang, palette);
+                        s.networks
+                            .iter()
+                            .filter(|n| n.received != 0 || n.transmitted != 0)
+                            .count()
+                    }
+                    _ => {
+                        metrics(frame, r, s, system, lang, palette);
+                        0
+                    }
+                };
+                max = max.max(count.saturating_sub(r.height.saturating_sub(1) as usize));
+            }
+            max
         }
         Section::Disks => {
             disks(frame, body, s, system, lang, palette);

@@ -1,9 +1,13 @@
 pub mod assistant;
 pub mod catalog;
 pub mod diagnostics;
+pub mod document;
 pub mod files;
+pub mod inventory;
+pub mod jump;
 pub mod pkg;
 pub mod search;
 pub mod self_update;
 pub mod sys;
+pub mod usage;
 mod winget;

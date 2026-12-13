@@ -1,18 +1,18 @@
-╭ Sayf · Cockpit ──────────────────────────────────╮
-│Paquets  ·  MacOS                                 │
+╭ ╱ Sayf · Cockpit ────────────────────────────────╮
+│Accueil › Paquets  ·  MacOS                ? Aide │
 │                                                  │
 │                                                  │
 │3 [ ] Simulation         4 [x] Détails            │
-│Vérifier les commandes                            │
-│                                                  │
-│➜ 1/1 · Installer les paquets                     │
-│  "brew" ["install", "--", "ripgrep", "fd"]       │
-│                                                  │
-│Ces commandes modifieront les paquets.            │
-│O : exécuter · Échap : annuler · flèches : défiler│
-│                                                  │
-│                                                  │
-│                                                  │
+│╭ ╱ 1 étape ─────────────────────────────────────╮│
+││Vérifier les commandes                          ││
+││                                                ││
+││Droits administrateur possibles                 ││
+││➜ 1/1 · Installer les paquets                   ││
+││  brew install -- ripgrep fd                    ││
+││                                                ││
+││Ces commandes modifieront les paquets.          ││
+││O exécuter · Échap annuler · ↑ ↓ défiler        ││
+│╰────────────────────────────────────────────────╯│
 │[Échap] Annuler        [O] Exécuter               │
 │                                                  │
 ╰──────────────────────────────────────────────────╯

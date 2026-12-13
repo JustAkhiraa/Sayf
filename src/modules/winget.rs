@@ -1,4 +1,5 @@
 //! Compact the WinGet transcript without changing the packages it upgrades.
+use super::pkg::report;
 use crate::{
     config::Theme,
     terminal::{Ink, paint},
@@ -13,6 +14,7 @@ use std::{
 #[derive(Default)]
 struct Progress {
     versions: BTreeMap<String, String>,
+    planned: Option<usize>,
     explicit: Vec<String>,
     table: usize,
     current: Option<String>,
@@ -51,7 +53,17 @@ impl Progress {
         match ok {
             Some(true) => {
                 self.success += 1;
-                writeln!(out, "  {} {label}", paint("✓", Ink::Success, self.color))
+                let display = if let Some((before, new)) = label.rsplit_once(" → ")
+                    && let Some(old) = before.split_whitespace().last()
+                {
+                    format!(
+                        "{before} → {}",
+                        report::change(old, new, self.color.is_some_and(Theme::allows_color))
+                    )
+                } else {
+                    label
+                };
+                writeln!(out, "  {} {display}", paint("✓", Ink::Success, self.color))
             }
             Some(false) => {
                 self.failed.push(label.clone());
@@ -107,6 +119,7 @@ impl Progress {
                 .map(|s| format!("{s} → "))
                 .unwrap_or_default();
             let version = version.split_whitespace().last().unwrap_or("");
+            self.planned = Some(total);
             let label = format!("{index:>2}/{total}  {name}  ·  {old}{version}");
             self.status(out, &format!("➜ {label}"))?;
             self.current = Some(label);
@@ -120,7 +133,9 @@ impl Progress {
         {
             self.finish(out, Some(false))?;
         } else if let Some(label) = &self.current {
-            if lower.contains("administrat") {
+            if let Some(data) = report::transfer(line) {
+                self.status(out, &format!("↓ {data}  ·  {label}"))?;
+            } else if lower.contains("administrat") {
                 self.status(out, &format!("⚠ Autorisation administrateur · {label}"))?;
             } else if lower.starts_with("téléchargement") || lower.starts_with("downloading") {
                 self.status(out, &format!("↓ Téléchargement · {label}"))?;
@@ -137,6 +152,7 @@ pub(super) fn run(
     color: Option<Theme>,
     live: bool,
     diagnostics: &mut VecDeque<String>,
+    session: &mut report::Report,
 ) -> Result<()> {
     let mut child = command
         .stdout(Stdio::piped())
@@ -158,7 +174,7 @@ pub(super) fn run(
         )
     });
     let mut progress = Progress {
-        live,
+        live: live && !session.calm,
         color,
         ..Default::default()
     };
@@ -189,6 +205,9 @@ pub(super) fn run(
                         diagnostics.pop_front();
                     }
                     diagnostics.push_back(line.clone());
+                    session.manager = "WinGet".into();
+                    session.record(&line);
+                    session.reboot |= report::reboot_signal(&line);
                     progress.line(&line, &mut out)?;
                 }
                 b if buffer.len() < 16384 => buffer.push(b),
@@ -215,7 +234,19 @@ pub(super) fn run(
             progress.pending.len()
         )?;
     }
+    session.planned = progress.planned;
+    session.confirmed = if progress.success > 0 {
+        Some(progress.success)
+    } else {
+        None
+    };
+    session.warning |= !progress.failed.is_empty() || !progress.pending.is_empty();
+    if session.planned.is_some() {
+        writeln!(out, "  ╱ {}", session.balance())?;
+    }
+    session.withheld = progress.explicit.len();
     for id in progress.explicit {
+        session.hold(&id, "ciblage explicite requis");
         writeln!(out, "  ↳ À cibler séparément · {id}")?;
     }
     if !ok || !progress.failed.is_empty() {

@@ -1,26 +1,26 @@
-╭ Sayf · Cockpit ──────────────────────────────────────────────────────────────────────────────────╮
-│Accueil  ·  MacOS                                                                                 │
+╭ ╱ Sayf · Cockpit ────────────────────────────────────────────────────────────────────────────────╮
+│Accueil  ·  MacOS                                                                          ? Aide │
 │↑ ↓ Choisir · [F1] Guide · [F2] Favoris                                                           │
-│  Paquets                           ╭ Action sélectionnée ───────────────────────────────────────╮│
-│ › 1  Mettre à jour                 │  Mettre à jour                                             ││
-│   2  Installer                     │                                                            ││
-│   3  Supprimer                     │  Prévisualiser les mises à jour des paquets avant de les   ││
-│  Fichiers                          │  lancer.                                                   ││
-│   4  Lister les fichiers           │                                                            ││
-│   5  Lire un fichier               ╰────────────────────────────────────────────────────────────╯│
-│   6  Rechercher                                                                                  │
-│  Système et réglages                                                                             │
-│   7  Moniteur système                                                                            │
-│   8  Paramètres                                                                                  │
-│   9  À propos                                                                                    │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  Paquets                          ╭ ╱ Action sélectionnée ──────────────────────────────────────╮│
+│ ╱ 1  Mettre à jour                │ 1  ·  Mettre à jour                                         ││
+│   2  Installer                    │                                                             ││
+│   3  Supprimer                    │ Prévisualiser les mises à jour des paquets avant de les     ││
+│  Fichiers                         │ lancer.                                                     ││
+│   4  Lister les fichiers          │                                                             ││
+│   5  Lire un fichier              │ 3 étapes  ·  Droits administrateur possibles                ││
+│   6  Rechercher                   │ Entrée pour vérifier les commandes.                         ││
+│  Système et réglages              │                                                             ││
+│   7  Moniteur système             │ Raccourcis                                                  ││
+│   8  Paramètres                   │ P  Épingler     D  Démo     ,  Apparence                    ││
+│   9  À propos                     │ L  Journal      R  Reçu     ?  Aide                         ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   │                                                             ││
+│                                   ╰─────────────────────────────────────────────────────────────╯│
 │[Q] Quitter                                 [Entrée] Ouvrir                                       │
-│[H] Historique                              [Ctrl+P] Recherche rapide                             │
+│                                            [Ctrl+P] Recherche rapide                             │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

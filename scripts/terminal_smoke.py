@@ -121,6 +121,9 @@ def run_session(root, args, exercise):
 
     def send(data):
         os.write(fd, data)
+        # Keep Esc separate from an Alt+key chord.
+        if data == b'\x1b':
+            time.sleep(0.13)
 
     try:
         exercise(expect, send)
@@ -451,6 +454,105 @@ esac
     flatpak.unlink()
 
 
+def design(expect, send):
+    expect('Mettre à jour')
+    send(b'?')
+    expect('Aide · cet écran')
+    send(b'\x1b')
+    expect('Action sélectionnée')
+    send(b'd')
+    expect('Démo · aucune installation')
+    send(b' \r ')
+    expect('1 choix')
+    send(b'\x1b')
+    expect('Mettre à jour')
+    send(b',')
+    expect('Apparence · aperçu')
+    send(b'1234\r')
+    expect('Entretenir')
+    send(b'7')
+    expect('Mémoire')
+    send(b'l')
+    expect('Moniteur · disposition')
+    send(b'2+s\r')
+    expect('CPU')
+    send(b' 2')
+    expect('en pause')
+    send(b'\x1b[D')
+    expect('RAM')
+    send(b'\x1b')
+    expect('Mémoire')
+    send(b'y')
+    expect('Aperçu privé')
+    send(b'\x1b')
+    expect('en pause')
+    send(b' ')
+    send(b'c')
+    expect('Cœurs')
+    send(b'\x1b')
+    expect('Mémoire')
+    send(b'\x1b')
+    expect('Entretenir')
+    send(b',')
+    expect('Apparence · aperçu')
+    send(b'12234\r')
+    expect('Mettre à jour')
+    send(b'8t')
+    expect('Thèmes · aperçu')
+    send(b'c')
+    expect('Comparaison')
+    send(b'\x1b')
+    expect('Thèmes · aperçu')
+    send(b'\x1b')
+    expect('Mode FR')
+    send(b'\x1b')
+    expect('Mettre à jour')
+    send(b'2')
+    expect('0 cochées')
+    send(b'vlc ')
+    expect('1 cochée')
+    send(b'\x1b[15~')
+    expect('Importer')
+    send(b'\r')
+    expect('dans la liste')
+    send(b'\r')
+    expect('doublons')
+    send(b'\x1a')
+    expect('Dernier import annulé')
+    send(b'\x1b')
+    expect('Mettre à jour')
+    send(b'q')
+
+
+def editing(expect, send):
+    expect('Édition')
+    send(b'hello')
+    send(b'\x13')
+    expect('Enregistré')
+    send(b'!')
+    send(b'\x1b')
+    expect('abandonner')
+    send(b'\x1b')
+
+
+def usage(expect, send):
+    expect('Taille logique')
+    expect('sample.rs')
+    send(b'\x1b')
+
+
+def apt_preview(root):
+    # The real resolver runs in simulation only, using the existing package indexes.
+    import subprocess
+    if Path('/usr/bin/apt-get').is_file() and os.environ.get('GITHUB_ACTIONS'):
+        env = dict(os.environ, PATH='/usr/bin:/bin', HOME=str(root),
+                   XDG_CONFIG_HOME=str(root / 'config'), SAYF_NO_UPDATE='1')
+        env.pop('SAYF_DEBIAN_BACKEND', None)
+        preview = subprocess.run([str(BINARY), 'plan'], text=True, capture_output=True,
+                                 env=env, timeout=60, check=True)
+        assert 'Plan APT' in preview.stdout and '--no-remove' in preview.stdout
+
+
 with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     root = Path(directory)
     (root / 'bin').mkdir()
@@ -466,6 +568,7 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
         path.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$SAYF_TEST_LOG"\nexit 0\n')
     if sys.platform.startswith('linux') and Path('/etc/debian_version').exists():
         debian_updates(root)
+        apt_preview(root)
     run_session(root, [], cockpit)
     arguments = (root / 'commands.log').read_text()
     assert arguments.count('ripgrep') == 1, 'Cancelled removal was executed'
@@ -475,4 +578,11 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     run_session(root, [], favorites)
     assert (root / 'sample.rs').exists(), 'Removing a favorite deleted the file'
     run_session(root, ['s', '--interval', '250'], standalone)
+    (root / 'sayf-apps.toml').write_text('version = 1\napps = ["vlc", "firefox", "paintnet"]\n')
+    run_session(root, [], design)
+    run_session(root, ['e', 'note.txt'], editing)
+    assert (root / 'note.txt').read_text() == 'hello'
+    run_session(root, ['du'], usage)
+    import subprocess
+    subprocess.run([sys.executable, str(Path(__file__).with_name('test_maintenance.py')), str(BINARY)], check=True)
     print('Terminal OK: files, mouse, search, guide, favorites, themes, packages, system pause, terminal restoration.')

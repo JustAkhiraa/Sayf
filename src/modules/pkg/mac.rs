@@ -75,6 +75,8 @@ impl Report {
 
 pub enum Event {
     Start(usize),
+    Log(String),
+    Idle(u64),
     Item(usize, String),
     End(usize, Report, Option<String>),
 }
@@ -100,6 +102,7 @@ fn execute(step: &Step, task: Task, index: usize, tx: &SyncSender<Event>) -> Res
                     .filter(|c| !c.is_control())
                     .take(512)
                     .collect();
+                let _ = tx.send(Event::Log(text.clone()));
                 if report.observe(task, &text) {
                     let _ = tx.send(Event::Item(index, report.item.clone()));
                 }
@@ -160,8 +163,19 @@ impl UpdatePlan {
                 }
                 (1..steps.len()).try_for_each(run)
             })?;
-            for event in rx {
-                receive(event);
+            let mut last = std::time::Instant::now();
+            loop {
+                match rx.recv_timeout(std::time::Duration::from_secs(1)) {
+                    Ok(event) => {
+                        last = std::time::Instant::now();
+                        receive(event);
+                    }
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                    Err(mpsc::RecvTimeoutError::Timeout) if last.elapsed().as_secs() >= 5 => {
+                        receive(Event::Idle(last.elapsed().as_secs()))
+                    }
+                    _ => {}
+                }
             }
             worker
                 .join()

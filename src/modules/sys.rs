@@ -9,6 +9,40 @@ pub struct Monitor {
     last: Instant,
 }
 
+pub struct ProcessRow {
+    pub name: String,
+    pub memory: u64,
+    pub cpu: f32,
+}
+impl Monitor {
+    pub fn cores(&self) -> Vec<f32> {
+        self.system.cpus().iter().map(|c| c.cpu_usage()).collect()
+    }
+    pub fn top(&mut self, memory: bool) -> Vec<ProcessRow> {
+        use sysinfo::{ProcessRefreshKind, ProcessesToUpdate};
+        self.system.refresh_processes_specifics(
+            ProcessesToUpdate::All,
+            true,
+            ProcessRefreshKind::nothing().with_cpu().with_memory(),
+        );
+        let mut rows: Vec<_> = self.system.processes().values().collect();
+        rows.sort_by(|a, b| {
+            if memory {
+                b.memory().cmp(&a.memory())
+            } else {
+                b.cpu_usage().total_cmp(&a.cpu_usage())
+            }
+        });
+        rows.into_iter()
+            .take(5)
+            .map(|p| ProcessRow {
+                name: p.name().to_string_lossy().into_owned(),
+                memory: p.memory(),
+                cpu: p.cpu_usage(),
+            })
+            .collect()
+    }
+}
 pub struct Snapshot {
     pub cpu: f32,
     pub cores: usize,

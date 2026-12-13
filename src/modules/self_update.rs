@@ -5,6 +5,10 @@ use std::{
     time::Duration,
 };
 
+pub fn included() -> bool {
+    env::var_os("SAYF_NO_UPDATE").is_none()
+        && env::current_exe().is_ok_and(|path| path.with_file_name(".sayf-managed").is_file())
+}
 pub fn update(background: bool) -> Result<()> {
     let exe = env::current_exe()?;
     let dir = exe.parent().context("Dossier Sayf introuvable")?;
@@ -39,6 +43,24 @@ pub fn update(background: bool) -> Result<()> {
     } else {
         lock.lock()?;
     }
+    // A background check may already have swapped the executable while this
+    // session was open. Use the installed version, never downgrade it.
+    let current = env!("CARGO_PKG_VERSION");
+    let version = |s: &str| -> Option<[u32; 3]> {
+        let mut parts = s.split('.');
+        let numbers = [
+            parts.next()?.parse().ok()?,
+            parts.next()?.parse().ok()?,
+            parts.next()?.parse().ok()?,
+        ];
+        parts.next().is_none().then_some(numbers)
+    };
+    let saved = fs::read_to_string(&marker).unwrap_or_default();
+    let installed = if version(saved.trim()) > version(current) {
+        saved.trim()
+    } else {
+        current
+    };
     #[cfg(windows)]
     let mut command = {
         let mut cmd = Command::new("powershell.exe");
@@ -57,7 +79,7 @@ pub fn update(background: bool) -> Result<()> {
         cmd
     };
     command
-        .env("SAYF_CURRENT_VERSION", env!("CARGO_PKG_VERSION"))
+        .env("SAYF_CURRENT_VERSION", installed)
         .stdin(Stdio::null());
     if background {
         command.stdout(Stdio::null()).stderr(Stdio::null());
@@ -66,6 +88,12 @@ pub fn update(background: bool) -> Result<()> {
         command.status()?.success(),
         "Mise à jour de Sayf interrompue"
     );
+    if !background
+        && let Ok(v) = fs::read_to_string(&marker)
+        && version(v.trim()) > version(current)
+    {
+        println!("  ✓ Sayf {} sera actif au prochain lancement.", v.trim());
+    }
     fs::File::options()
         .write(true)
         .open(marker)?

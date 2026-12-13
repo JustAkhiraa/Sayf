@@ -45,7 +45,7 @@ pub(super) const HELP: [&str; 9] = [
     "Consulter la fiche système et la configuration active.",
 ];
 
-pub(super) const SETTINGS_KEYS: [char; 8] = ['l', 't', 'v', '1', '2', '3', '4', 'g'];
+pub(super) const SETTINGS_KEYS: [char; 9] = ['l', 't', 'v', '1', '2', '3', '4', 'g', ','];
 
 pub(super) fn menu_items(lang: Lang) -> [&'static str; 9] {
     let english = [
@@ -150,6 +150,7 @@ impl InputKind {
 }
 
 pub(super) struct LiveSystem {
+    pub(super) inspect: super::tools::Inspect,
     monitor: sys::Monitor,
     pub(super) snapshot: Option<sys::Snapshot>,
     next: Instant,
@@ -165,6 +166,7 @@ pub(super) struct LiveSystem {
 impl LiveSystem {
     pub(super) fn new(interval: Duration) -> Self {
         Self {
+            inspect: Default::default(),
             monitor: sys::Monitor::new(),
             snapshot: None,
             next: Instant::now() + sysinfo::MINIMUM_CPU_UPDATE_INTERVAL,
@@ -193,6 +195,17 @@ impl LiveSystem {
                     history.pop_front();
                 }
                 history.push_back(value);
+            }
+            self.inspect.record(
+                [
+                    snapshot.cpu as u64,
+                    sys::percent(snapshot.memory_used, snapshot.memory_total),
+                ],
+                Instant::now(),
+            );
+            self.inspect.cores = self.monitor.cores();
+            if self.inspect.zoom == Some('p') {
+                self.inspect.processes = self.monitor.top(self.inspect.memory_first);
             }
             self.snapshot = Some(snapshot);
             self.next = Instant::now() + self.interval;
@@ -289,6 +302,8 @@ pub(super) enum Decision {
     Continue,
     Quit,
     Execute(pkg::UpdatePlan),
+    Space(PathBuf),
+    Edit(PathBuf, Option<usize>),
     SetLang(Lang),
     SetTheme(Theme),
     SetGuided(bool),
@@ -347,6 +362,14 @@ impl SearchOptions {
 }
 
 pub(super) struct App {
+    pub(super) prefs: crate::config::Interface,
+    pub(super) prefs_dirty: bool,
+    pub(super) panel: Option<super::panels::Panel>,
+    pub(super) crumbs: Vec<(Rect, usize)>,
+    pub(super) shortcuts: String,
+    pub(super) report: pkg::report::Report,
+    pub(super) document: Option<PathBuf>,
+    pub(super) focus: bool,
     pub(super) catalog: super::catalog::Catalog,
     pub(super) from_catalog: bool,
     pub(super) selection: ListState,
@@ -384,6 +407,14 @@ pub(super) struct App {
 impl App {
     pub(super) fn new(standalone: bool, interval: Duration) -> Self {
         Self {
+            prefs: Default::default(),
+            prefs_dirty: false,
+            panel: None,
+            crumbs: vec![],
+            shortcuts: String::new(),
+            report: Default::default(),
+            document: None,
+            focus: false,
             catalog: Default::default(),
             from_catalog: false,
             selection: ListState::default().with_selected(Some(0)),
@@ -484,6 +515,7 @@ impl App {
 
     pub(super) fn output(&mut self, title: &str, text: &str) {
         self.code = None;
+        self.document = None;
         self.view = View::Output {
             title: title.into(),
             lines: safe_text(text).lines().map(str::to_owned).collect(),
@@ -691,7 +723,7 @@ impl App {
                 }
             }
             Ok(WorkerOutput::Matches(mut results)) => {
-                results.query = Some(value);
+                results.query = Some(value.clone());
                 self.view = View::SearchResults(results);
             }
             Err(error) if self.previous_search.is_some() || self.previous_favorites.is_some() => {
@@ -703,7 +735,7 @@ impl App {
             Err(error) => {
                 self.view = View::Input {
                     kind,
-                    value,
+                    value: value.clone(),
                     error: Some(error),
                 }
             }
@@ -716,9 +748,38 @@ impl App {
                 ..
             } = &mut self.view
         {
+            self.document = Some(PathBuf::from(&value));
             *reader = true;
             *wrap = true;
             *numbered |= self.reader.numbered;
+        }
+    }
+
+    pub(super) fn is_reading(&self) -> bool {
+        matches!(&self.view, View::Input { .. } | View::Palette { .. })
+            || matches!(&self.view,View::Output{search,..} if search.draft.is_some())
+            || matches!(&self.view,View::Explorer(e) if e.draft.is_some())
+            || matches!(self.view, View::Catalog) && self.catalog.editing()
+    }
+    pub(super) fn parent_label(&self, lang: Lang) -> Option<&'static str> {
+        if self.previous_search.is_some() {
+            Some(menu_items(lang)[5])
+        } else if self.previous_plan.is_some() {
+            Some(lang.text("Plan", "Plan"))
+        } else if self.from_catalog {
+            Some(if self.catalog.basket() {
+                "Installer › Ma liste"
+            } else {
+                "Installer"
+            })
+        } else if matches!(self.view, View::Languages(_) | View::Themes(_)) {
+            Some(menu_items(lang)[7])
+        } else if self.previous_explorer.is_some() {
+            Some(menu_items(lang)[3])
+        } else if self.previous_favorites.is_some() {
+            Some(lang.text("Favoris", "Favorites"))
+        } else {
+            None
         }
     }
 
@@ -780,6 +841,9 @@ impl App {
     }
 
     pub(super) fn paste(&mut self, text: &str) {
+        if self.panel.is_some() {
+            return;
+        }
         if self.guide_page.is_some() {
             return;
         }
@@ -831,6 +895,19 @@ impl App {
         config: &Config,
     ) -> Decision {
         let position = (mouse.column, mouse.row).into();
+        if self.panel.is_some() {
+            return Decision::Continue;
+        }
+        if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+            && let Some(&(_, levels)) = self.crumbs.iter().find(|(rect, _)| rect.contains(position))
+        {
+            for _ in 0..levels {
+                if matches!(self.view, View::Menu) || self.back() {
+                    break;
+                }
+            }
+            return Decision::Continue;
+        }
         if self.guide_page.is_some() {
             if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
                 let key = if self.back_area.contains(position) {
@@ -891,7 +968,7 @@ impl App {
         if self.usable
             && matches!(self.view, View::Catalog)
             && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
-            && let Some(key) = self.catalog.click(mouse.column, mouse.row)
+            && let Some(key) = self.catalog.click(mouse.column, mouse.row, host)
         {
             return self.key(KeyEvent::new(key, KeyModifiers::NONE), host, config);
         }
@@ -1079,6 +1156,10 @@ impl App {
         }
     }
 
+    pub(super) fn refresh_document(&mut self, path: PathBuf, line: Option<usize>, lang: Lang) {
+        self.code = None;
+        self.open_hit(path, line, lang);
+    }
     fn open_hit(&mut self, path: PathBuf, line: Option<usize>, lang: Lang) {
         if !path.is_file() {
             self.replace_result_view(View::Menu);
@@ -1144,6 +1225,9 @@ impl App {
                 _ => {}
             }
             return Decision::Continue;
+        }
+        if let Some(decision) = self.panel_key(key, config) {
+            return decision;
         }
         if key.code == KeyCode::F(1) && self.usable && !self.standalone {
             self.guide_page = Some(0);
@@ -1214,6 +1298,13 @@ impl App {
                 }
                 KeyCode::Down | KeyCode::Tab => {
                     self.settings_cursor = (self.settings_cursor + 1).min(SETTINGS_KEYS.len() - 1);
+                }
+                KeyCode::Enter if SETTINGS_KEYS[self.settings_cursor] == ',' => {
+                    return self.key(
+                        KeyEvent::new(KeyCode::Char(','), KeyModifiers::NONE),
+                        host,
+                        config,
+                    );
                 }
                 KeyCode::Enter => key.code = KeyCode::Char(SETTINGS_KEYS[self.settings_cursor]),
                 _ => {}
@@ -1427,7 +1518,7 @@ impl App {
                         )
                     }
                     KeyCode::Char('q') => return Decision::Quit,
-                    KeyCode::Char('?') => self.open_assistant(),
+                    KeyCode::Char('a') => self.open_assistant(),
                     KeyCode::Char('h' | 'H') => {
                         let hits = self
                             .recent
@@ -1440,14 +1531,10 @@ impl App {
                             .collect();
                         self.view = View::SearchResults(SearchResults::new(hits, false, true));
                     }
-                    KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => {
-                        self.selection.select(Some(selected.saturating_sub(1)))
-                    }
-                    KeyCode::Down | KeyCode::Tab | KeyCode::Char('j') => self
-                        .selection
-                        .select(Some((selected + 1).min(ITEMS.len() - 1))),
-                    KeyCode::Home => self.selection.select(Some(0)),
-                    KeyCode::End => self.selection.select(Some(ITEMS.len() - 1)),
+                    KeyCode::Up | KeyCode::BackTab | KeyCode::Char('k') => self.move_menu(-1),
+                    KeyCode::Down | KeyCode::Tab | KeyCode::Char('j') => self.move_menu(1),
+                    KeyCode::Home => self.move_menu(-10),
+                    KeyCode::End => self.move_menu(10),
                     KeyCode::Enter | KeyCode::Right => self.open(selected, host, config),
                     KeyCode::Char(c @ '1'..='9') => {
                         let index = (c as u8 - b'1') as usize;
@@ -1642,6 +1729,8 @@ impl App {
                     system.horizontal = 0;
                 }
                 KeyCode::Char(' ') => {
+                    system.inspect.cursor = 0;
+                    system.inspect.since = [None; 2];
                     system.paused = !system.paused;
                     system.next = Instant::now();
                 }
@@ -1669,7 +1758,7 @@ pub(super) fn confirmation(plan: &pkg::UpdatePlan, lang: Lang) -> String {
     format!(
         "{}\n\n{}\n\n{}",
         lang.text("Vérifier les commandes", "Review the commands"),
-        plan.preview(),
+        format_args!("{}\n{}", plan.rights(), plan.preview()),
         if plan.enabled(pkg::PlanOption::Simulation) {
             lang.text(
                 "Simulation · Aucun paquet ne sera modifié.",
@@ -1677,7 +1766,7 @@ pub(super) fn confirmation(plan: &pkg::UpdatePlan, lang: Lang) -> String {
             )
         } else {
             lang.text(
-                "Ces commandes modifieront les paquets.\nO : exécuter · Échap : annuler · flèches : défiler",
+                "Ces commandes modifieront les paquets.\nO exécuter · Échap annuler · ↑ ↓ défiler",
                 "These commands will modify packages.\nO: execute · Esc: cancel · arrow keys: scroll",
             )
         },

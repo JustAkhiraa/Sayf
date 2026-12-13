@@ -33,6 +33,7 @@ struct Dashboard {
     lang: Lang,
     theme: Option<Theme>,
     last_size: Option<(u16, u16)>,
+    idle: u64,
 }
 
 fn clip(text: &str, width: usize) -> String {
@@ -90,6 +91,8 @@ fn outcome(task: Task, r: &Report, lang: Lang) -> String {
 impl Dashboard {
     fn apply(&mut self, event: Event) {
         match event {
+            Event::Log(_) => {}
+            Event::Idle(secs) => self.idle = secs,
             Event::Start(i) => self.rows[i].1 = State::Active(String::new()),
             Event::Item(i, name) => self.rows[i].1 = State::Active(name),
             Event::End(i, report, None) => self.rows[i].1 = State::Done(report),
@@ -146,10 +149,25 @@ impl Dashboard {
             let fill = bar * done / total;
             line(format!(
                 "  {}{}  {done}/{total}",
-                paint("━".repeat(fill), Ink::Accent, self.theme),
+                paint(
+                    if fill == 0 {
+                        String::new()
+                    } else {
+                        format!("{}╱", "━".repeat(fill - 1))
+                    },
+                    Ink::Accent,
+                    self.theme
+                ),
                 "┄".repeat(bar - fill)
             ))?;
-            line(String::new())?;
+            line(if self.idle >= 5 && !finished {
+                clip(
+                    &format!("  Dernière activité il y a {} s", self.idle),
+                    width,
+                )
+            } else {
+                String::new()
+            })?;
         }
         for (task, state) in &self.rows {
             let (icon, ink, mut detail) = match state {
@@ -195,6 +213,19 @@ impl Dashboard {
 
 // Stay in cooked mode for manager prompts. Redraw only on meaningful events.
 pub(crate) fn run(plan: &UpdatePlan, config: &Config, cockpit: bool) -> Result<()> {
+    let mut session = crate::modules::pkg::report::Report {
+        calm: config.interface.calm,
+        ..Default::default()
+    };
+    run_report(plan, config, cockpit, &mut session)
+}
+pub(super) fn run_report(
+    plan: &UpdatePlan,
+    config: &Config,
+    cockpit: bool,
+    session: &mut crate::modules::pkg::report::Report,
+) -> Result<()> {
+    session.manager = "Homebrew / App Store".into();
     let mut dashboard = Dashboard {
         rows: plan
             .mac_tasks()
@@ -206,10 +237,32 @@ pub(crate) fn run(plan: &UpdatePlan, config: &Config, cockpit: bool) -> Result<(
         lang: config.lang,
         theme: color_enabled(true).then_some(config.theme),
         last_size: None,
+        idle: 0,
     };
     let mut out = io::stdout().lock();
     let mut render = Ok(());
     let result = plan.run_mac(!cockpit, |event| {
+        match &event {
+            Event::Log(line) => {
+                session.record(line);
+                session.reboot |= crate::modules::pkg::report::reboot_signal(line);
+                dashboard.idle = 0;
+                return;
+            }
+            Event::End(i, report, error) => {
+                session.warning |= !report.warning.is_empty() || error.is_some();
+                if error.is_none() {
+                    session.done += 1;
+                    if matches!(dashboard.rows[*i].0, Task::Packages | Task::Store)
+                        && report.changes > 0
+                    {
+                        session.confirmed = Some(session.confirmed.unwrap_or(0) + report.changes);
+                    }
+                }
+            }
+            Event::Item(..) | Event::Idle(_) if session.calm => return,
+            _ => {}
+        }
         dashboard.apply(event);
         if render.is_ok() {
             render = dashboard.draw(&mut out, false);
@@ -217,10 +270,9 @@ pub(crate) fn run(plan: &UpdatePlan, config: &Config, cockpit: bool) -> Result<(
     });
     render?;
     dashboard.draw(&mut out, true)?;
-    let mut described = false;
+
     for (task, state) in &dashboard.rows {
         if let State::Failed(message) = state {
-            described = true;
             let width = dashboard
                 .last_size
                 .map_or(80, |size| size.0.saturating_sub(1).min(78));
@@ -229,7 +281,7 @@ pub(crate) fn run(plan: &UpdatePlan, config: &Config, cockpit: bool) -> Result<(
             }
         }
     }
-    if cockpit && described { Ok(()) } else { result }
+    result
 }
 
 #[cfg(test)]

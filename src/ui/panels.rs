@@ -1,0 +1,420 @@
+use super::{
+    state::{App, Decision, View},
+    theme::Palette,
+    widgets::{rounded_block, safe_text},
+};
+use crate::config::{Config, Interface};
+use crossterm::event::{KeyCode, KeyEvent};
+use ratatui::{
+    Frame,
+    layout::{Constraint, Layout as Grid, Rect},
+    style::{Modifier, Style},
+    text::Line,
+    widgets::{Clear, Paragraph, Wrap},
+};
+
+#[derive(Default, PartialEq, Clone, Copy)]
+enum Kind {
+    #[default]
+    Help,
+    Preferences,
+    Demo,
+    Glossary,
+    Compare,
+    Text,
+    Ticket,
+    Log,
+    Receipt,
+    Layout,
+}
+#[derive(Default)]
+pub(super) struct Panel {
+    kind: Kind,
+    offset: u16,
+    query: String,
+    selected: usize,
+    checked: [bool; 3],
+    title: String,
+    text: String,
+    draft: Interface,
+}
+impl Panel {
+    fn new(kind: Kind) -> Self {
+        Self {
+            kind,
+            ..Default::default()
+        }
+    }
+    fn text(kind: Kind, title: &str, text: String) -> Self {
+        Self {
+            title: title.into(),
+            text,
+            ..Self::new(kind)
+        }
+    }
+}
+impl App {
+    pub(super) fn panel_key(&mut self, key: KeyEvent, config: &Config) -> Option<Decision> {
+        use KeyCode::*;
+        use Kind::*;
+        if let Some(panel) = self.panel.as_mut() {
+            let mut close = false;
+            match (panel.kind, key.code) {
+                (_, Esc) => close = true,
+                (Preferences, Enter) | (Layout, Enter) => {
+                    self.prefs = panel.draft.clone();
+                    self.prefs_dirty = true;
+                    self.notice = Some("✓ Préférences enregistrées");
+                    close = true;
+                }
+                (Preferences, Char(c)) => {
+                    let p = &mut panel.draft;
+                    match c {
+                        '1' => p.simple = !p.simple,
+                        '2' => p.density = (p.density + 1) % 3,
+                        '3' => p.calm = !p.calm,
+                        '4' => p.guide = !p.guide,
+                        '5' => p.ansi = !p.ansi,
+                        '6' => p.ascii = !p.ascii,
+                        '7' => p.celebrate = !p.celebrate,
+                        _ => {}
+                    }
+                }
+                (Layout, Char(c)) => super::tools::layout_key(&mut panel.draft, c),
+                (Demo, Up) => panel.selected = panel.selected.saturating_sub(1),
+                (Demo, Down) => panel.selected = (panel.selected + 1).min(2),
+                (Demo, Char(' ')) if panel.selected < 3 => {
+                    panel.checked[panel.selected] = !panel.checked[panel.selected]
+                }
+                (Demo, Enter) => panel.selected = 3,
+                (Ticket | Receipt, Char('y' | 'Y')) => {
+                    return Some(Decision::Copy(panel.text.clone()));
+                }
+                (Compare, Tab | Left | Right | Char('a' | 'b')) => {
+                    panel.selected = 1 - panel.selected
+                }
+                (Log, Tab) => {
+                    panel.selected = 1 - panel.selected;
+                    panel.offset = 0;
+                    panel.query.clear();
+                }
+                (Log, Backspace) => {
+                    panel.query.pop();
+                    panel.offset = 0;
+                }
+                (Log, Char(c)) if !c.is_control() && panel.query.len() < 128 => {
+                    panel.query.push(c);
+                    panel.offset = 0;
+                }
+                (_, Up) => panel.offset = panel.offset.saturating_sub(1),
+                (_, Down) => panel.offset = panel.offset.saturating_add(1),
+                (_, PageUp) => panel.offset = panel.offset.saturating_sub(8),
+                (_, PageDown) => panel.offset = panel.offset.saturating_add(8),
+                _ => {}
+            }
+            if close {
+                self.panel = None;
+            }
+            return Some(Decision::Continue);
+        }
+        if !self.usable {
+            return None;
+        }
+        if key
+            .modifiers
+            .contains(crossterm::event::KeyModifiers::CONTROL)
+        {
+            return None;
+        }
+        if let View::System(s) = &mut self.view
+            && super::tools::handle(s, key.code)
+        {
+            return Some(Decision::Continue);
+        }
+        let mut panel = match key.code {
+            F(10) => Panel::new(Preferences),
+            F(11) => Panel::new(Glossary),
+            F(9) => {
+                self.focus = !self.focus;
+                return Some(Decision::Continue);
+            }
+            F(12) => Panel::new(Help),
+            Char('?') if !self.is_reading() => Panel::new(Help),
+            _ => match (&mut self.view, key.code) {
+                (View::Menu | View::Settings, Char(',')) => Panel::new(Preferences),
+                (View::Explorer(e), Char('e')) if e.draft.is_none() && config.modules.files => {
+                    return e.active_file().map(|path| Decision::Edit(path, None));
+                }
+                (
+                    View::Output {
+                        reader: true,
+                        search,
+                        matched_line,
+                        ..
+                    },
+                    Char('e'),
+                ) if search.draft.is_none() && config.modules.files => {
+                    return self
+                        .document
+                        .clone()
+                        .map(|path| Decision::Edit(path, *matched_line));
+                }
+                (View::Menu, Char('u')) if config.modules.files => {
+                    return Some(Decision::Space(".".into()));
+                }
+                (View::Explorer(e), Char('u')) if e.draft.is_none() && config.modules.files => {
+                    return Some(Decision::Space(e.root.clone()));
+                }
+                (View::Menu, Char('d')) => Panel::new(Demo),
+                (View::Menu, Char('p')) => {
+                    let i = self.selection.selected();
+                    self.prefs.pinned = if self.prefs.pinned == i { None } else { i };
+                    self.prefs_dirty = true;
+                    return Some(Decision::Continue);
+                }
+                (View::Menu, Char('x')) if self.prefs.reboot.is_some() => {
+                    self.prefs.reboot = None;
+                    self.prefs_dirty = true;
+                    return Some(Decision::Continue);
+                }
+                (View::Menu, Char('r')) => {
+                    Panel::text(Receipt, "Reçu · Y copier", self.report.receipt())
+                }
+                (View::Menu, Char('l')) => Panel::new(Log),
+                (View::Menu, Char('g')) => Panel::new(Glossary),
+                (View::Themes(_), Char('c')) => Panel::new(Compare),
+                (View::Explorer(e), F(8)) => Panel::text(
+                    Text,
+                    "Chemin complet",
+                    e.selection
+                        .selected()
+                        .and_then(|i| e.entries.get(i))
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default(),
+                ),
+                (View::SearchResults(r), F(8)) => Panel::text(
+                    Text,
+                    "Chemin complet",
+                    r.selection
+                        .selected()
+                        .and_then(|i| r.hits.get(i))
+                        .map(|p| p.path.display().to_string())
+                        .unwrap_or_default(),
+                ),
+                (View::System(s), Char('y')) => {
+                    Panel::text(Ticket, "Aperçu privé · Y copier", super::tools::ticket(s))
+                }
+                (View::System(_), Char('l')) => Panel::new(Layout),
+
+                _ => return None,
+            },
+        };
+        panel.draft = self.prefs.clone();
+        if panel.kind == Help {
+            panel.title = config
+                .lang
+                .text("Aide · cet écran", "Help · current screen")
+                .into();
+            let extra = match &self.view {
+                View::Menu => {
+                    "1–9  Accès direct   P  Épingler / détacher\nD  Démo   A  Assistant   ,  Apparence\nU  Espace disque\nL  Journal   R  Reçu   G  Lexique\nX  Fermer le rappel de redémarrage"
+                }
+                View::System(_) => {
+                    "I  Intervalle   F  Vue   L  Disposition et seuil\n1 CPU   2 Mémoire   3 Disques   4 Réseau\nD  Tri disque   P  Processus CPU / RAM / arrêt\nC  Cœurs   Y  Ticket privé   Échap  Dézoomer\nEn pause, ← → pour parcourir les mesures"
+                }
+                View::Catalog => {
+                    "Tab  Catégorie   F2  Libre   F3  Ma liste\nF4  Manuel   F5  Importer   F6  Exporter\nF7  Site   F8  Fiche   F9  Concentration\nCtrl+U  Effacer   Ctrl+Z  Annuler l’import\nCtrl+D  Disponibles   Ctrl+G  Toutes catégories\nAlt+1 / 2 / 3  Retirer un filtre"
+                }
+                View::Settings => "Virgule  Apparence et lecture",
+                View::Themes(_) => "C  Comparer   S  Trier   Tab  Famille",
+                View::Explorer(_) => {
+                    "/  Filtre   S  Trier   F8  Nom complet\nU  Espace disque   E  Modifier\nB  Favori   Maj+B  Dossier courant"
+                }
+                View::SearchResults(_) => "F8  Nom complet",
+                View::Output { reader: true, .. } => {
+                    "/  Chercher   n / N  Suivant / précédent\nE  Modifier   F10 puis 4  Guide de lecture"
+                }
+                View::Confirm { .. } => "1–4  Options du plan   Flèches  Défiler",
+                _ => "",
+            };
+            panel.text = format!(
+                "{}\n{}\n\nF9  Concentration   F10  Apparence\nF11  Lexique   F12  Aide",
+                self.shortcuts, extra
+            );
+        }
+        self.panel = Some(panel);
+        Some(Decision::Continue)
+    }
+    pub(super) fn appearance(&self) -> &Interface {
+        self.panel
+            .as_ref()
+            .filter(|p| p.kind == Kind::Preferences)
+            .map_or(&self.prefs, |p| &p.draft)
+    }
+}
+const TERMS: &str = "Dépôt\nServeur ou dossier qui propose des logiciels.\n\nDépendance\nComposant nécessaire à un autre logiciel.\n\nRuntime\nEnvironnement partagé pour exécuter des applications.\n\nSwap\nEspace disque utilisé en complément de la mémoire.\n\nRetenu\nPaquet dont la mise à jour est reportée.\n\nIndex\nListe locale des versions proposées par un dépôt.\n\nCask\nPaquet Homebrew pour une application Mac.\n\nFlatpak\nFormat d’applications Linux avec des droits spécifiques.";
+
+pub(super) fn draw(
+    frame: &mut Frame,
+    area: Rect,
+    app: &mut App,
+    palette: &Palette,
+    config: &Config,
+) {
+    use Kind::*;
+    let Some(p) = &mut app.panel else { return };
+    let width = area.width.min(if p.kind == Compare { 104 } else { 82 });
+    let height = area.height.min(26);
+    let bounds = Rect::new(
+        area.x + (area.width - width) / 2,
+        area.y + (area.height - height) / 2,
+        width,
+        height,
+    );
+    frame.render_widget(Clear, bounds);
+    let (heading, content) = match p.kind {
+        Glossary => ("Lexique", TERMS.into()),
+        Layout => (
+            "Moniteur · disposition",
+            super::tools::layout_text(&p.draft),
+        ),
+        Preferences => {
+            let d = &p.draft;
+            let tick = |v| if v { "[x]" } else { "[ ]" };
+            (
+                "Apparence · aperçu",
+                format!(
+                    "1  {}  Accueil en trois verbes\n2  Espacement · {}\n3  {}  Réduire les mouvements\n4  {}  Souligner la ligne de lecture\n5  {}  Couleurs du terminal\n6  {}  Symboles simples\n7  {}  Constellation après réussite\n\n   ╭──────╮   ━━━━━┄┄┄   62 %    ✓  ◉  ╱",
+                    tick(d.simple),
+                    ["Normal", "Compact", "Aéré"][d.density],
+                    tick(d.calm),
+                    tick(d.guide),
+                    tick(d.ansi),
+                    tick(d.ascii),
+                    tick(d.celebrate)
+                ),
+            )
+        }
+        Demo => {
+            let mut lines="Choisis avec ↑ ↓ puis coche avec Espace.\nEntrée pour vérifier la sélection fictive.\n\n".to_string();
+            for (i, label) in ["Nuage · dessin", "Écho · audio", "Plume · notes"]
+                .iter()
+                .enumerate()
+            {
+                lines += &format!(
+                    "{}  [{}]  {label}\n",
+                    if p.selected == i { "╱" } else { " " },
+                    if p.checked[i] { "x" } else { " " }
+                );
+            }
+            if p.selected == 3 {
+                lines += &format!(
+                    "\n{} choix · aucun programme lancé.\n↑ pour reprendre.",
+                    p.checked.iter().filter(|x| **x).count()
+                );
+            }
+            ("Démo · aucune installation", lines)
+        }
+        Log => {
+            let data = if p.selected == 0 {
+                &app.report.lines
+            } else {
+                &app.report.held
+            };
+            let needle = p.query.to_lowercase();
+            let lines = data
+                .iter()
+                .filter(|s| s.to_lowercase().contains(&needle))
+                .cloned()
+                .collect::<Vec<_>>();
+            let title = if p.selected == 0 {
+                "Journal · Tab retenus"
+            } else {
+                "Retenus · Tab journal"
+            };
+            (
+                title,
+                format!(
+                    "Recherche  {}▏  ·  {}\n\n{}",
+                    p.query,
+                    lines.len(),
+                    lines.join("\n")
+                ),
+            )
+        }
+        Compare => ("Comparaison · Tab alterner", String::new()),
+        _ => (p.title.as_str(), p.text.clone()),
+    };
+    let card = rounded_block(palette)
+        .title(format!(" ╱ {heading} "))
+        .style(Style::default().fg(palette.text).bg(palette.background));
+    let inner = card.inner(bounds);
+    frame.render_widget(card, bounds);
+    let [body, bottom] = Grid::vertical([Constraint::Min(1), Constraint::Length(1)]).areas(inner);
+    let hint = if matches!(p.kind, Preferences | Layout) {
+        "Entrée  Enregistrer    Échap  Annuler"
+    } else {
+        "Échap  Fermer     ↑ ↓  Défiler"
+    };
+    frame.render_widget(
+        Line::styled(
+            hint,
+            Style::default()
+                .fg(palette.accent)
+                .add_modifier(Modifier::BOLD),
+        ),
+        bottom,
+    );
+    if p.kind == Compare
+        && let View::Themes(picker) = &app.view
+    {
+        let themes = [config.theme, picker.preview()];
+        let areas = if body.width >= 74 {
+            Grid::horizontal([Constraint::Fill(1); 2])
+                .split(body)
+                .to_vec()
+        } else {
+            vec![body]
+        };
+        for (i, r) in areas.iter().enumerate() {
+            let index = if areas.len() == 1 { p.selected } else { i };
+            let theme = themes[index];
+            let colors = Palette::from_theme(theme);
+            let scene = vec![
+                Line::raw(format!(
+                    " {}  ·  {}",
+                    ["A", "B"][index],
+                    theme.label(config.lang)
+                )),
+                Line::default(),
+                Line::styled(
+                    " ╱ 1  Installer",
+                    Style::default()
+                        .fg(colors.accent)
+                        .add_modifier(Modifier::REVERSED),
+                ),
+                Line::styled(
+                    "   2  En cours   ━━━┄┄",
+                    Style::default().fg(colors.secondary),
+                ),
+                Line::raw("   !  Erreur de connexion"),
+                Line::styled(
+                    "   –  Indisponible",
+                    Style::default().add_modifier(Modifier::DIM),
+                ),
+            ];
+            frame.render_widget(
+                Paragraph::new(scene).style(Style::default().fg(colors.text).bg(colors.background)),
+                *r,
+            );
+        }
+    } else {
+        let text = Paragraph::new(safe_text(&content)).wrap(Wrap { trim: false });
+        p.offset = p.offset.min(
+            text.line_count(body.width)
+                .saturating_sub(body.height.into())
+                .min(65535) as u16,
+        );
+        frame.render_widget(text.scroll((p.offset, 0)), body);
+    }
+}

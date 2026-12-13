@@ -1,5 +1,7 @@
+mod debian;
 mod linux;
 pub mod mac;
+pub mod report;
 use crate::{
     config::{Packages, Theme},
     os::{Host, Platform},
@@ -48,6 +50,8 @@ impl PlanOption {
 }
 
 pub struct UpdatePlan {
+    pub refresh_sayf: bool,
+    unavailable: Option<String>,
     steps: Vec<Step>,
     parallel_tail: bool,
     options: Vec<PlanOption>,
@@ -109,48 +113,80 @@ impl UpdatePlan {
         })
     }
 
+    pub fn rights(&self) -> &'static str {
+        if self.enabled(PlanOption::Simulation) {
+            "Aucun droit requis"
+        } else if self
+            .planned()
+            .any(|s| s.program.file_name().is_some_and(|p| p == "sudo"))
+        {
+            "Administrateur requis · sudo"
+        } else {
+            "Droits administrateur possibles"
+        }
+    }
     pub fn preview(&self) -> String {
         let total = self.step_count();
-        if self.mac_tasks().is_some() {
-            return self
-                .planned()
-                .enumerate()
-                .map(|(i, step)| {
-                    let args = self
-                        .args(step)
-                        .map(|a| a.to_string_lossy())
-                        .collect::<Vec<_>>()
-                        .join(" ");
-                    format!(
-                        "  {}  {}\n     {} {args}",
-                        i + 1,
-                        step.label,
-                        step.program.display()
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("\n\n");
-        }
-        self.planned()
+        let display = |arg: &std::ffi::OsStr| {
+            let text = arg.to_string_lossy();
+            if text
+                .chars()
+                .all(|c| c.is_alphanumeric() || "-.:_/@+#".contains(c))
+            {
+                text.to_string()
+            } else {
+                format!("{arg:?}")
+            }
+        };
+        let system = self
+            .planned()
             .enumerate()
-            .map(|(index, step)| {
-                format!(
-                    "➜ {}/{} · {}\n  {:?} {:?}",
-                    index + 1,
-                    total,
-                    step.label,
-                    step.program,
-                    self.args(step).collect::<Vec<_>>()
-                )
+            .map(|(i, step)| {
+                let command = std::iter::once(step.program.as_os_str())
+                    .chain(self.args(step))
+                    .map(display)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                format!("➜ {}/{} · {}\n  {}", i + 1, total, step.label, command)
             })
             .collect::<Vec<_>>()
-            .join("\n\n")
+            .join("\n\n");
+        if !self.refresh_sayf {
+            return system;
+        }
+        let details = if let Some(reason) = &self.unavailable {
+            format!("Paquets indisponibles · {reason}")
+        } else {
+            system
+        };
+        format!("╱ Sayf · vérifier la version stable\n  sf self-update\n\n{details}")
+    }
+    pub fn check_sayf(&self, simulate: bool) -> Result<bool> {
+        if !self.refresh_sayf {
+            return Ok(false);
+        }
+        if simulate || self.enabled(PlanOption::Simulation) {
+            println!("Sayf · sf self-update · simulation, aucun téléchargement");
+            return Ok(false);
+        }
+        println!("  ╱ Sayf · vérification de la version stable");
+        super::self_update::update(false).context("Vérification de Sayf")?;
+        Ok(true)
+    }
+    pub fn manager_ready(&self) -> Result<()> {
+        if let Some(reason) = &self.unavailable {
+            bail!("Paquets indisponibles · {reason}")
+        }
+        Ok(())
     }
 
     pub fn compact_upgrade(&self) -> bool {
         self.planned().any(Step::winget_upgrade) && !self.enabled(PlanOption::Verbose)
     }
 
+    pub fn total_actions(&self) -> usize {
+        self.step_count() + usize::from(self.refresh_sayf)
+    }
     pub fn step_count(&self) -> usize {
         self.planned().count()
     }
@@ -160,6 +196,7 @@ impl UpdatePlan {
         diagnostics: &mut VecDeque<String>,
         completed: &mut usize,
         theme: Theme,
+        session: &mut report::Report,
     ) -> Result<()> {
         if self.enabled(PlanOption::Simulation) {
             return Ok(());
@@ -168,12 +205,14 @@ impl UpdatePlan {
         let total = self.step_count();
         for (index, step) in self.planned().enumerate() {
             diagnostics.clear();
+            session.record(step.label);
             if step.winget_upgrade() && !self.enabled(PlanOption::Verbose) {
                 super::winget::run(
                     &mut step.command(),
                     color,
                     io::stdout().is_terminal(),
                     diagnostics,
+                    session,
                 )?;
                 *completed += 1;
                 continue;
@@ -206,7 +245,9 @@ impl UpdatePlan {
                     if diagnostics.len() == 20 {
                         diagnostics.pop_front();
                     }
-                    diagnostics.push_back(String::from_utf8_lossy(&line).trim_end().into());
+                    let text = String::from_utf8_lossy(&line);
+                    session.record(text.trim_end());
+                    diagnostics.push_back(text.trim_end().into());
                     line.clear();
                 }
                 Ok(())
@@ -322,7 +363,13 @@ impl Step {
         }
 
         if self.winget_upgrade() && !verbose {
-            return super::winget::run(&mut self.command(), color, tty, &mut VecDeque::new());
+            return super::winget::run(
+                &mut self.command(),
+                color,
+                tty,
+                &mut VecDeque::new(),
+                &mut report::Report::default(),
+            );
         }
         println!("{arrow} {}", self.label);
         let mut command = self.command();
@@ -375,18 +422,52 @@ fn default_options() -> Vec<PlanOption> {
 }
 
 pub fn update_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
+    let refresh = super::self_update::included();
+    match system_plan(host, config) {
+        Ok(mut plan) => {
+            plan.refresh_sayf = refresh;
+            Ok(plan)
+        }
+        Err(e) if refresh => Ok(UpdatePlan {
+            refresh_sayf: true,
+            unavailable: Some(format!("{e:#}")),
+            steps: vec![],
+            parallel_tail: false,
+            options: vec![],
+        }),
+        Err(e) => Err(e),
+    }
+}
+fn system_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
     let step = |label, tool, args: &[&str]| Step::new(host, label, tool, args);
     let mut steps = Vec::new();
     match host.platform {
         Platform::Debian => {
-            ensure!(
-                host.tool("nala").is_some(),
-                "Nala est requis. Installez-le avec `sudo apt install nala`, puis relancez `sf u`."
-            );
-            steps.push(step("Actualiser les index Nala", "nala", &["update"])?.privileged(host));
+            let tool = debian::backend(host)?;
+            let apt = tool == "apt-get";
             steps.push(
-                step("Mettre à jour les paquets système", "nala", &["upgrade"])?.privileged(host),
+                step(
+                    if apt {
+                        "Actualiser les index APT"
+                    } else {
+                        "Actualiser les index Nala"
+                    },
+                    tool,
+                    &["update"],
+                )?
+                .privileged(host),
             );
+            let args: &[&str] = if apt {
+                &[
+                    "upgrade",
+                    "--with-new-pkgs",
+                    "--no-remove",
+                    "--show-versions",
+                ]
+            } else {
+                &["upgrade"]
+            };
+            steps.push(step("Mettre à jour les paquets système", tool, args)?.privileged(host));
             if host.tool("flatpak").is_some() {
                 let mut flatpak = step(
                     "Mettre à jour les applications Flatpak",
@@ -511,6 +592,8 @@ pub fn update_plan(host: &Host, config: &Packages) -> Result<UpdatePlan> {
         Platform::Other => bail!("Aucun gestionnaire pris en charge pour {}", host.label),
     }
     Ok(UpdatePlan {
+        refresh_sayf: false,
+        unavailable: None,
         parallel_tail: host.platform == Platform::MacOS && host.tool("mas").is_some(),
         options: if matches!(
             host.platform,
@@ -555,15 +638,23 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
     let verb = change.choose("install", "remove");
     let (tool, args, privileged) = match host.platform {
         Platform::Debian => {
-            ensure!(
-                host.tool("nala").is_some(),
-                "Nala est requis. Installez-le avec `sudo apt install nala`."
-            );
-            (
-                "nala",
-                change.choose(vec![verb], vec![verb, "--autoremove"]),
-                true,
-            )
+            let tool = debian::backend(host)?;
+            let args = if tool == "apt-get" {
+                ensure!(
+                    packages.iter().all(|p| p
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b".+:-".contains(&b))
+                        && !p.ends_with('-')),
+                    "Utilisez un nom de paquet Debian, sans chemin ni option."
+                );
+                change.choose(
+                    vec![verb, "--no-remove", "--show-versions"],
+                    vec![verb, "--autoremove", "--show-versions"],
+                )
+            } else {
+                change.choose(vec![verb], vec![verb, "--autoremove"])
+            };
+            (tool, args, true)
         }
         Platform::Fedora => (fedora_manager(host), vec![verb], true),
         Platform::Arch => {
@@ -592,6 +683,8 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
                 steps.push(step);
             }
             return Ok(UpdatePlan {
+                refresh_sayf: false,
+                unavailable: None,
                 steps,
                 parallel_tail: false,
                 options: default_options(),
@@ -608,6 +701,8 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
         step = step.privileged(host);
     }
     Ok(UpdatePlan {
+        refresh_sayf: false,
+        unavailable: None,
         parallel_tail: false,
         options: if step.linux_tool().is_some() {
             vec![PlanOption::Secondary, PlanOption::Cleanup]
@@ -621,6 +716,8 @@ pub fn change_plan(host: &Host, change: Change, packages: &[String]) -> Result<U
 pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Result<UpdatePlan> {
     use super::catalog::{APPS, Source};
     let mut steps = Vec::new();
+    let mut native = std::collections::BTreeSet::new();
+    let mut flatpaks = std::collections::BTreeSet::new();
     for app in APPS.iter().filter(|a| selection.apps.contains(a.id)) {
         let Ok(source) = app.source(host) else {
             continue;
@@ -646,7 +743,12 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
                 ],
             )?,
             Source::Flatpak(id) => {
-                Step::new(host, app.name, "flatpak", &["install", "flathub", id])?
+                flatpaks.insert(id);
+                continue;
+            }
+            Source::Native(id) if host.platform == Platform::Debian => {
+                native.insert(id.to_string());
+                continue;
             }
             Source::Native(id) => {
                 let name = if host.platform == Platform::NixOS {
@@ -661,11 +763,34 @@ pub fn catalog_plan(host: &Host, selection: &super::catalog::Selection) -> Resul
         step.interactive = !matches!(source, Source::Winget(_));
         steps.push(step);
     }
+    if !native.is_empty() {
+        steps.extend(
+            change_plan(
+                host,
+                Change::Install,
+                &native.into_iter().collect::<Vec<_>>(),
+            )?
+            .steps,
+        );
+    }
+    if !flatpaks.is_empty() {
+        let mut step = Step::new(
+            host,
+            "Applications Flatpak",
+            "flatpak",
+            &["install", "flathub"],
+        )?;
+        step.args.extend(flatpaks.into_iter().map(OsString::from));
+        step.interactive = true;
+        steps.push(step);
+    }
     ensure!(
         !steps.is_empty(),
         "Aucune application installable dans la sélection."
     );
     Ok(UpdatePlan {
+        refresh_sayf: false,
+        unavailable: None,
         parallel_tail: false,
         options: if steps.iter().all(|s| s.linux_tool().is_some()) {
             vec![PlanOption::Secondary, PlanOption::Cleanup]
@@ -838,6 +963,41 @@ mod tests {
             Some(&root.clone().into_os_string())
         );
         assert_eq!(plan.steps[1].args.last(), Some(&root.into_os_string()));
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod maintenance_tests {
+    use super::*;
+    #[test]
+    fn apt_is_optional_for_existing_nala_systems_and_native_requests_are_grouped() -> Result<()> {
+        let deb = Host::fixture(Platform::Debian, &["apt-get", "sudo"]);
+        let plan = update_plan(&deb, &Packages::default())?;
+        assert!(plan.compact_linux());
+        assert!(
+            plan.preview()
+                .contains("sudo -- apt-get upgrade --with-new-pkgs --no-remove")
+        );
+        assert!(!plan.preview().contains("-y "));
+        let mut selection = super::super::catalog::Selection::new();
+        selection
+            .apps
+            .extend(["vlc".to_owned(), "git".into(), "paintnet".into()]);
+        let install = catalog_plan(&deb, &selection)?;
+        assert_eq!(install.step_count(), 1);
+        assert!(
+            install
+                .preview()
+                .contains("install --no-remove --show-versions -- git vlc")
+        );
+        assert!(!install.preview().contains("paintnet"));
+        assert!(!install.refresh_sayf);
+        let mut remove = change_plan(&deb, Change::Remove, &["vlc".into()])?;
+        assert!(remove.preview().contains("--autoremove"));
+        remove.toggle(PlanOption::Cleanup);
+        assert!(!remove.preview().contains("--autoremove"));
+        assert!(change_plan(&deb, Change::Install, &["foo-".into()]).is_err());
         Ok(())
     }
 }

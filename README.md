@@ -18,7 +18,26 @@ irm https://raw.githubusercontent.com/JustAkhiraa/Sayf/main/scripts/install.ps1 
 
 Tapez `sf` pour ouvrir le Cockpit, ou `sf i` pour choisir vos applications. L’installation récupère la version stable, vérifie son SHA-256 et ajoute le dossier utilisateur au PATH. Sur macOS et Linux, elle utilise curl et unzip ou Python 3. Sur Windows, elle utilise PowerShell et le dossier LocalAppData.
 
-Les installations réalisées par ces scripts vérifient les versions stables à l’ouverture du Cockpit, une fois par jour après une vérification réussie. La nouvelle version s’applique au prochain lancement. Lancez `sf self-update` pour vérifier immédiatement. Définissez `SAYF_NO_UPDATE=1` pour désactiver la vérification automatique. Les installations Homebrew restent gérées par Homebrew.
+**Pour tout mettre à jour, tapez `sf u` ou choisissez 1 dans le Cockpit.** Avec les scripts officiels, Sayf vérifie aussi sa propre version stable, même après la vérification quotidienne. L’archive est contrôlée par SHA-256 et la nouvelle version entre en service au prochain lancement. Un échec de cette vérification est signalé séparément et laisse les mises à jour des paquets se poursuivre.
+
+`sf u --dry-run` affiche le plan sans télécharger ni exécuter les commandes. `sf self-update` vérifie uniquement Sayf. `SAYF_NO_UPDATE=1` désactive les vérifications automatiques. Une installation Homebrew se met à jour avec Homebrew. Les compilations locales et les installations Cargo ne sont pas remplacées.
+
+## Les premiers gestes
+
+| Objectif | Raccourci |
+| --- | --- |
+| Comprendre l’écran | `?` ou `F12` pendant la saisie |
+| Essayer sans risque | `D` à l’accueil, puis les flèches et Espace |
+| Simplifier l’affichage | `,` à l’accueil ou `F10`, puis `1` et Entrée |
+| Se concentrer | `F9` pour masquer ou retrouver les panneaux secondaires |
+| Lire une définition | `F11` ou `G` à l’accueil |
+| Épingler une action | La sélectionner puis appuyer sur `P`. Son numéro reste le même |
+| Relire un bilan | `L` à l’accueil pour rechercher dans le dernier journal, Tab pour les retenus. `R` pour le reçu |
+| Revenir | Échap ou un clic sur un écran précédent en haut |
+
+Le menu Apparence permet aussi de régler l’espacement, la réduction des mouvements, le guide de ligne, la palette du terminal, les symboles simples et la célébration facultative. Entrée enregistre, Échap annule. Les touches de fonction peuvent nécessiter `Fn` sur certains claviers. Pour une navigation linéaire en texte simple, utilisez `sf simple`.
+
+[Voir les 50 améliorations et leurs limites](docs/INTERFACE-0.4.md)
 
 ## Choisir ses applications
 
@@ -30,11 +49,17 @@ Dans le Cockpit, ouvrez **2 · Installer**. Votre sélection est vide au démarr
 | F2 | Filtrer les logiciels libres |
 | F3 | Voir la sélection ou revenir au catalogue |
 | F4 | Saisir directement les noms de paquets |
-| F5 | Importer et ajouter une liste à la sélection |
+| F5 | Comparer une liste et choisir de l’ajouter avec Entrée |
 | F6 | Exporter la sélection vers un nouveau fichier TOML |
 | F7 | Ouvrir le site officiel quand il est proposé |
+| F8 | Afficher ou masquer la fiche et les alternatives locales |
+| Ctrl+D | Limiter aux applications disponibles sur ce système |
+| Ctrl+G | Effacer la catégorie |
+| Ctrl+Z | Annuler les ajouts du dernier import |
 | Ctrl+U | Effacer les filtres ou le chemin en cours de saisie |
 | Entrée | Vérifier le plan avant de confirmer avec O |
+
+La comparaison distingue les applications détectées localement, les applications compatibles dont la présence reste à vérifier et les choix manuels. Les alternatives ne sont jamais cochées automatiquement. Les détections varient selon le gestionnaire et ses droits. L’import ajoute les choix à la liste sans installer de programme.
 
 Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
 
@@ -44,7 +69,25 @@ Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de
 
 Sur Mac, `sf u` et le Cockpit affichent la progression des étapes sélectionnées. Une ligne par étape indique les changements signalés par Homebrew et le Mac App Store. Le bilan peut afficher les versions ou l’espace libéré. « Aucun changement signalé » signifie que la commande a réussi sans indiquer de mise à jour. Sous Windows, WinGet affiche aussi sa progression compacte par défaut. Activez `4 · Détails` avant de confirmer ou lancez `sf u --verbose` pour voir le journal complet.
 
-Sur Debian, Sayf regroupe les lignes répétitives de Nala et indique les mises à niveau, les paquets retenus et les suppressions prévues. Les détails de configuration avancent sur une ligne. Pour lire toutes les versions avant de répondre, cochez **4 · Détails** dès la prévisualisation. Les questions du gestionnaire restent interactives et les autorisations Flatpak restent visibles. Le résumé affiche uniquement les informations reconnues dans la sortie du gestionnaire.
+Sur **Debian et Ubuntu**, Sayf construit un plan et s’appuie sur APT pour résoudre les dépendances et appliquer les opérations. Nala est facultatif. `sf plan` interroge le simulateur APT sans élévation avec les index déjà présents. Le mode compact recalcule la prévision après actualisation des index. Pour les mises à jour et les installations, `--no-remove` bloque les retraits. Lors d’une suppression volontaire, vérifiez tous les noms et la taille installée avant de répondre. APT peut adapter son plan si l’état du système évolue.
+
+La commande `SAYF_DEBIAN_BACKEND=nala sf u` sélectionne Nala s’il est installé. Flatpak reste une étape facultative. Sayf conserve les questions des gestionnaires. Les droits Flatpak restent visibles avec une légende pour les clés reconnues. Après mise à niveau, Sayf compare les versions prévues à l’inventaire dpkg lorsqu’il est disponible. Un tiret indique un résultat inconnu.
+
+Dans le Cockpit, le dernier journal compact est limité à 1 200 lignes en mémoire. Les saisies ne sont pas capturées. Les sorties brutes des modes détaillés ne sont pas archivées. Le rappel de redémarrage apparaît uniquement après un signal explicite, jusqu’au prochain démarrage ou à sa fermeture avec `X`. Sayf ne redémarre jamais la machine.
+
+## Fichiers et stockage
+
+- `sf e notes.txt` ouvre un éditeur UTF-8. `Ctrl+S` enregistre et `Ctrl+Z` annule. Échap demande une deuxième pression pour abandonner des modifications. Depuis l’explorateur ou le lecteur, `E` ouvre le fichier courant. Le premier éditeur accepte jusqu’à 2 Mio. Il refuse les liens symboliques, les fins de ligne mélangées et les conflits avec une modification externe. L’écriture par remplacement préserve les permissions usuelles. Utilisez un éditeur spécialisé pour les métadonnées étendues.
+- `sf du .` analyse les tailles logiques des dossiers en parallèle. Entrée descend, la flèche gauche remonte et Échap ferme. `U` lance cette vue depuis l’accueil ou l’explorateur. `sf du --once` affiche la liste sans interface interactive. Les liens symboliques sont ignorés et plusieurs liens physiques peuvent compter plusieurs fois.
+- `sf z --add .` mémorise explicitement le dossier courant. `sf z projet` retrouve un chemin en privilégiant la fréquence et la récence. Sous Bash ou Zsh, utilisez `cd "$(sf z projet)"`. Sous PowerShell, utilisez `Set-Location -LiteralPath (sf z projet)`. Les chemins restent dans `directories.toml`, à côté de la configuration.
+
+## Lire le moniteur
+
+Dans `sf s`, Espace fige les courbes et les flèches gauche et droite parcourent les mesures CPU et mémoire synchronisées. `1` à `4` agrandissent le CPU, la mémoire, les disques ou le réseau. Échap revient à la vue précédente. `D` alterne entre le tri des volumes par espace libre et par nom.
+
+`L` ouvre les dispositions et les seuils. Choisissez Bureau, Réseau ou votre vue personnalisée. `C`, `D` et `N` activent les panneaux, `O` change leur ordre et `S` mémorise la disposition. Validez avec Entrée. Les seuils restent inactifs tant que vous ne les réglez pas.
+
+`P` affiche les cinq processus en tête pour le CPU, puis pour la mémoire, puis ferme la vue. `C` montre les cœurs. `Y` prépare un résumé pour un ticket. Lisez-le et appuyez de nouveau sur `Y` pour demander la copie au terminal. Le presse-papiers dépend de la prise en charge d’OSC 52.
 
 ## Installer sur macOS avec Homebrew
 
@@ -122,12 +165,12 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | `sf ask « voir la RAM »` | Obtenir une suggestion de commande à partir d’une demande |
 | `sf info` | Afficher la fiche système et la configuration active |
 | `sf doctor` | Diagnostiquer la configuration et prévisualiser le plan de mise à jour |
-| `sf doctor --updates` | Consulter les mises à jour disponibles via Homebrew, Nala, pacman, DNF ou WinGet |
+| `sf doctor --updates` | Consulter les mises à jour disponibles via Homebrew, APT, Nala, pacman, DNF ou WinGet |
 | `sf completions zsh` | Générer les complétions pour zsh, bash, fish ou powershell |
 
 `--verbose` / `-v` affiche la sortie des gestionnaires pour `u`, `i` et `rm`. `--dry-run` construit seulement le plan : aucune commande externe lancée, aucune configuration créée, aucun téléchargement ni élévation de privilèges.
 
-La suppression peut inclure les dépendances devenues inutiles selon le gestionnaire (`nala --autoremove`, `pacman -Rs`, `paru -Rs`). Relire le plan avant de l’exécuter.
+La suppression peut inclure les dépendances devenues inutiles selon le gestionnaire (`apt-get remove --autoremove`, `nala remove --autoremove`, `pacman -Rs`, `paru -Rs`). Relire le plan avant de l’exécuter.
 
 Sur Arch, Sayf utilise `paru`, `yay` ou `pacman` dans cet ordre. Sur Fedora, il essaie `dnf5` puis `dnf`. Sur macOS, `sf u` inclut `brew cleanup` après la mise à jour. La recherche traite plusieurs fichiers en parallèle. L’ordre des résultats entre les fichiers peut varier.
 
@@ -192,7 +235,7 @@ Le mode `sf fr on` ajoute aussi les noms français à ceux de la langue choisie.
 
 `sf fr on` active les formes courtes et françaises et les affiche dans `sf aide`. `sf fr strict` demande les formes françaises, comme `sf maj` pour la mise à jour ou `sf lire` pour le lecteur. Utilisez `sf aide` pour l’aide générale et `sf aide lire` ou `sf lire --aide` pour celle du lecteur (avec le mode FR activé). `--help` reste également accepté. `sf fr off` reprend le mode standard. L’ancien nom `sf vf` reste accepté. Dans une session Bash ou zsh interactive, `eval "$(sf fr shell)"` active les raccourcis shell et les traductions pour Nala, Homebrew et Git. Sous PowerShell, utilisez `Invoke-Expression (sf fr shell --shell powershell | Out-String)` dans une session interactive.
 
-L’assistant accessible par `sf ask` ou `?` dans le Cockpit utilise un catalogue local. Aucune installation ni configuration supplémentaire n’est requise. Pour les opérations sur les paquets, il propose la simulation. Une demande hors catalogue reçoit une réponse sans commande générée. Les aperçus sur fichiers examinent les fichiers ordinaires visibles du dossier indiqué.
+L’assistant accessible par `sf ask` ou `A` dans le Cockpit utilise un catalogue local. Aucune installation ni configuration supplémentaire n’est requise. Pour les opérations sur les paquets, il propose la simulation. Une demande hors catalogue reçoit une réponse sans commande générée. Les aperçus sur fichiers examinent les fichiers ordinaires visibles du dossier indiqué.
 
 ```sh
 sf ask "renommer les fichiers" --directory . --prefix Photo --select '\.jpg$'
@@ -227,7 +270,7 @@ Les modules désactivés sont refusés par la CLI et indiqués dans le Cockpit. 
 
 | Plateforme | Installation / suppression | Mise à jour |
 | --- | --- | --- |
-| Debian / Ubuntu | Nala | Nala, puis Flatpak si disponible |
+| Debian / Ubuntu | APT ou Nala | APT par défaut, puis Flatpak si disponible |
 | Fedora | DNF5 | DNF5 |
 | Arch et dérivées | Paru, sinon Pacman | Paru, sinon Pacman |
 | macOS | Homebrew | Homebrew et Mac App Store via `mas` si disponible |
