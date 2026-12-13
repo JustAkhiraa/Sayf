@@ -557,7 +557,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             modules::pkg::fetch::run(&os::Host::detect()?, &paquets, &directory, fast, dry_run)
         }
         Some(Action::H { limit }) => {
-            let lines = modules::history::lines(limit.into())?;
+            let lines = modules::history::lines(limit.into(), config.lang)?;
             if lines.is_empty() {
                 println!(
                     "{}",
@@ -853,7 +853,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             ensure!(modules.sys, "Le module sys est désactivé dans config.toml");
             let interval = Duration::from_millis(interval);
             if top || disks {
-                return modules::sys::summary(top, memory, &mut io::stdout().lock());
+                return modules::sys::summary(top, memory, config.lang, &mut io::stdout().lock());
             }
             if once || !io::stdin().is_terminal() || !io::stdout().is_terminal() {
                 let mut monitor = modules::sys::Monitor::new();

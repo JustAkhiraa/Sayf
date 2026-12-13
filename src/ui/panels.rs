@@ -64,7 +64,8 @@ impl App {
                 (Preferences, Enter) | (Layout, Enter) => {
                     self.prefs = panel.draft.clone();
                     if self.prefs.dashboard {
-                        self.history = crate::modules::history::lines(3).unwrap_or_default();
+                        self.history =
+                            crate::modules::history::lines(3, config.lang).unwrap_or_default();
                     }
                     self.prefs_dirty = true;
                     self.notice = Some("✓ Préférences enregistrées");
@@ -285,21 +286,62 @@ pub(super) fn draw(
         ),
         Preferences => {
             let d = &p.draft;
+            let lang = config.lang;
             let tick = |v| if v { "[x]" } else { "[ ]" };
-            (
-                "Apparence · aperçu",
+            let spacing = [
+                lang.text("Normal", "Normal"),
+                lang.text("Compact", "Compact"),
+                lang.text("Aéré", "Spacious"),
+            ][d.density];
+            let mut rows = vec![
                 format!(
-                    "1  {}  Accueil en trois verbes\n2  Espacement · {}\n3  {}  Réduire les mouvements\n4  {}  Souligner la ligne de lecture\n5  {}  Couleurs du terminal\n6  {}  Symboles simples\n7  {}  Constellation après réussite\n8  {}  Tableau de bord\n9  {}  Lecture guidée · calme et aérée\n\n   ╭──────╮   ━━━━━┄┄┄   62 %    ✓  ◉  ╱",
+                    "1  {}  {}",
                     tick(d.simple),
-                    ["Normal", "Compact", "Aéré"][d.density],
-                    tick(d.calm),
-                    tick(d.guide),
-                    tick(d.ansi),
-                    tick(d.ascii),
-                    tick(d.celebrate),
-                    tick(d.dashboard),
-                    tick(d.reading)
+                    lang.text("Accueil en trois verbes", "Simplified home")
                 ),
+                format!("2  {} · {spacing}", lang.text("Espacement", "Spacing")),
+            ];
+            for (index, (checked, label)) in [
+                (d.calm, lang.text("Réduire les mouvements", "Reduce motion")),
+                (
+                    d.guide,
+                    lang.text(
+                        "Souligner la ligne de lecture",
+                        "Highlight the current line",
+                    ),
+                ),
+                (d.ansi, lang.text("Couleurs du terminal", "Terminal colors")),
+                (d.ascii, lang.text("Symboles simples", "Simple symbols")),
+                (
+                    d.celebrate,
+                    lang.text("Constellation après réussite", "Stars on success"),
+                ),
+                (d.dashboard, lang.text("Tableau de bord", "Dashboard")),
+                (
+                    d.reading,
+                    lang.text(
+                        "Lecture guidée · calme et aérée",
+                        "Guided reading · calm and spacious",
+                    ),
+                ),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                rows.push(format!("{}  {}  {label}", index + 3, tick(checked)));
+            }
+            rows.push(String::new());
+            rows.push(
+                if d.ascii {
+                    "   [ OK ]   ######----   62 %"
+                } else {
+                    "   ╭──────╮   ━━━━┄┄┄   62 %    ✓  ◉  ╱"
+                }
+                .to_owned(),
+            );
+            (
+                lang.text("Apparence · aperçu", "Appearance · preview"),
+                rows.join("\n"),
             )
         }
         Demo => {
@@ -359,9 +401,15 @@ pub(super) fn draw(
     frame.render_widget(card, bounds);
     let [body, bottom] = Grid::vertical([Constraint::Min(1), Constraint::Length(1)]).areas(inner);
     let hint = if matches!(p.kind, Preferences | Layout) {
-        "Entrée  Enregistrer    Échap  Annuler"
+        config.lang.text(
+            "Entrée  Enregistrer    Échap  Annuler",
+            "Enter  Save    Esc  Cancel",
+        )
     } else {
-        "Échap  Fermer     ↑ ↓  Défiler"
+        config.lang.text(
+            "Échap  Fermer     ↑ ↓  Défiler",
+            "Esc  Close    ↑ ↓  Scroll",
+        )
     };
     frame.render_widget(
         Line::styled(

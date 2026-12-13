@@ -1,7 +1,42 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-12T23:46:34+01:00",
+  "updated_at": "2026-12-13T15:45:28+01:00",
   "steps": [
+    {
+      "id": "downloads05",
+      "title": "Téléchargement et reprise sous Debian et Ubuntu",
+      "state": "done",
+      "detail": "Jusqu’à quatre archives simultanées, contrôle SHA-256, comparaison facultative des miroirs publics. Reprise à 4 096 octets et réutilisation vérifiées sur Ubuntu.",
+      "files": [
+        "src/modules/pkg/fetch.rs",
+        "scripts/real_managers.py",
+        "docs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "catalogue05",
+      "title": "Catalogue et transfert entre ordinateurs",
+      "state": "done",
+      "detail": "858 fiches dans 20 catégories. Vérification des identifiants des quatre index, suggestions et sélection séparée pour les retraits groupés.",
+      "files": [
+        "src/modules/apps.txt",
+        "src/ui/catalog.rs",
+        "scripts/verify_catalog.py"
+      ]
+    },
+    {
+      "id": "suite05",
+      "title": "Outils et lecture guidée",
+      "state": "done",
+      "detail": "Réglages de lecture, tableau de bord et historique local. Recherche avec filtres, éditeur avec remplacement, mesure des blocs sous Unix, intégration de sz et profils visuels portables.",
+      "files": [
+        "src/ui/panels.rs",
+        "src/modules/history.rs",
+        "src/modules/profile.rs",
+        "src/modules/jump.rs",
+        "tests/suite.rs"
+      ]
+    },
     {
       "id": "packages",
       "title": "Gestion des paquets",
@@ -57,7 +92,7 @@
       "id": "monitor",
       "title": "Moniteur système",
       "state": "done",
-      "detail": "CPU, mémoire, swap, disques, réseau, pause, intervalle configurable et relevé texte unique avec --once.",
+      "detail": "Moniteur interactif, relevé texte, tri des volumes par espace libre et classement des cinq processus les plus actifs par CPU ou mémoire.",
       "files": [
         "src/modules/sys.rs"
       ]
@@ -75,10 +110,12 @@
       "id": "tests",
       "title": "Tests automatiques et terminal réel",
       "state": "done",
-      "detail": "31 tests Rust passent sur macOS. La version 0.2.0 est validée par GitHub Actions sur Linux, macOS et Windows. Le suivi local inclut aussi le filtre de recherche par extension testé avec et sans couleurs.",
+      "detail": "59 tests Rust réussis sur Mac. Parcours du Cockpit en couleurs et en mode NO_COLOR, essais de mise à jour isolés et contrôle de la compilation optimisée.",
       "files": [
         "tests/cli.rs",
-        "scripts/terminal_smoke.py"
+        "tests/suite.rs",
+        "scripts/terminal_smoke.py",
+        "scripts/test_maintenance.py"
       ]
     },
     {
@@ -105,7 +142,7 @@
       "id": "release",
       "title": "Compilation de distribution macOS",
       "state": "done",
-      "detail": "Les exécutables optimisés sf et sayf sont compilés sans avertissement. Le parcours en pseudo-terminal passe sur le binaire release ; les deux simulations Homebrew, le relevé système et la copie brute des fichiers sont validés.",
+      "detail": "Les deux exécutables optimisés locaux indiquent 0.5.0-dev. Les essais en pseudo-terminal passent avec et sans couleurs. La dernière version stable publiée reste la 0.4.0.",
       "files": [
         "Cargo.toml"
       ]
@@ -134,7 +171,7 @@
       "id": "cli_theme",
       "title": "Commande sf theme pour basculer le thème",
       "state": "done",
-      "detail": "sf theme affiche le thème actif. Les valeurs obsidian et parchment modifient uniquement le thème et conservent les commentaires, les réglages existants et les liens symboliques.",
+      "detail": "Vingt thèmes classés par famille, aperçu et conservation des préférences. La liste est disponible avec sf theme --help.",
       "files": [
         "src/lib.rs",
         "src/config.rs"
@@ -186,12 +223,12 @@
       "id": "i18n_lang",
       "title": "Choix de la langue (sf lang et menu Paramètres)",
       "state": "doing",
-      "detail": "Dix langues dans le sélecteur. Les menus, l’aide et les noms de commandes s’adaptent à la langue choisie. L’autocomplétion et les suggestions utilisent les noms actifs. Les messages techniques non couverts utilisent le français ou l’anglais.",
+      "detail": "Dix langues pour l’aide, le choix des actions, les nouveaux réglages de lecture, les résumés et l’historique. Des panneaux et des diagnostics techniques restent en français ou en anglais.",
       "files": [
-        "docs/PROPOSITIONS_V0.2.md",
-        "src/config.rs",
-        "src/lib.rs",
-        "src/ui/state.rs"
+        "src/i18n.rs",
+        "src/locales.txt",
+        "src/ui/panels.rs",
+        "tests/suite.rs"
       ]
     },
     {
@@ -245,7 +282,7 @@
       "id": "cmd_doctor",
       "title": "Commande sf doctor (diagnostic santé OS, moteurs et configuration)",
       "state": "done",
-      "detail": "Aperçu des plans et consultation des mises à jour avec Homebrew, Nala, pacman, DNF ou WinGet. Le profil Nix ne dispose pas de commande de consultation intégrée.",
+      "detail": "Aperçu des plans et consultation des mises à jour avec Homebrew, APT, Nala, pacman, DNF ou WinGet.",
       "files": [
         "docs/PROPOSITIONS_V0.2.md",
         "src/os.rs",
@@ -266,12 +303,13 @@
     },
     {
       "id": "dist_flake_releases",
-      "title": "Distribution Nix (flake.nix), releases multi-OS et Homebrew Tap",
-      "state": "doing",
-      "detail": "Release GitHub préparée pour Linux, Windows, macOS Intel et Apple Silicon, avec formule Homebrew générée des archives. Validation Nix et exécution distante en attente.",
+      "title": "Distribution multi-OS et validation NixOS",
+      "state": "done",
+      "detail": "Publication stable 0.4.0 avec quatre archives binaires, sources, empreintes et formule Homebrew. Construction Nix de la 0.5.0-dev et retour à la génération antérieure du profil utilisateur vérifiés en machine virtuelle.",
       "files": [
-        "docs/PROPOSITIONS_V0.2.md",
-        ".github/workflows/ci.yml"
+        "flake.nix",
+        ".github/workflows/release.yml",
+        ".github/workflows/integration.yml"
       ]
     },
     {
@@ -322,10 +360,10 @@
       "id": "git_ci_trigger",
       "title": "Initialisation Git et exécution de la CI distante",
       "state": "done",
-      "detail": "CI GitHub réussie sur les trois systèmes pour le commit c0ab271 de Sayf 0.2.0.",
+      "detail": "Compilation et tests de la branche 0.5.0-dev exécutés sur Ubuntu, macOS et Windows. Essais distincts des gestionnaires et de la machine virtuelle NixOS.",
       "files": [
         ".github/workflows/ci.yml",
-        "docs/VALIDATION.md"
+        ".github/workflows/integration.yml"
       ]
     },
     {
@@ -358,7 +396,7 @@
       "id": "native_linux",
       "title": "Exécution native sur Linux",
       "state": "done",
-      "detail": "Compilation, Clippy, tests et parcours terminal réussis sur le runner Ubuntu GitHub pour la version 0.2.0.",
+      "detail": "Ubuntu 24.04, compilation, tests du terminal, installation et suppression de hello, reprise HTTP et réutilisation de deux paquets Debian vérifiées.",
       "files": [
         ".github/workflows/ci.yml"
       ]
@@ -367,7 +405,7 @@
       "id": "native_windows",
       "title": "Exécution native sur Windows",
       "state": "done",
-      "detail": "Compilation, Clippy et tests réussis sous Windows GitHub Actions pour la version 0.2.0. L’aide affiche les mêmes noms de commandes sous Windows et sur les autres plateformes.",
+      "detail": "Compilation, Clippy et tests réussis sous Windows. Installation et désinstallation de Hyperfine avec WinGet sur Windows Server 2025.",
       "files": [
         ".github/workflows/ci.yml"
       ]
@@ -375,9 +413,10 @@
     {
       "id": "real_managers",
       "title": "Intégration avec les gestionnaires réels",
-      "state": "external",
-      "detail": "Le diagnostic a interrogé le vrai Homebrew en lecture seule. Les changements de paquets ont été testés avec des gestionnaires factices et restent à valider sur des environnements de test adaptés.",
+      "state": "done",
+      "detail": "Installation, simulation de retrait et désinstallation sur Ubuntu, macOS et Windows Server 2025. Comparaison sur trois installations de hello avec APT, Sayf et Nala.",
       "files": [
+        "scripts/real_managers.py",
         "docs/VALIDATION.md"
       ]
     },
@@ -385,14 +424,31 @@
       "id": "validation04",
       "title": "Validation sur des postes réels",
       "state": "external",
-      "detail": "Comparer sur machines identiques les temps d’installation, les retenues, les autorisations, les réponses interactives et le bilan après intervention. Les essais simulés ne mesurent pas les performances des gestionnaires.",
+      "detail": "Les essais isolés sont passés. Restent les demandes de droits sur Windows 11, les mises à niveau massives, la validation des fiches sur différents matériels et les retours des lecteurs dyslexiques ou ayant un TDAH.",
       "files": [
-        "scripts/terminal_smoke.py",
-        "scripts/test_maintenance.py"
+        "docs/VALIDATION.md"
       ]
     }
   ],
   "history": [
+    {
+      "time": "2026-12-13T15:45:04+01:00",
+      "title": "Téléchargement et reprise sous Debian et Ubuntu",
+      "state": "done",
+      "detail": "Jusqu’à quatre archives simultanées, contrôle SHA-256, comparaison facultative des miroirs publics. Reprise à 4 096 octets et réutilisation vérifiées sur Ubuntu."
+    },
+    {
+      "time": "2026-12-13T15:45:04+01:00",
+      "title": "Catalogue et transfert entre ordinateurs",
+      "state": "done",
+      "detail": "858 fiches dans 20 catégories. Vérification des identifiants des quatre index, suggestions et sélection séparée pour les retraits groupés."
+    },
+    {
+      "time": "2026-12-13T15:45:04+01:00",
+      "title": "Outils et lecture guidée",
+      "state": "done",
+      "detail": "Réglages de lecture, tableau de bord et historique local. Recherche avec filtres, éditeur avec remplacement, mesure des blocs sous Unix, intégration de sz et profils visuels portables."
+    },
     {
       "time": "2026-12-06T22:07:14+01:00",
       "title": "Exécution native sur Windows",

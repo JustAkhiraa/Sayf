@@ -88,7 +88,7 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
     app.prefs = config.interface.clone();
     app.prefs.validate();
     if app.prefs.dashboard {
-        app.history = crate::modules::history::lines(3).unwrap_or_default();
+        app.history = crate::modules::history::lines(3, config.lang).unwrap_or_default();
     }
     let mut updated_config = None;
     loop {
@@ -249,7 +249,8 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
                 if let Some(record) = history {
                     record.finish(result.is_ok());
                     if app.prefs.dashboard {
-                        app.history = crate::modules::history::lines(3).unwrap_or_default();
+                        app.history =
+                            crate::modules::history::lines(3, config.lang).unwrap_or_default();
                     }
                 }
                 session.seconds = start.elapsed().as_secs();

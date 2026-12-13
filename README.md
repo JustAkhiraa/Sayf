@@ -2,6 +2,10 @@
 
 Sayf rassemble la gestion des paquets, la lecture et la recherche de fichiers et un moniteur système dans une interface de terminal. `sayf` et `sf` exposent les mêmes commandes.
 
+**Branche de développement · 0.5.0-dev**
+
+Les commandes d’installation et `sf u` suivent la [version stable](https://github.com/JustAkhiraa/Sayf/releases/latest). Pour essayer les nouveautés de cette branche sans remplacer votre installation, lancez `cargo run --locked --release --bin sf` depuis les sources avec Rust stable.
+
 ## Installation en une commande
 
 **macOS Intel et Apple Silicon, Linux x86-64 avec glibc** · Bash ou Zsh
@@ -29,6 +33,8 @@ Tapez `sf` pour ouvrir le Cockpit, ou `sf i` pour choisir vos applications. L’
 | Comprendre l’écran | `?` ou `F12` pendant la saisie |
 | Essayer sans risque | `D` à l’accueil, puis les flèches et Espace |
 | Simplifier l’affichage | `,` à l’accueil ou `F10`, puis `1` et Entrée |
+| Activer la lecture guidée | `F10`, puis `9` et Entrée. L’accueil montre la prochaine étape et réduit les mouvements |
+| Retrouver les dernières opérations | `F10`, puis `8` et Entrée. Désactivez la lecture guidée pour voir le tableau de bord |
 | Se concentrer | `F9` pour masquer ou retrouver les panneaux secondaires |
 | Lire une définition | `F11` ou `G` à l’accueil |
 | Épingler une action | La sélectionner puis appuyer sur `P`. Son numéro reste le même |
@@ -41,7 +47,7 @@ Le menu Apparence permet aussi de régler l’espacement, la réduction des mouv
 
 ## Choisir ses applications
 
-Dans le Cockpit, ouvrez **2 · Installer**. Votre sélection est vide au démarrage. Tapez un nom, même sans ponctuation, comme `paintnet`, `artcraft`, `proton` ou `localSend`. Les flèches déplacent la sélection. Espace ou un clic coche une ligne. Les choix sont conservés pendant la recherche.
+Le catalogue regroupe **858 fiches dans 20 catégories**. Tapez `sf i` ou ouvrez **2 · Installer** dans le Cockpit. Votre sélection est vide au démarrage. Tapez un nom, même sans ponctuation, comme `paintnet`, `artcraft`, `proton` ou `localSend`. Les flèches déplacent la sélection. Espace ou un clic coche une ligne. Les choix sont conservés pendant la recherche.
 
 | Touche | Action |
 | --- | --- |
@@ -53,15 +59,19 @@ Dans le Cockpit, ouvrez **2 · Installer**. Votre sélection est vide au démarr
 | F6 | Exporter la sélection vers un nouveau fichier TOML |
 | F7 | Ouvrir le site officiel quand il est proposé |
 | F8 | Afficher ou masquer la fiche et les alternatives locales |
+| Ctrl+R | Voir des suggestions liées à vos choix, puis revenir à la liste |
+| Ctrl+X | Préparer un retrait groupé parmi les applications détectées. Revenez à vos choix d’installation avec Ctrl+X ou Échap |
 | Ctrl+D | Limiter aux applications disponibles sur ce système |
 | Ctrl+G | Effacer la catégorie |
 | Ctrl+Z | Annuler les ajouts du dernier import |
 | Ctrl+U | Effacer les filtres ou le chemin en cours de saisie |
 | Entrée | Vérifier le plan avant de confirmer avec O |
 
+**Pour changer de machine**, cochez les applications avec Espace et utilisez F6. Copiez le fichier sur l’autre ordinateur, ouvrez `sf i` et appuyez sur F5. Vérifiez la comparaison, puis appuyez sur Entrée pour ajouter les choix. Une autre pression sur Entrée affiche les commandes prévues. Lisez-les avant de confirmer.
+
 La comparaison distingue les applications détectées localement, les applications compatibles dont la présence reste à vérifier et les choix manuels. Les alternatives ne sont jamais cochées automatiquement. Les détections varient selon le gestionnaire et ses droits. L’import ajoute les choix à la liste sans installer de programme.
 
-Les listes utilisent des identifiants Sayf portables. Copiez le fichier sur l’autre ordinateur, appuyez sur F5 et indiquez son chemin. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
+Les listes utilisent des identifiants Sayf portables. Les lignes [!] restent dans la liste et sont exclues du plan. F5 reconnaît aussi les fichiers DSC de type Microsoft.WinGet.DSC/WinGetPackage. Seuls les identifiants connus sont repris, sans exécuter les instructions DSC. L’import conserve vos choix et déduplique les applications.
 
 Le catalogue utilise WinGet, Homebrew, Flatpak avec Flathub et une sélection de paquets natifs Linux. La disponibilité réelle dépend aussi des versions du système, des dépôts configurés et du matériel. Pour les entrées web ou les paquets absents du gestionnaire, le site officiel peut être ouvert avec F7.
 
@@ -75,13 +85,32 @@ La commande `SAYF_DEBIAN_BACKEND=nala sf u` sélectionne Nala s’il est install
 
 Dans le Cockpit, le dernier journal compact est limité à 1 200 lignes en mémoire. Les saisies ne sont pas capturées. Les sorties brutes des modes détaillés ne sont pas archivées. Le rappel de redémarrage apparaît uniquement après un signal explicite, jusqu’au prochain démarrage ou à sa fermeture avec `X`. Sayf ne redémarre jamais la machine.
 
+## Historique et reprise
+
+`sf h` affiche les 20 dernières opérations. Utilisez `sf h --limit 5` pour une liste plus courte. Le fichier local `history.toml` conserve au plus 200 bilans avec le type d’action, l’heure, l’identifiant du processus, la durée et le résultat. Les commandes, noms de paquets, chemins et sorties restent hors de ce fichier. `SAYF_NO_HISTORY=1` désactive les nouveaux enregistrements.
+
+**Sur Debian et Ubuntu**, `sf fetch hello sl --fast` télécharge jusqu’à quatre archives à la fois dans `sayf-downloads`. Les paquets demandés sont récupérés sans installer de logiciel ni ajouter leurs dépendances. Ajoutez `--directory mon-dossier` pour choisir un autre emplacement privé ou `--dry-run` pour vérifier la demande.
+
+En cas de coupure, relancez la même commande. Sayf reprend les transferts HTTP compatibles et contrôle la taille et le SHA-256 fournis par APT. Les archives valides sont réutilisées. Une archive de destination différente est conservée et signalée. L’option `--fast` compare les temps de réponse de certains miroirs publics Debian et Ubuntu. Les sources spéciales, dont les listes locales de miroirs, passent par APT. `sf u` et `sf i` gardent le téléchargement natif.
+
+**Sur NixOS**, `sf undo` présente le retour arrière du profil utilisateur. Vérifiez `nix profile history` avant de lancer `sf undo --apply`. Le retour ne concerne que le profil utilisateur Nix et reste indisponible si un flake système est configuré.
+
 ## Fichiers et stockage
 
-- `sf e notes.txt` ouvre un éditeur UTF-8. `Ctrl+S` enregistre et `Ctrl+Z` annule. Échap demande une deuxième pression pour abandonner des modifications. Depuis l’explorateur ou le lecteur, `E` ouvre le fichier courant. Le premier éditeur accepte jusqu’à 2 Mio. Il refuse les liens symboliques, les fins de ligne mélangées et les conflits avec une modification externe. L’écriture par remplacement préserve les permissions usuelles. Utilisez un éditeur spécialisé pour les métadonnées étendues.
-- `sf du .` analyse les tailles logiques des dossiers en parallèle. Entrée descend, la flèche gauche remonte et Échap ferme. `U` lance cette vue depuis l’accueil ou l’explorateur. `sf du --once` affiche la liste sans interface interactive. Les liens symboliques sont ignorés et plusieurs liens physiques peuvent compter plusieurs fois.
+- `sf e notes.txt` ouvre un éditeur UTF-8. `Ctrl+S` enregistre, `Ctrl+Z` annule et `Ctrl+Y` rétablit. `Ctrl+F` cherche du texte, `F3` passe au résultat suivant, `Ctrl+R` remplace toutes les occurrences après saisie et `Ctrl+G` va à une ligne. Échap demande une deuxième pression pour abandonner des modifications. Depuis l’explorateur ou le lecteur, `E` ouvre le fichier courant. L’éditeur accepte jusqu’à 2 Mio. Il refuse les liens symboliques, les fins de ligne mélangées et les conflits avec une modification externe. L’écriture par remplacement préserve les permissions usuelles. Utilisez un éditeur spécialisé pour les métadonnées étendues.
+- `sf du .` analyse les tailles logiques des dossiers en parallèle. Entrée descend, la flèche gauche remonte et Échap ferme. `U` lance cette vue depuis l’accueil ou l’explorateur. `sf du --once` affiche la liste sans interface interactive. `sf du --top 10` limite la sortie aux dix plus grandes entrées. Les liens symboliques sont ignorés. Sur Unix, `sf du --allocated` compte les blocs alloués une seule fois par fichier ayant plusieurs liens physiques. Dans la vue interactive, `A` change de mesure sur Unix, `S` change le tri et `R` relance le calcul.
 - `sf z --add .` mémorise explicitement le dossier courant. `sf z projet` retrouve un chemin en privilégiant la fréquence et la récence. Sous Bash ou Zsh, utilisez `cd "$(sf z projet)"`. Sous PowerShell, utilisez `Set-Location -LiteralPath (sf z projet)`. Les chemins restent dans `directories.toml`, à côté de la configuration.
 
+Pour activer le suivi des dossiers dans la session courante, choisissez votre interpréteur. La commande `sz projet` rejoint ensuite un dossier correspondant, même si son nom contient des espaces. Aucun fichier de démarrage n’est modifié.
+
+- Zsh avec `eval "$(sf z --init zsh)"`
+- Bash avec `eval "$(sf z --init bash)"`
+- Fish avec `sf z --init fish | source`
+- PowerShell avec `Invoke-Expression (sf z --init powershell | Out-String)`
+
 ## Lire le moniteur
+
+Pour un relevé rapide, `sf s --top` affiche les cinq processus en tête pour le CPU. Ajoutez `--memory` pour les trier par mémoire. `sf s --disks` place les volumes avec le moins d’espace libre en premier. Le signe `!` indique une occupation d’au moins 90 %. `sf info --short` résume la version, le système, l’architecture, le thème et la langue sur une ligne.
 
 Dans `sf s`, Espace fige les courbes et les flèches gauche et droite parcourent les mesures CPU et mémoire synchronisées. `1` à `4` agrandissent le CPU, la mémoire, les disques ou le réseau. Échap revient à la vue précédente. `D` alterne entre le tri des volumes par espace libre et par nom.
 
@@ -151,6 +180,9 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | `sf f --literal 'note[1]' [chemin]` | Chercher le texte exact, crochets compris |
 | `sf f --hidden 'motif' [chemin]` | Inclure les entrées masquées |
 | `sf f --ext rs 'motif' [chemin]` | Rechercher uniquement dans les fichiers Rust |
+| `sf f facture . --names --depth 3` | Limiter la recherche aux noms et à trois niveaux |
+| `sf f erreur . --content --exclude target --count` | Compter les lignes correspondantes hors du dossier target |
+| `sf f TODO . --limit 10` | Limiter la sortie à dix résultats |
 | `sf s` | Ouvrir le moniteur CPU, mémoire, disques et réseau |
 | `sf s --once` | Écrire un relevé texte unique |
 | `sf s --interval 500` | Rafraîchir le moniteur toutes les 500 ms |
@@ -244,7 +276,9 @@ sf ask "supprimer les fichiers" --directory . --select '\.tmp$'
 
 ## Configuration
 
-Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%USERPROFILE%\.config\sayf\config.toml`). Un `XDG_CONFIG_HOME` absolu remplace ce répertoire de base. Un [modèle commenté](config.example.toml) montre les options disponibles. `sf theme` affiche la valeur active sans créer de fichier. Les valeurs du thème sont `obsidian`, `parchment`, `contrast` et `mono`. Le mode guidé et les favoris sont enregistrés dans le même fichier. Les réglages du Cockpit s’appliquent après validation.
+Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%USERPROFILE%\.config\sayf\config.toml`). Un `XDG_CONFIG_HOME` absolu remplace ce répertoire de base. Un [modèle commenté](config.example.toml) montre les options disponibles. `sf theme` affiche la valeur active sans créer de fichier. `sf theme --help` liste les 20 thèmes. Le mode guidé et les favoris sont enregistrés dans le même fichier. Les réglages du Cockpit s’appliquent après validation.
+
+**Pour retrouver votre affichage sur une autre machine**, créez un nouveau fichier avec `sf backup profil.toml`. Sur le second ordinateur, `sf restore profil.toml` donne un aperçu. `sf restore profil.toml --apply` applique le thème, la langue et les préférences visuelles. Les alias, chemins, réglages du gestionnaire et historiques restent sur chaque machine. La liste des applications se transfère séparément avec F6 et F5.
 
 La section `[aliases]` permet de créer des raccourcis vers les commandes intégrées. Avec `ll = ["l", "-l"]`, `sf ll Documents` équivaut à `sf l -l Documents`. Chaque argument occupe une entrée du tableau, y compris les chemins contenant des espaces. Les commandes intégrées restent prioritaires. Sayf ajoute les arguments saisis après ceux du tableau et applique les validations de la commande d’origine.
 
@@ -292,6 +326,6 @@ python3 scripts/terminal_smoke.py target/release/sf # macOS / Linux
 
 Les tests contrôlent les plans de chaque plateforme, les arguments et les erreurs des gestionnaires, l’absence d’effets en simulation, Git, la coloration, le moniteur et les interactions du Cockpit. Les tests d’exécution des paquets utilisent des gestionnaires factices isolés ; ils ne modifient pas les paquets de la machine.
 
-La CI exécute la compilation et les tests sur Linux, macOS et Windows. Sa configuration est fournie dans `.github/workflows/ci.yml` ; son exécution nécessite un dépôt GitHub. Les validations locales effectuées pour cette version sont consignées dans le [bilan des validations](docs/VALIDATION.md).
+GitHub Actions compile et teste Sayf sur Linux, macOS et Windows. Le workflow distinct des [essais isolés](https://github.com/JustAkhiraa/Sayf/actions/workflows/integration.yml) installe et retire de vrais paquets sur des machines temporaires et teste le retour arrière dans une machine virtuelle NixOS. Consultez le [bilan des validations](docs/VALIDATION.md) pour les résultats, la méthode de mesure et les limites.
 
 La recette Nix se lance depuis la racine avec `nix run path:.`. Le workflow `.github/workflows/release.yml` prépare un brouillon de release GitHub à partir d’un tag correspondant à la version de `Cargo.toml`, avec les archives Linux, Windows et macOS (Intel et Apple Silicon), les sources, les empreintes SHA-256 et la formule Homebrew générée à partir des deux archives macOS.

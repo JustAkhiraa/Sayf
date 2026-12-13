@@ -1,4 +1,48 @@
-# Validation de Sayf 0.1.0
+# Validation de Sayf
+
+## 0.5.0-dev · 13 décembre 2026
+
+La version en développement se trouve sur [next/sayf-0.5](https://github.com/JustAkhiraa/Sayf/tree/next/sayf-0.5). Les scripts officiels suivent la [version stable 0.4.0](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.4.0).
+
+### Résultats
+
+| Environnement | Vérification | Résultat |
+| --- | --- | --- |
+| macOS Apple Silicon | `cargo fmt --check`, Clippy avec avertissements interdits, `cargo test --locked --offline --all-targets` | 41 tests unitaires et 18 tests d’intégration réussis |
+| Mac, versions de développement et optimisée | `scripts/terminal_smoke.py` en couleurs et avec `NO_COLOR=1` | Cockpit, éditeur, catalogue, souris, lecture guidée, tableau de bord, restauration du terminal et mise à jour isolée réussis |
+| Bash et Zsh | Charger `sf z --init`, enregistrer un chemin contenant espaces, crochets et caractères spéciaux, puis utiliser `sz` | Retour dans le dossier vérifié |
+| Ubuntu 24.04 | Installer et retirer `hello`, télécharger `hello` et `sl` et réutiliser les deux archives | Simulations et état final contrôlés avec dpkg |
+| Ubuntu 24.04 en boucle locale | Couper la première réponse HTTP à 4 096 octets sur 32 768 | Au deuxième lancement, seule la fin est demandée. Le troisième lancement réutilise le fichier validé sans requête HTTP |
+| macOS 15 et Windows Server 2025 | Installation, vérification, simulation du retrait et retrait de `hello` via Homebrew ou de `sharkdp.hyperfine` via WinGet | Présence puis absence vérifiées avec le gestionnaire |
+| Machine virtuelle NixOS x86-64 | Installer `hello` puis `tree` dans un profil de test. Vérifier `sf undo` et `sf undo --apply` | L’aperçu conserve les deux commandes. Après retour, `hello` reste disponible et `tree` disparaît |
+
+[Essais isolés des gestionnaires et de NixOS](https://github.com/JustAkhiraa/Sayf/actions/runs/49122817550) · [Intégration continue de la branche](https://github.com/JustAkhiraa/Sayf/actions?query=branch%3Anext%2Fsayf-0.5)
+
+Le script `scripts/real_managers.py` réserve les modifications de paquets aux machines temporaires hébergées par GitHub. Les essais locaux emploient des gestionnaires factices et une installation de Sayf isolée. Les vérifications de mise à jour couvrent la simulation, la désactivation, une empreinte erronée et le passage à une version de test.
+
+### Mesure sur Ubuntu
+
+Sur [cette exécution](https://github.com/JustAkhiraa/Sayf/actions/runs/49093476550), chaque outil a installé trois fois le petit paquet `hello` sur le même hôte Ubuntu, avec un cache préchargé et un ordre tournant. Les retraits et contrôles de présence sont exclus du chronométrage.
+
+| Commande d’installation | Médiane |
+| --- | ---: |
+| APT | 1,887 s |
+| Sayf avec APT | 1,957 s |
+| Nala | 2,325 s |
+
+Sur ce cas, Sayf prend 70 ms de plus qu’APT. Un seul paquet et trois essais par outil ne permettent pas de conclure sur les grosses mises à jour ou la vitesse d’un miroir. `sf fetch --fast` a fait l’objet d’un test fonctionnel séparé, sans mesure de vitesse.
+
+### Catalogue et limites
+
+Le catalogue contient 858 identifiants Sayf distincts dans 20 catégories. Le contrôle par `scripts/verify_catalog.py` a retrouvé les références renseignées dans les index consultés, soit 446 pour WinGet, 829 pour Homebrew, 283 pour Flathub et 266 pour Debian. Une fiche peut concerner plusieurs plateformes. Le script attend, dans cet ordre, la base SQLite WinGet, les deux listes JSON Homebrew de casks et de formules, la liste JSON des identifiants Flathub et le fichier `Packages.xz` de Debian.
+
+Cette vérification porte sur les identifiants. Elle ne garantit ni l’installation de chaque fiche, ni l’équivalence de tous les paquets entre plateformes. La disponibilité dépend de la machine et des dépôts. Les retraits groupés utilisent une sélection distincte de celle d’installation. Un test de non-régression vérifie que la sélection initiale est retrouvée en revenant au catalogue.
+
+Restent à vérifier sur des postes utilisateurs les invites graphiques de Windows 11, les mises à jour de grands parcs, les cas de blocage propres à chaque dépôt et le confort de lecture avec des personnes dyslexiques ou ayant un TDAH. Certains diagnostics et panneaux restent en français ou en anglais. Le retour arrière automatique est limité au profil utilisateur Nix.
+
+---
+
+## Archives des validations de Sayf 0.1.0
 
 Vérifications effectuées le 5 décembre 2026 dans ce dossier.
 

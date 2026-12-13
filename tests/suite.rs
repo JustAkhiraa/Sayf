@@ -129,8 +129,12 @@ fn short_reports_and_locales() -> Result<()> {
     assert!(!text.contains("config.toml"));
     assert!(run(d, &["s", "--top", "--memory"])?.contains("RAM"));
     assert!(run(d, &["s", "--disks"])?.contains("Volume"));
+    assert!(!call(d, &["i", "invalid private name"])?.status.success());
     for locale in ["en", "es", "it", "de", "pt", "ar", "ru", "zh", "ja"] {
         run(d, &["lang", locale])?;
+        let history = run(d, &["h"])?;
+        assert!(history.contains('✗') && !history.contains("Échec") && !history.contains("{}"));
+        assert!(!run(d, &["s", "--disks"])?.contains("Capacité"));
         let text = run(d, &["--help"])?;
         assert!(!text.contains("Télécharger des paquets"));
         let error = call(d, &["f", "["])?;

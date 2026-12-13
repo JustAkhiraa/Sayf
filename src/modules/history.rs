@@ -1,4 +1,5 @@
 //! Only coarse operation summaries are kept. Never persist output, paths or package names.
+use crate::config::Lang;
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -17,13 +18,13 @@ pub enum Kind {
     Download,
 }
 impl Kind {
-    fn label(self) -> &'static str {
+    fn label(self, lang: Lang) -> &'static str {
         match self {
-            Self::Install => "Installation",
-            Self::Remove => "Retrait",
-            Self::Update => "Mise à jour",
-            Self::Rollback => "Retour arrière",
-            Self::Download => "Téléchargement",
+            Self::Install => lang.text("Installation", "Install"),
+            Self::Remove => lang.text("Retrait", "Remove"),
+            Self::Update => lang.text("Mise à jour", "Update"),
+            Self::Rollback => lang.text("Retour arrière", "Rollback"),
+            Self::Download => lang.text("Téléchargement", "Download"),
         }
     }
 }
@@ -117,7 +118,7 @@ impl Session {
             });
     }
 }
-pub fn lines(limit: usize) -> Result<Vec<String>> {
+pub fn lines(limit: usize, lang: Lang) -> Result<Vec<String>> {
     let log = read(&crate::config::path()?.with_file_name("history.toml"))?;
     Ok(log
         .entries
@@ -129,16 +130,20 @@ pub fn lines(limit: usize) -> Result<Vec<String>> {
                 0..=59 => format!("{secs} s"),
                 60..=3599 => format!("{} min", secs / 60),
                 3600..=86399 => format!("{} h", secs / 3600),
-                _ => format!("{} j", secs / 86400),
+                _ => format!("{} {}", secs / 86400, lang.text("j", "d")),
             };
+            let age = lang.text("il y a {}", "{} ago").replace("{}", &age);
             let status = match row.success {
-                Some(true) => "✓ Terminé",
-                Some(false) => "✗ Échec",
-                None => "… En cours ou interrompu",
+                Some(true) => format!("✓ {}", lang.text("Terminé", "Completed")),
+                Some(false) => format!("✗ {}", lang.text("Échec", "Failed")),
+                None => format!(
+                    "… {}",
+                    lang.text("En cours ou interrompu", "Running or interrupted")
+                ),
             };
             format!(
-                "{} · {status} · il y a {age} · {:.1} s",
-                row.kind.label(),
+                "{} · {status} · {age} · {:.1} s",
+                row.kind.label(lang),
                 row.elapsed_ms as f64 / 1000.
             )
         })

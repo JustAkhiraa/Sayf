@@ -259,12 +259,21 @@ impl Snapshot {
 }
 
 /// Compact, scriptable views. Never include full command lines or arguments.
-pub fn summary(top: bool, memory: bool, out: &mut impl Write) -> Result<()> {
+pub fn summary(
+    top: bool,
+    memory: bool,
+    lang: crate::config::Lang,
+    out: &mut impl Write,
+) -> Result<()> {
     if top {
         let mut monitor = Monitor::new();
         monitor.top(memory);
         std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
-        writeln!(out, "     CPU          RAM    Processus")?;
+        writeln!(
+            out,
+            "     CPU          RAM    {}",
+            lang.text("Processus", "Process")
+        )?;
         for p in monitor.top(memory) {
             writeln!(
                 out,
@@ -277,7 +286,14 @@ pub fn summary(top: bool, memory: bool, out: &mut impl Write) -> Result<()> {
     } else {
         let mut volumes = Monitor::new().sample().disks;
         volumes.sort_by_key(|d| d.total.saturating_sub(d.used));
-        writeln!(out, "    Libre      Capacité     Utilisé   Volume")?;
+        writeln!(
+            out,
+            "{:>10}   {:>10}   {:>7}   {}",
+            lang.text("Libre", "Free"),
+            lang.text("Capacité", "Capacity"),
+            lang.text("Utilisé", "Used"),
+            lang.text("Volume", "Volume")
+        )?;
         for d in volumes {
             let n = percent(d.used, d.total);
             writeln!(

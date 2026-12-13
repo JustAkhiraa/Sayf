@@ -162,3 +162,30 @@ Search disabled|Búsqueda desactivada|Suche deaktiviert|Ricerca disattivata|ال
 System monitor disabled|Monitor del sistema desactivado|Systemmonitor deaktiviert|Monitor di sistema disattivato|مراقب النظام معطل|Системный монитор отключён|Monitor do sistema desativado|系统监视器已禁用|システムモニターは無効です
 An interactive terminal is required|Se necesita un terminal interactivo|Interaktives Terminal erforderlich|È richiesto un terminale interattivo|يلزم استخدام طرفية تفاعلية|Нужен интерактивный терминал|Um terminal interativo é necessário|需要交互式终端|対話型ターミナルが必要です
 Invalid regular expression|Expresión regular no válida|Ungültiger regulärer Ausdruck|Espressione regolare non valida|تعبير نمطي غير صالح|Недопустимое регулярное выражение|Expressão regular inválida|正则表达式无效|正規表現が無効です
+Appearance · preview|Apariencia · vista previa|Darstellung · Vorschau|Aspetto · anteprima|المظهر · معاينة|Вид · предпросмотр|Aparência · prévia|外观 · 预览|外観 · プレビュー
+Simplified home|Inicio simplificado|Einfache Startseite|Home semplificata|شاشة رئيسية مبسطة|Упрощённое меню|Início simplificado|简化首页|シンプルなホーム
+Spacing|Espaciado|Zeilenabstand|Spaziatura|التباعد|Интервал|Espaçamento|间距|行間
+Normal|Normal|Normal|Normale|عادي|Обычный|Normal|标准|標準
+Compact|Compacto|Kompakt|Compatta|مضغوط|Компактный|Compacto|紧凑|狭い
+Spacious|Amplio|Weit|Ampia|واسع|Широкий|Amplo|宽松|広い
+Reduce motion|Reducir movimiento|Bewegung reduzieren|Riduci movimento|تقليل الحركة|Меньше движения|Reduzir movimento|减少动态效果|動きを減らす
+Highlight the current line|Resaltar la línea actual|Aktuelle Zeile hervorheben|Evidenzia la riga corrente|تمييز السطر الحالي|Подсветить текущую строку|Destacar a linha atual|突出显示当前行|現在の行を強調
+Terminal colors|Colores del terminal|Terminalfarben|Colori del terminale|ألوان الطرفية|Цвета терминала|Cores do terminal|终端颜色|端末の色
+Simple symbols|Símbolos simples|Einfache Zeichen|Simboli semplici|رموز بسيطة|Простые символы|Símbolos simples|简单符号|シンプルな記号
+Stars on success|Estrellas al completar|Sterne bei Erfolg|Stelle al completamento|نجوم عند النجاح|Звёзды при успехе|Estrelas ao concluir|成功时显示星星|成功時に星を表示
+Dashboard|Panel de control|Übersicht|Pannello di controllo|لوحة المعلومات|Панель обзора|Painel|仪表盘|ダッシュボード
+Guided reading · calm and spacious|Lectura guiada · tranquila y espaciada|Geführtes Lesen · ruhig und luftig|Lettura guidata · calma e spaziosa|قراءة موجهة · هادئة ومتباعدة|Чтение с подсказками и широкими интервалами|Leitura guiada · calma e espaçada|引导阅读 · 简洁宽松|ガイド付き表示 · ゆったりした行間
+Enter  Save    Esc  Cancel|Intro  Guardar    Esc  Cancelar|Enter  Speichern    Esc  Abbrechen|Invio  Salva    Esc  Annulla|Enter  حفظ    Esc  إلغاء|Enter  Сохранить    Esc  Отмена|Enter  Salvar    Esc  Cancelar|Enter  保存    Esc  取消|Enter  保存    Esc  キャンセル
+Esc  Close    ↑ ↓  Scroll|Esc  Cerrar    ↑ ↓  Desplazar|Esc  Schließen    ↑ ↓  Scrollen|Esc  Chiudi    ↑ ↓  Scorri|Esc  إغلاق    ↑ ↓  تمرير|Esc  Закрыть    ↑ ↓  Прокрутка|Esc  Fechar    ↑ ↓  Rolar|Esc  关闭    ↑ ↓  滚动|Esc  閉じる    ↑ ↓  スクロール
+Rollback|Revertir|Zurücksetzen|Ripristina|تراجع|Откат|Reverter|回滚|ロールバック
+Download|Descargar|Herunterladen|Scarica|تنزيل|Скачивание|Baixar|下载|ダウンロード
+Completed|Completado|Abgeschlossen|Completato|اكتمل|Готово|Concluído|已完成|完了
+Failed|Error|Fehlgeschlagen|Non riuscito|فشل|Ошибка|Falhou|失败|失敗
+Running or interrupted|En curso o interrumpido|Läuft oder unterbrochen|In corso o interrotto|جارٍ أو متوقف|Выполняется или прервано|Em andamento ou interrompido|进行中或已中断|実行中または中断
+{} ago|hace {}|vor {}|{} fa|منذ {}|{} назад|há {}|{}前|{}前
+d|d|T.|g|ي|дн.|d|天|日
+Process|Proceso|Prozess|Processo|العملية|Процесс|Processo|进程|プロセス
+Free|Libre|Frei|Libero|متاح|Свободно|Livre|可用|空き
+Capacity|Capacidad|Kapazität|Capacità|السعة|Ёмкость|Capacidade|容量|容量
+Used|Usado|Belegt|Usato|مستخدم|Занято|Usado|已用|使用済み
+Volume|Volumen|Laufwerk|Volume|وحدة التخزين|Том|Volume|卷|ボリューム
