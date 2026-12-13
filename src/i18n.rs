@@ -169,7 +169,11 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
         ("plan", "Show the package plan", &[]),
         ("self-update", "Update Sayf", &[]),
         ("fr", "Configure French command names", &[]),
-        ("info", "Show system and configuration information", &[]),
+        (
+            "info",
+            "Show system and configuration information",
+            &[("short", "Show a compact summary")],
+        ),
         (
             "doctor",
             "Check tools and the update plan",
@@ -221,6 +225,9 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
             "Show system activity",
             &[
                 ("once", "Print a single snapshot"),
+                ("top", "Show the top five processes"),
+                ("memory", "Sort by memory usage"),
+                ("disks", "Sort disks by free space"),
                 ("interval", "Refresh interval in milliseconds"),
             ],
         ),
@@ -241,6 +248,55 @@ const PACKAGE: &[(&str, &str)] = &[
     ("dry_run", "Show the plan without executing commands"),
     ("verbose", "Show the package manager output"),
 ];
+
+/// Translate the application message only. Keep tool output and OS diagnostics intact.
+pub fn diagnostic(lang: Lang, message: &str) -> String {
+    if lang == Lang::Fr {
+        return message.to_owned();
+    }
+    for (prefix, key) in [
+        (
+            "Le module pkg est désactivé dans config.toml",
+            "Package management disabled",
+        ),
+        ("Le module pkg est désactivé", "Package management disabled"),
+        ("Module paquets désactivé", "Package management disabled"),
+        ("Module files désactivé", "File tools disabled"),
+        (
+            "Le module files est désactivé dans config.toml",
+            "File tools disabled",
+        ),
+        (
+            "Le module search est désactivé dans config.toml",
+            "Search disabled",
+        ),
+        (
+            "Le module sys est désactivé dans config.toml",
+            "System monitor disabled",
+        ),
+        (
+            "Terminal interactif requis",
+            "An interactive terminal is required",
+        ),
+        (
+            "Expression régulière invalide",
+            "Invalid regular expression",
+        ),
+        (
+            "Aucun dossier correspondant. Enregistrez un dossier avec sf z --add .",
+            "No matching folder",
+        ),
+        (
+            "Le Cockpit requiert un terminal interactif. Lancez `sf --help` pour voir les commandes.",
+            "An interactive terminal is required",
+        ),
+    ] {
+        if let Some(tail) = message.strip_prefix(prefix) {
+            return format!("{}{}", translate(lang, key), tail);
+        }
+    }
+    message.to_owned()
+}
 
 #[cfg(test)]
 mod tests {

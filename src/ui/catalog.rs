@@ -98,6 +98,12 @@ impl Catalog {
         self.basket
     }
     fn rows(&self, host: &Host) -> Vec<&str> {
+        let mut related = BTreeSet::new();
+        if self.recommended {
+            for app in self.selection.apps.iter().filter_map(|id| lookup(id)) {
+                related.extend(app.tags.split_whitespace().map(|tag| (app.category, tag)));
+            }
+        }
         let mut rows: Vec<_> = APPS
             .iter()
             .filter(|a| {
@@ -106,7 +112,7 @@ impl Catalog {
                     && (!self.recommended
                         || (a.source(host).is_ok()
                             && !self.installed.contains(a.id)
-                            && self.recommends(a)))
+                            && self.recommends(a, &related)))
                     && (!self.available || a.source(host).is_ok())
                     && (!self.libre || a.libre)
                     && (self.category == 0 || self.categories[self.category] == a.category)
@@ -119,27 +125,24 @@ impl Catalog {
                 self.selection
                     .apps
                     .iter()
-                    .filter(|id| !APPS.iter().any(|a| a.id == **id) && id.contains(&self.query))
+                    .filter(|id| lookup(id).is_none() && id.contains(&self.query))
                     .map(String::as_str),
             );
         }
         rows
     }
-    fn recommends(&self, a: &crate::modules::catalog::App) -> bool {
+    fn recommends(
+        &self,
+        a: &crate::modules::catalog::App,
+        related: &BTreeSet<(&str, &str)>,
+    ) -> bool {
         if self.selection.apps.contains(a.id) {
             return false;
         }
-        let peers = self
-            .selection
-            .apps
-            .iter()
-            .filter_map(|id| lookup(id))
-            .any(|b| {
-                b.category == a.category
-                    && b.tags
-                        .split_whitespace()
-                        .any(|w| a.tags.split_whitespace().any(|v| w == v))
-            });
+        let peers = a
+            .tags
+            .split_whitespace()
+            .any(|word| related.contains(&(a.category, word)));
         peers
             || (self.selection.apps.is_empty()
                 && matches!(
@@ -638,22 +641,15 @@ impl Catalog {
             KeyCode::F(14),
         );
         if matches!(self.mode, Mode::Search) {
-            let x = button(commands, 0, "F4 Manuel".into(), KeyCode::F(4));
-            let x = button(commands, x, "F5 Importer".into(), KeyCode::F(5));
-            let x = button(commands, x, "F6 Exporter".into(), KeyCode::F(6));
-            let x = button(commands, x, "F8 Fiche".into(), KeyCode::F(8));
-            let x = button(
-                commands,
-                x,
-                if self.suspended.is_some() {
-                    "^X Retour"
-                } else {
-                    "^X Retirer"
-                }
-                .into(),
-                KeyCode::F(15),
-            );
-            if self.suspended.is_none() {
+            if self.suspended.is_some() {
+                let x = button(commands, 0, "^X Retour".into(), KeyCode::F(15));
+                button(commands, x, "F8 Fiche".into(), KeyCode::F(8));
+            } else {
+                let x = button(commands, 0, "F4 Manuel".into(), KeyCode::F(4));
+                let x = button(commands, x, "F5 Importer".into(), KeyCode::F(5));
+                let x = button(commands, x, "F6 Exporter".into(), KeyCode::F(6));
+                let x = button(commands, x, "F8 Fiche".into(), KeyCode::F(8));
+                let x = button(commands, x, "^X Retirer".into(), KeyCode::F(15));
                 button(commands, x, "^R Idées".into(), KeyCode::F(16));
             }
         } else {
@@ -819,5 +815,33 @@ impl Catalog {
         if !split && show_card {
             self.area = Rect::default();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::os::Platform;
+    #[test]
+    fn removal_never_inherits_the_install_list() {
+        let mut view = Catalog::default();
+        let host = Host::fixture(Platform::Windows, &["winget"]);
+        view.selection.apps.insert("vlc".into());
+        let key = |code| KeyEvent::new(code, KeyModifiers::NONE);
+        view.key(key(KeyCode::F(15)), &host);
+        view.inventory = None;
+        view.installed.insert("firefox".into());
+        assert!(view.selection.apps.is_empty());
+        assert_eq!(view.rows(&host), vec!["firefox"]);
+        view.key(key(KeyCode::Char(' ')), &host);
+        let Action::Preview(plan) = view.key(key(KeyCode::Enter), &host) else {
+            panic!("expected a removal preview")
+        };
+        let text = plan.preview();
+        assert!(text.contains("uninstall --id Mozilla.Firefox"));
+        assert!(!text.contains("VideoLAN"));
+        view.key(key(KeyCode::Esc), &host);
+        assert!(view.selection.apps.contains("vlc"));
+        assert!(!view.selection.apps.contains("firefox"));
     }
 }

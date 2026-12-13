@@ -62,10 +62,16 @@ pub fn run(host: &Host, config: &Config) -> Result<()> {
                         println!("{}\n{}", plan.rights(), plan.preview());
                         if ask("Lancer ces commandes ? Écrire oui pour confirmer.")? == "oui" {
                             ensure!(io::stdin().is_terminal(), "Terminal requis");
+                            let session = crate::modules::history::Session::begin(plan.operation());
                             let refresh = plan.check_sayf(false);
-                            plan.manager_ready()?;
-                            plan.run(false, true, crate::config::Theme::Mono)?;
-                            refresh?;
+                            let result = plan
+                                .manager_ready()
+                                .and_then(|_| plan.run(false, true, crate::config::Theme::Mono))
+                                .and(refresh.map(|_| ()));
+                            if let Some(record) = session {
+                                record.finish(result.is_ok());
+                            }
+                            result?;
                         }
                     }
                 }

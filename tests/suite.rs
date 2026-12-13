@@ -119,3 +119,23 @@ fn allocated_blocks_count_hard_links_once() -> Result<()> {
     assert!(text.contains("100 %"));
     Ok(())
 }
+
+#[test]
+fn short_reports_and_locales() -> Result<()> {
+    let t = tempfile::tempdir()?;
+    let d = t.path();
+    let text = run(d, &["info", "--short"])?;
+    assert_eq!(text.lines().count(), 1);
+    assert!(!text.contains("config.toml"));
+    assert!(run(d, &["s", "--top", "--memory"])?.contains("RAM"));
+    assert!(run(d, &["s", "--disks"])?.contains("Volume"));
+    for locale in ["en", "es", "it", "de", "pt", "ar", "ru", "zh", "ja"] {
+        run(d, &["lang", locale])?;
+        let text = run(d, &["--help"])?;
+        assert!(!text.contains("Télécharger des paquets"));
+        let error = call(d, &["f", "["])?;
+        assert!(!error.status.success());
+        assert!(!String::from_utf8_lossy(&error.stderr).contains("Expression régulière invalide"));
+    }
+    Ok(())
+}

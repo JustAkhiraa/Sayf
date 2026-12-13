@@ -150,3 +150,15 @@ Next step|Paso siguiente|Nächster Schritt|Passo successivo|الخطوة الت�
 Enter to continue · Esc to return|Intro para continuar · Esc para volver|Eingabe weiter · Esc zurück|Invio continua · Esc indietro|إدخال للمتابعة · Esc للرجوع|Enter продолжить · Esc назад|Enter para avançar · Esc para voltar|回车继续 · Esc 返回|Enter で続行 · Esc で戻る
 No operations recorded|Sin operaciones registradas|Keine Vorgänge gespeichert|Nessuna operazione registrata|لا توجد عمليات مسجلة|Нет записанных операций|Nenhuma operação registrada|暂无操作记录|操作記録なし
 apps|aplicaciones|Apps|app|تطبيقات|приложений|aplicativos|应用|アプリ
+Show a compact summary|Mostrar un resumen breve|Kurzübersicht anzeigen|Mostra un riepilogo breve|عرض ملخص موجز|Краткая сводка|Mostrar resumo compacto|显示简要摘要|概要を表示
+Show the top five processes|Mostrar los cinco procesos principales|Die fünf wichtigsten Prozesse anzeigen|Mostra i primi cinque processi|عرض أبرز خمس عمليات|Показать пять основных процессов|Mostrar os cinco principais processos|显示前五个进程|上位5プロセスを表示
+Sort by memory usage|Ordenar por memoria utilizada|Nach Speicherverbrauch sortieren|Ordina per memoria utilizzata|ترتيب حسب استهلاك الذاكرة|Сортировать по памяти|Ordenar por uso da memória|按内存占用排序|メモリ使用量順に表示
+Sort disks by free space|Ordenar discos por espacio libre|Laufwerke nach freiem Platz sortieren|Ordina i dischi per spazio libero|ترتيب الأقراص حسب المساحة المتاحة|Сортировать диски по свободному месту|Ordenar discos pelo espaço livre|按可用空间排序磁盘|空き容量順にディスクを表示
+No changes were made|No se hicieron cambios|Keine Änderungen vorgenommen|Nessuna modifica effettuata|لم يتم إجراء أي تغييرات|Изменений нет|Nenhuma alteração foi feita|未进行更改|変更はありません
+No matching folder|No hay carpetas coincidentes|Kein passender Ordner|Nessuna cartella corrispondente|لا يوجد مجلد مطابق|Подходящая папка не найдена|Nenhuma pasta encontrada|没有匹配的文件夹|該当するフォルダーなし
+Package management disabled|Gestión de paquetes desactivada|Paketverwaltung deaktiviert|Gestione pacchetti disattivata|إدارة الحزم معطلة|Управление пакетами отключено|Gerenciamento de pacotes desativado|软件包管理已禁用|パッケージ管理は無効です
+File tools disabled|Herramientas de archivos desactivadas|Dateiwerkzeuge deaktiviert|Strumenti file disattivati|أدوات الملفات معطلة|Файловые инструменты отключены|Ferramentas de arquivo desativadas|文件工具已禁用|ファイル機能は無効です
+Search disabled|Búsqueda desactivada|Suche deaktiviert|Ricerca disattivata|البحث معطل|Поиск отключён|Pesquisa desativada|搜索已禁用|検索は無効です
+System monitor disabled|Monitor del sistema desactivado|Systemmonitor deaktiviert|Monitor di sistema disattivato|مراقب النظام معطل|Системный монитор отключён|Monitor do sistema desativado|系统监视器已禁用|システムモニターは無効です
+An interactive terminal is required|Se necesita un terminal interactivo|Interaktives Terminal erforderlich|È richiesto un terminale interattivo|يلزم استخدام طرفية تفاعلية|Нужен интерактивный терминал|Um terminal interativo é necessário|需要交互式终端|対話型ターミナルが必要です
+Invalid regular expression|Expresión regular no válida|Ungültiger regulärer Ausdruck|Espressione regolare non valida|تعبير نمطي غير صالح|Недопустимое регулярное выражение|Expressão regular inválida|正则表达式无效|正規表現が無効です

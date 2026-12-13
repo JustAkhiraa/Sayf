@@ -257,3 +257,39 @@ impl Snapshot {
         Ok(())
     }
 }
+
+/// Compact, scriptable views. Never include full command lines or arguments.
+pub fn summary(top: bool, memory: bool, out: &mut impl Write) -> Result<()> {
+    if top {
+        let mut monitor = Monitor::new();
+        monitor.top(memory);
+        std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
+        writeln!(out, "     CPU          RAM    Processus")?;
+        for p in monitor.top(memory) {
+            writeln!(
+                out,
+                "{:>7.1}%   {:>10}    {}",
+                p.cpu,
+                size(p.memory),
+                p.name.escape_debug()
+            )?;
+        }
+    } else {
+        let mut volumes = Monitor::new().sample().disks;
+        volumes.sort_by_key(|d| d.total.saturating_sub(d.used));
+        writeln!(out, "    Libre      Capacité     Utilisé   Volume")?;
+        for d in volumes {
+            let n = percent(d.used, d.total);
+            writeln!(
+                out,
+                "{:>10}   {:>10}   {:>3} % {:>2}   {}",
+                size(d.total.saturating_sub(d.used)),
+                size(d.total),
+                n,
+                if n >= 90 { "!" } else { "" },
+                d.mount.escape_debug()
+            )?;
+        }
+    }
+    Ok(())
+}

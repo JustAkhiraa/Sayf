@@ -138,7 +138,11 @@ enum Action {
         shell: Option<VfShell>,
     },
     /// Afficher une fiche système et la configuration active
-    Info,
+    Info {
+        /// Une ligne sans chemins privés
+        #[arg(long)]
+        short: bool,
+    },
     /// Vérifier les outils et le plan de mise à jour
     Doctor {
         /// Consulter les mises à jour disponibles sur les gestionnaires compatibles
@@ -255,6 +259,15 @@ enum Action {
     },
     /// Afficher le moniteur système
     S {
+        /// Afficher les cinq processus en tête
+        #[arg(long, conflicts_with = "disks")]
+        top: bool,
+        /// Classer les processus par mémoire
+        #[arg(long, requires = "top")]
+        memory: bool,
+        /// Classer les volumes par espace disponible
+        #[arg(long)]
+        disks: bool,
         /// Afficher un seul relevé, adapté aux redirections
         #[arg(long)]
         once: bool,
@@ -274,7 +287,8 @@ pub fn main() -> ExitCode {
             {
                 return ExitCode::SUCCESS;
             }
-            eprintln!("✗ {error:#}");
+            let lang = config::load(false).map_or(config::Lang::Fr, |c| c.lang);
+            eprintln!("✗ {}", i18n::diagnostic(lang, &format!("{error:#}")));
             ExitCode::FAILURE
         }
     }
@@ -454,7 +468,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                         | Action::Z { .. }
                         | Action::Theme { .. }
                         | Action::Lang { .. }
-                        | Action::Info
+                        | Action::Info { .. }
                         | Action::Plan
                         | Action::Simple
                         | Action::Doctor { .. }
@@ -545,7 +559,12 @@ fn dispatch(cli: Cli) -> Result<()> {
         Some(Action::H { limit }) => {
             let lines = modules::history::lines(limit.into())?;
             if lines.is_empty() {
-                println!("Aucune opération enregistrée");
+                println!(
+                    "{}",
+                    config
+                        .lang
+                        .text("Aucune opération enregistrée", "No operations recorded")
+                );
             }
             for line in lines {
                 println!("{line}");
@@ -617,8 +636,19 @@ fn dispatch(cli: Cli) -> Result<()> {
                 .inspect(&mut io::stdout().lock())
         }
         Some(Action::Simple) => ui::linear::run(&os::Host::detect()?, &config),
-        Some(Action::Info) => {
+        Some(Action::Info { short }) => {
             let host = os::Host::detect()?;
+            if short {
+                println!(
+                    "Sayf {} · {} · {} · {} · {}",
+                    env!("CARGO_PKG_VERSION"),
+                    host.label.escape_debug(),
+                    std::env::consts::ARCH,
+                    config.theme.name(),
+                    config.lang.name()
+                );
+                return Ok(());
+            }
             let tty = io::stdout().is_terminal();
             let wide = tty && crossterm::terminal::size().is_ok_and(|(width, _)| width >= 64);
             let color = tty
@@ -813,9 +843,18 @@ fn dispatch(cli: Cli) -> Result<()> {
                 stdout,
             )
         }
-        Some(Action::S { once, interval }) => {
+        Some(Action::S {
+            once,
+            interval,
+            top,
+            memory,
+            disks,
+        }) => {
             ensure!(modules.sys, "Le module sys est désactivé dans config.toml");
             let interval = Duration::from_millis(interval);
+            if top || disks {
+                return modules::sys::summary(top, memory, &mut io::stdout().lock());
+            }
             if once || !io::stdin().is_terminal() || !io::stdout().is_terminal() {
                 let mut monitor = modules::sys::Monitor::new();
                 std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
