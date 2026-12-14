@@ -577,3 +577,65 @@ pub fn save_interface(settings: &Interface) -> Result<()> {
         Ok(())
     })
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ResetScope {
+    Display,
+    Cockpit,
+}
+
+/// Update existing keys in place to keep comments and extensions. Missing keys already
+/// use the installed defaults. The package manager and reboot reminder are host state.
+fn reset_document(doc: &mut toml_edit::DocumentMut, scope: ResetScope) -> Result<()> {
+    let defaults = Config::default();
+    let reset = |table: &mut dyn toml_edit::TableLike, key: &str, value: toml_edit::Value| {
+        if table.contains_key(key) {
+            set_value(table, key, value);
+        }
+    };
+    reset(doc.as_table_mut(), "theme", defaults.theme.name().into());
+    reset(doc.as_table_mut(), "guided", defaults.guided.into());
+    if let Some(section) = doc.get_mut("interface") {
+        let interface = section
+            .as_table_like_mut()
+            .context("Section interface invalide")?;
+        let visual = &defaults.interface;
+        let values = toml::to_string(visual)?.parse::<toml_edit::DocumentMut>()?;
+        for (key, item) in values.iter() {
+            if !matches!(key, "manager" | "reboot")
+                && let Some(value) = item.as_value()
+            {
+                reset(interface, key, value.clone());
+            }
+        }
+        // These defaults are omitted by the interface serializer.
+        reset(interface, "reading", visual.reading.into());
+        reset(interface, "dashboard", visual.dashboard.into());
+        interface.remove("pinned");
+    }
+    if scope == ResetScope::Cockpit {
+        reset(doc.as_table_mut(), "lang", defaults.lang.name().into());
+        reset(
+            doc.as_table_mut(),
+            "vf_mode",
+            defaults.vf_mode.name().into(),
+        );
+        if let Some(section) = doc.get_mut("modules") {
+            let modules = section
+                .as_table_like_mut()
+                .context("Section modules invalide")?;
+            for module in Module::ALL {
+                reset(
+                    modules,
+                    module.key(),
+                    module.enabled(&defaults.modules).into(),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn reset_defaults(scope: ResetScope) -> Result<()> {
+    edit_config(|doc| reset_document(doc, scope))
+}

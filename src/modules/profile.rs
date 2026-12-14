@@ -1,5 +1,5 @@
 //! Portable visual settings, with no executable aliases, local paths or host state.
-use crate::config::{self, Config, Interface, Lang, Theme};
+use crate::config::{self, Config, Interface, Lang, ResetScope, Theme};
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::{fs, io::Write, path::Path};
@@ -76,4 +76,55 @@ pub fn restore(path: &Path, apply: bool) -> Result<()> {
         );
         Ok(())
     })
+}
+
+impl ResetScope {
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Display => lang.text("Affichage seul", "Display only"),
+            Self::Cockpit => lang.text("Tous les réglages du Cockpit", "All Cockpit settings"),
+        }
+    }
+
+    pub fn description(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Display => lang.text(
+                "Thème Obsidienne, menu complet et affichage standard. Langue et modules conservés.",
+                "Obsidian theme, full menu and standard display. Keep language and modules.",
+            ),
+            Self::Cockpit => lang.text(
+                "Affichage par défaut, français, mode FR désactivé et quatre modules actifs.",
+                "Default display, French language, French command mode off and all four modules on.",
+            ),
+        }
+    }
+}
+
+pub fn reset(lang: Lang, scope: ResetScope, apply: bool) -> Result<()> {
+    println!("{}\n{}", scope.label(lang), scope.description(lang));
+    println!(
+        "{}",
+        lang.text(
+            "Favoris, listes et alias conservés.",
+            "Favorites, lists and aliases are kept.",
+        )
+    );
+    if !apply {
+        let options = if scope == ResetScope::Display {
+            " --display-only"
+        } else {
+            ""
+        };
+        println!(
+            "{} · sf reset{options} --apply",
+            lang.text("Aperçu sans modification", "Preview only",)
+        );
+        return Ok(());
+    }
+    config::reset_defaults(scope)?;
+    println!(
+        "{}",
+        lang.text("✓ Réglages par défaut rétablis", "✓ Defaults restored")
+    );
+    Ok(())
 }

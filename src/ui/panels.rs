@@ -1,7 +1,7 @@
 use super::{
     state::{App, Decision, View},
     theme::Palette,
-    widgets::{rounded_block, safe_text},
+    widgets::{render_footer, rounded_block, safe_text},
 };
 use crate::config::{Config, Interface};
 use crossterm::event::{KeyCode, KeyEvent};
@@ -29,6 +29,7 @@ enum Kind {
 }
 #[derive(Default)]
 pub(super) struct Panel {
+    pub(super) controls: Vec<(Rect, KeyCode)>,
     kind: Kind,
     offset: u16,
     query: String,
@@ -74,6 +75,11 @@ impl App {
                             .text("✓ Préférences enregistrées", "✓ Settings saved"),
                     );
                     close = true;
+                }
+                (Preferences, Char('r' | 'R'))
+                    if self.usable && matches!(self.view, View::Menu | View::Settings) =>
+                {
+                    self.reset = Some(Default::default());
                 }
                 (Preferences, Char(c)) => {
                     let p = &mut panel.draft;
@@ -227,7 +233,7 @@ impl App {
                 .into();
             let extra = match &self.view {
                 View::Menu => {
-                    "1–9  Accès direct   P  Épingler / détacher\nD  Démo   A  Assistant   ,  Apparence\nU  Espace disque\nL  Journal   R  Reçu   G  Lexique\nX  Fermer le rappel de redémarrage"
+                    "[,] Virgule  Apparence et lecture\n[8] Paramètres   puis [R] Réglages par défaut\n1–9  Accès direct   P  Épingler / détacher\nD  Démo   A  Assistant   U  Espace disque\nL  Journal   R  Reçu   G  Lexique\nX  Fermer le rappel de redémarrage"
                 }
                 View::System(_) => {
                     "I  Intervalle   F  Vue   L  Disposition et seuil\n1 CPU   2 Mémoire   3 Disques   4 Réseau\nD  Tri disque   P  Processus CPU / RAM / arrêt\nC  Cœurs   Y  Ticket privé   Échap  Dézoomer\nEn pause, ← → pour parcourir les mesures"
@@ -235,7 +241,9 @@ impl App {
                 View::Catalog => {
                     "Tab  Catégorie   F2  Libre   F3  Ma liste\nF4  Manuel   F5  Importer   F6  Exporter\nF7  Site   F8  Fiche   F9  Concentration\nCtrl+U  Effacer   Ctrl+Z  Annuler l’import\nCtrl+D  Disponibles   Ctrl+G  Toutes catégories\nAlt+1 / 2 / 3  Retirer un filtre"
                 }
-                View::Settings => "Virgule  Apparence et lecture",
+                View::Settings => {
+                    "[,] Virgule  Apparence et lecture\n[R] Rétablir les réglages par défaut"
+                }
                 View::Themes(_) => "C  Comparer   S  Trier   Tab  Famille",
                 View::Explorer(_) => {
                     "/  Filtre   S  Trier   F8  Nom complet\nU  Espace disque   E  Modifier\nB  Favori   Maj+B  Dossier courant"
@@ -273,6 +281,7 @@ pub(super) fn draw(
 ) {
     use Kind::*;
     let Some(p) = &mut app.panel else { return };
+    p.controls.clear();
     let width = area.width.min(if p.kind == Compare { 104 } else { 82 });
     let height = area.height.min(26);
     let bounds = Rect::new(
@@ -301,7 +310,7 @@ pub(super) fn draw(
                 format!(
                     "1  {}  {}",
                     tick(d.simple),
-                    lang.text("Accueil en trois verbes", "Simplified home")
+                    lang.text("Accueil simplifié", "Simplified home")
                 ),
                 format!("2  {} · {spacing}", lang.text("Espacement", "Spacing")),
             ];
@@ -403,27 +412,59 @@ pub(super) fn draw(
         .style(Style::default().fg(palette.text).bg(palette.background));
     let inner = card.inner(bounds);
     frame.render_widget(card, bounds);
-    let [body, bottom] = Grid::vertical([Constraint::Min(1), Constraint::Length(1)]).areas(inner);
-    let hint = if matches!(p.kind, Preferences | Layout) {
-        config.lang.text(
-            "Entrée  Enregistrer    Échap  Annuler",
-            "Enter  Save    Esc  Cancel",
-        )
-    } else {
-        config.lang.text(
-            "Échap  Fermer     ↑ ↓  Défiler",
-            "Esc  Close    ↑ ↓  Scroll",
-        )
-    };
-    frame.render_widget(
-        Line::styled(
-            hint,
+    let can_reset = p.kind == Preferences && matches!(app.view, View::Menu | View::Settings);
+    let [body, reset, bottom] = Grid::vertical([
+        Constraint::Min(1),
+        Constraint::Length(u16::from(can_reset)),
+        Constraint::Length(1),
+    ])
+    .areas(inner);
+    if can_reset {
+        let label = Line::styled(
+            format!("[R] {}", super::reset::label(config.lang)),
             Style::default()
-                .fg(palette.accent)
+                .fg(palette.secondary)
                 .add_modifier(Modifier::BOLD),
-        ),
-        bottom,
-    );
+        );
+        let reset_area = Rect {
+            width: reset.width.min(label.width() as u16),
+            ..reset
+        };
+        p.controls.push((reset_area, KeyCode::Char('r')));
+        frame.render_widget(label, reset_area);
+    }
+    if p.kind == Preferences {
+        let (cancel, save) = render_footer(
+            frame,
+            bottom,
+            config.lang.text("[Échap] Annuler", "[Esc] Cancel"),
+            config.lang.text("[Entrée] Enregistrer", "[Enter] Save"),
+            palette,
+        );
+        p.controls
+            .extend([(cancel, KeyCode::Esc), (save, KeyCode::Enter)]);
+    } else {
+        let hint = if p.kind == Layout {
+            config.lang.text(
+                "Entrée  Enregistrer    Échap  Annuler",
+                "Enter  Save    Esc  Cancel",
+            )
+        } else {
+            config.lang.text(
+                "Échap  Fermer     ↑ ↓  Défiler",
+                "Esc  Close    ↑ ↓  Scroll",
+            )
+        };
+        frame.render_widget(
+            Line::styled(
+                hint,
+                Style::default()
+                    .fg(palette.accent)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            bottom,
+        );
+    }
     if p.kind == Compare
         && let View::Themes(picker) = &app.view
     {
@@ -474,6 +515,24 @@ pub(super) fn draw(
                 .saturating_sub(body.height.into())
                 .min(65535) as u16,
         );
+        if p.kind == Preferences {
+            // Derive hit targets from wrapped lines, including on narrow terminals.
+            let mut y = 0;
+            for (key, row) in ('1'..='9').zip(content.lines()) {
+                let height = Paragraph::new(row)
+                    .wrap(Wrap { trim: false })
+                    .line_count(body.width) as u16;
+                let top = y.max(p.offset);
+                let end = (y + height).min(p.offset + body.height);
+                if top < end {
+                    p.controls.push((
+                        Rect::new(body.x, body.y + top - p.offset, body.width, end - top),
+                        KeyCode::Char(key),
+                    ));
+                }
+                y += height;
+            }
+        }
         frame.render_widget(text.scroll((p.offset, 0)), body);
     }
 }

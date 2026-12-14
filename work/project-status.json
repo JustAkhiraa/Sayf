@@ -1,6 +1,6 @@
 {
   "title": "Sayf · suivi du projet",
-  "updated_at": "2026-12-13T22:44:43+01:00",
+  "updated_at": "2026-12-14T18:23:14+01:00",
   "steps": [
     {
       "id": "downloads05",
@@ -142,7 +142,7 @@
       "id": "release",
       "title": "Compilation de distribution macOS",
       "state": "done",
-      "detail": "Version 0.5.0 de sf et sayf. Le processus de publication prépare les archives pour Linux, Windows et les deux architectures macOS, les sources et les empreintes SHA-256.",
+      "detail": "Sayf 0.5.1 rétablit l’accès aux paramètres et propose une réinitialisation avec aperçu. Le processus de publication prépare les archives Linux, Windows, macOS Apple Silicon et macOS Intel, les sources et les empreintes SHA-256.",
       "files": [
         "Cargo.toml"
       ]
@@ -258,7 +258,7 @@
       "id": "cockpit_menus_options",
       "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
       "state": "done",
-      "detail": "Le Cockpit propose options cliquables des plans paquets, réglages des modules, historique, recherche configurable, arborescence et affichage détaillé, options du lecteur et moniteur filtrable.",
+      "detail": "Le bouton Apparence et lecture reste visible à l’accueil. Les paramètres et le panneau Apparence proposent un retour aux réglages par défaut avec choix et confirmation. La commande sf reset donne un aperçu. Sur Mac, 63 tests Rust et les parcours du terminal avec et sans couleurs ont réussi.",
       "files": [
         "docs/PROPOSITIONS_V0.2.md",
         "src/ui/state.rs",
@@ -431,6 +431,24 @@
     }
   ],
   "history": [
+    {
+      "time": "2026-12-14T18:23:14+01:00",
+      "title": "Compilation de distribution macOS",
+      "state": "done",
+      "detail": "Sayf 0.5.1 rétablit l’accès aux paramètres et propose une réinitialisation avec aperçu. Le processus de publication prépare les archives Linux, Windows, macOS Apple Silicon et macOS Intel, les sources et les empreintes SHA-256."
+    },
+    {
+      "time": "2026-12-14T08:24:47+01:00",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "done",
+      "detail": "Le bouton Apparence et lecture reste visible à l’accueil. Les paramètres et le panneau Apparence proposent un retour aux réglages par défaut avec choix et confirmation. La commande sf reset donne un aperçu. Sur Mac, 63 tests Rust et les parcours du terminal avec et sans couleurs ont réussi."
+    },
+    {
+      "time": "2026-12-14T08:08:45+01:00",
+      "title": "Sous-menus d’options cliquables et navigation complète du Cockpit",
+      "state": "done",
+      "detail": "Le menu simplifié et la lecture guidée gardent Paramètres accessible avec 8. La touche 0 ou un clic sur Menu complet rétablit les neuf actions. Ouvrir une action désactivée sélectionne son module et laisse le choix de l’activer. Tests au clavier et à la souris sur Mac."
+    },
     {
       "time": "2026-12-13T22:44:42+01:00",
       "title": "Préparation de Sayf 0.5.0",

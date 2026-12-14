@@ -41,11 +41,11 @@ pub(super) const HELP: [&str; 9] = [
     "Ouvrir un fichier avec ses numéros de ligne.",
     "Chercher une expression dans les noms et le contenu du dossier courant.",
     "Suivre le CPU, la mémoire, les disques et les interfaces réseau.",
-    "Changer la langue et le thème du Cockpit.",
+    "Activer les modules, choisir la langue et personnaliser le Cockpit.",
     "Consulter la fiche système et la configuration active.",
 ];
 
-pub(super) const SETTINGS_KEYS: [char; 9] = ['l', 't', 'v', '1', '2', '3', '4', 'g', ','];
+pub(super) const SETTINGS_KEYS: [char; 10] = ['l', 't', 'v', '1', '2', '3', '4', 'g', ',', 'r'];
 
 pub(super) fn menu_items(lang: Lang) -> [&'static str; 9] {
     let english = [
@@ -71,7 +71,7 @@ pub(super) fn menu_help(lang: Lang) -> [&'static str; 9] {
         "Open a file with line numbers.",
         "Search names and file contents in the current folder.",
         "Monitor CPU, memory, disks and network interfaces.",
-        "Change the Cockpit language and theme.",
+        "Enable modules, choose a language and customize the Cockpit.",
         "View system and configuration information.",
     ];
     std::array::from_fn(|index| lang.text(HELP[index], english[index]))
@@ -310,6 +310,7 @@ pub(super) enum Decision {
     SetFavorite(String, bool),
     SetVf(VfMode),
     SetModule(Module, bool),
+    Reset(crate::config::ResetScope),
     Copy(String),
 }
 
@@ -366,6 +367,7 @@ pub(super) struct App {
     pub(super) prefs: crate::config::Interface,
     pub(super) prefs_dirty: bool,
     pub(super) panel: Option<super::panels::Panel>,
+    pub(super) reset: Option<super::reset::Dialog>,
     pub(super) crumbs: Vec<(Rect, usize)>,
     pub(super) shortcuts: String,
     pub(super) report: pkg::report::Report,
@@ -376,7 +378,8 @@ pub(super) struct App {
     pub(super) selection: ListState,
     pub(super) view: View,
     pub(super) menu_rows: [Rect; ITEMS.len()],
-    pub(super) menu_shortcuts: [Rect; 2],
+    pub(super) menu_shortcuts: Vec<(Rect, KeyCode)>,
+    pub(super) full_menu_area: Rect,
     pub(super) back_area: Rect,
     pub(super) action_area: Rect,
     pub(super) reader_find_area: Rect,
@@ -412,6 +415,7 @@ impl App {
             prefs: Default::default(),
             prefs_dirty: false,
             panel: None,
+            reset: None,
             crumbs: vec![],
             shortcuts: String::new(),
             report: Default::default(),
@@ -426,7 +430,8 @@ impl App {
                 View::Menu
             },
             menu_rows: [Rect::default(); ITEMS.len()],
-            menu_shortcuts: [Rect::default(); 2],
+            menu_shortcuts: Vec::new(),
+            full_menu_area: Rect::default(),
             back_area: Rect::default(),
             action_area: Rect::default(),
             reader_find_area: Rect::default(),
@@ -456,25 +461,26 @@ impl App {
         }
     }
 
-    pub(super) fn enabled(index: usize, config: &Config) -> bool {
-        match index {
-            0..=2 => config.modules.pkg,
-            3..=4 => config.modules.files,
-            5 => config.modules.search,
-            6 => config.modules.sys,
-            _ => true,
-        }
+    pub(super) fn disabled_module(index: usize, config: &Config) -> Option<Module> {
+        let module = match index {
+            0..=2 => Module::Packages,
+            3..=4 => Module::Files,
+            5 => Module::Search,
+            6 => Module::System,
+            _ => return None,
+        };
+        (!module.enabled(&config.modules)).then_some(module)
     }
 
     pub(super) fn open(&mut self, index: usize, host: &Host, config: &Config) {
-        if !Self::enabled(index, config) {
-            self.output(
-                config.lang.text("Module désactivé", "Feature disabled"),
-                config.lang.text(
-                    "Ouvrez Paramètres depuis l’accueil pour activer cette fonction.",
-                    "Open Settings from the home screen to enable this feature.",
-                ),
-            );
+        if let Some(module) = Self::disabled_module(index, config) {
+            // The module rows follow language, theme and French commands.
+            self.settings_cursor = 3 + module as usize;
+            self.view = View::Settings;
+            self.notice = Some(config.lang.text(
+                "Entrée pour activer ce module · Échap pour revenir",
+                "Enter to enable this module · Esc to return",
+            ));
             return;
         }
         if index == 0 {
@@ -897,7 +903,25 @@ impl App {
         config: &Config,
     ) -> Decision {
         let position = (mouse.column, mouse.row).into();
-        if self.panel.is_some() {
+        if let Some(dialog) = &self.reset {
+            if self.usable
+                && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+                && let Some(code) = dialog.click(position)
+            {
+                return self.key(KeyEvent::new(code, KeyModifiers::NONE), host, config);
+            }
+            return Decision::Continue;
+        }
+        if let Some(panel) = &self.panel {
+            if self.usable
+                && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+                && let Some(&(_, code)) = panel
+                    .controls
+                    .iter()
+                    .find(|(area, _)| area.contains(position))
+            {
+                return self.key(KeyEvent::new(code, KeyModifiers::NONE), host, config);
+            }
             return Decision::Continue;
         }
         if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
@@ -924,6 +948,14 @@ impl App {
                 }
             }
             return Decision::Continue;
+        }
+        if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+            && let Some(&(_, code)) = self
+                .menu_shortcuts
+                .iter()
+                .find(|(area, _)| area.contains(position))
+        {
+            return self.key(KeyEvent::new(code, KeyModifiers::NONE), host, config);
         }
         if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
             && let Some(index) = self
@@ -1042,18 +1074,11 @@ impl App {
             MouseEventKind::Down(MouseButton::Left) if self.back_area.contains(position) => {
                 Some(KeyCode::Esc)
             }
+            MouseEventKind::Down(MouseButton::Left) if self.full_menu_area.contains(position) => {
+                Some(KeyCode::Char('0'))
+            }
             MouseEventKind::Down(MouseButton::Left) if self.reader_find_area.contains(position) => {
                 Some(KeyCode::Char('/'))
-            }
-            MouseEventKind::Down(MouseButton::Left)
-                if self.menu_shortcuts[0].contains(position) =>
-            {
-                Some(KeyCode::F(1))
-            }
-            MouseEventKind::Down(MouseButton::Left)
-                if self.menu_shortcuts[1].contains(position) =>
-            {
-                Some(KeyCode::F(2))
             }
             MouseEventKind::Down(MouseButton::Left) if self.action_area.contains(position) => {
                 Some(match self.view {
@@ -1216,6 +1241,9 @@ impl App {
             return Decision::Quit;
         }
         self.notice = None;
+        if self.reset.is_some() {
+            return self.reset_key(key);
+        }
         if let Some(page) = &mut self.guide_page {
             match key.code {
                 KeyCode::F(1) | KeyCode::Esc => self.guide_page = None,
@@ -1419,6 +1447,7 @@ impl App {
                     self.view = View::Themes(super::theme::Picker::new(config.theme, config.lang));
                 }
                 KeyCode::Char('g' | 'G') => return Decision::SetGuided(!config.guided),
+                KeyCode::Char('r' | 'R') => self.reset = Some(Default::default()),
                 _ => {}
             },
             View::Themes(picker) => {
@@ -1520,6 +1549,12 @@ impl App {
                         )
                     }
                     KeyCode::Char('q') => return Decision::Quit,
+                    KeyCode::Char('0') if self.simplified_home() => {
+                        self.prefs.simple = false;
+                        self.prefs.reading = false;
+                        self.focus = false;
+                        self.prefs_dirty = true;
+                    }
                     KeyCode::Char('a') => self.open_assistant(),
                     KeyCode::Char('h' | 'H') => {
                         let hits = self

@@ -1,9 +1,14 @@
 use super::{
     state::{App, menu_help, menu_items},
     theme::Palette,
-    widgets::rounded_block,
+    widgets::{rounded_block, safe_text},
 };
-use crate::{config::Config, modules::pkg, os::Host};
+use crate::{
+    config::{Config, Lang},
+    modules::pkg,
+    os::Host,
+};
+use crossterm::event::KeyCode;
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
@@ -13,9 +18,13 @@ use ratatui::{
 };
 
 impl App {
+    pub(super) fn simplified_home(&self) -> bool {
+        self.prefs.simple || self.prefs.reading
+    }
+
     fn order(&self) -> Vec<usize> {
-        let mut order = if self.prefs.simple || self.prefs.reading {
-            vec![0, 1, 3]
+        let mut order = if self.simplified_home() {
+            vec![0, 1, 3, 7]
         } else {
             (0..9).collect()
         };
@@ -36,6 +45,65 @@ impl App {
         ));
     }
 }
+
+/// Keep navigation available even when a notice replaces the second header line.
+pub(super) fn header(
+    title: &mut Line<'static>,
+    area: Rect,
+    app: &mut App,
+    lang: Lang,
+    host: &Host,
+    accent: Style,
+) {
+    let width = usize::from(area.width);
+    let short = lang.text("Apparence", "Appearance");
+    let long = lang.text("Apparence et lecture", "Appearance and reading");
+    let help = lang.text("Aide", "Help");
+    let context = if app.prefs.reboot.is_some() {
+        format!(
+            "  ! Redémarrage · {} · X fermer",
+            safe_text(&app.prefs.manager)
+        )
+    } else if app.focus {
+        " · F9 Concentration".into()
+    } else {
+        format!("  ·  {}", safe_text(&host.label))
+    };
+    let available = width.saturating_sub(title.width() + Line::from(short).width() + 7);
+    if Line::from(context.as_str()).width() <= available {
+        title.push_span(context);
+    } else if app.prefs.reboot.is_some() {
+        title.push_span("  ! Redémarrage [X]");
+    }
+
+    let room = width.saturating_sub(title.width() + 3);
+    let help_width = 7 + Line::from(help).width();
+    let show_help = 4 + Line::from(short).width() + help_width <= room;
+    let help_width = if show_help { help_width } else { 0 };
+    let name = if 4 + Line::from(long).width() + help_width <= room {
+        long
+    } else {
+        short
+    };
+    let total = 4 + Line::from(name).width() + help_width;
+    title.push_span(" ".repeat(width.saturating_sub(title.width() + total + 1)));
+    for (key, label) in [(',', name), ('?', help)] {
+        if key == '?' {
+            if !show_help {
+                break;
+            }
+            title.push_span("   ");
+        }
+        let x = title.width() as u16;
+        title.push_span(Span::styled(
+            format!("[{key}]"),
+            accent.add_modifier(Modifier::BOLD),
+        ));
+        title.push_span(format!(" {label}"));
+        let bounds = Rect::new(area.x + x, area.y, title.width() as u16 - x, 1);
+        app.menu_shortcuts.push((bounds, KeyCode::Char(key)));
+    }
+}
 pub(super) fn draw(
     frame: &mut Frame,
     body: Rect,
@@ -51,7 +119,7 @@ pub(super) fn draw(
         lang.text("Système et réglages", "System and settings"),
     ];
     let mut labels = menu_items(lang);
-    if app.prefs.simple || app.prefs.reading {
+    if app.simplified_home() {
         labels[0] = lang.text("Entretenir", "Maintain");
         labels[3] = lang.text("Explorer", "Explore");
     }
@@ -63,15 +131,24 @@ pub(super) fn draw(
         .unwrap_or(order[0]);
     app.selection.select(Some(selected));
     let wide = body.width >= 76 && !app.focus;
+    let disabled = lang.text(" · désactivé", " · disabled");
     let [menu, details] = if wide {
-        Layout::horizontal([Constraint::Length(33), Constraint::Min(1)])
+        let width = order
+            .iter()
+            .copied()
+            .filter(|&i| App::disabled_module(i, config).is_some())
+            .map(|i| 6 + Line::from(labels[i]).width() + Line::from(disabled).width())
+            .max()
+            .unwrap_or(0)
+            .clamp(33, usize::from(body.width - 36));
+        Layout::horizontal([Constraint::Length(width as u16), Constraint::Min(1)])
             .spacing(2)
             .areas(body)
     } else {
         Layout::vertical([
             Constraint::Length(if app.focus {
                 2
-            } else if app.prefs.simple || app.prefs.reading {
+            } else if app.simplified_home() {
                 8
             } else {
                 12
@@ -86,7 +163,7 @@ pub(super) fn draw(
     let secondary = Style::default()
         .fg(palette.secondary)
         .add_modifier(Modifier::BOLD);
-    let heads = !app.prefs.reading && !app.prefs.simple && !app.focus && app.prefs.density != 1;
+    let heads = !app.simplified_home() && !app.focus && app.prefs.density != 1;
     let stride = if (app.prefs.reading || app.prefs.density == 2)
         && menu.height >= order.len() as u16 * 2 + if heads { 3 } else { 0 }
     {
@@ -113,8 +190,8 @@ pub(super) fn draw(
         app.menu_rows[i] = row;
         let active = i == selected;
         let marker = if active { "╱" } else { " " };
-        let suffix = if !App::enabled(i, config) {
-            lang.text(" · désactivé", " · disabled")
+        let suffix = if App::disabled_module(i, config).is_some() {
+            disabled
         } else if pinned {
             "  ★"
         } else {
@@ -137,13 +214,13 @@ pub(super) fn draw(
     if details.height == 0 {
         return;
     }
-    let enabled = App::enabled(selected, config);
+    let enabled = App::disabled_module(selected, config).is_none();
     let help = if enabled {
         menu_help(lang)[selected]
     } else {
         lang.text(
-            "Activez cette fonction dans les paramètres.",
-            "Enable this feature in settings.",
+            "Entrée pour ouvrir les paramètres de ce module.",
+            "Press Enter to open settings for this module.",
         )
     };
     let mut lines = vec![
@@ -177,14 +254,16 @@ pub(super) fn draw(
         }
     }
     if app.prefs.reading && !app.focus {
-        lines.extend([
-            Line::default(),
-            Line::styled(lang.text("Étape suivante", "Next step"), secondary),
-            Line::raw(lang.text(
-                "Entrée pour continuer · Échap pour revenir",
-                "Enter to continue · Esc to return",
-            )),
-        ]);
+        if enabled {
+            lines.extend([
+                Line::default(),
+                Line::styled(lang.text("Étape suivante", "Next step"), secondary),
+                Line::raw(lang.text(
+                    "Entrée pour continuer · Échap pour revenir",
+                    "Enter to continue · Esc to return",
+                )),
+            ]);
+        }
     } else if app.prefs.dashboard && !app.focus {
         lines.extend([
             Line::default(),
@@ -219,14 +298,8 @@ pub(super) fn draw(
         lines.extend([
             Line::default(),
             Line::styled(lang.text("Raccourcis", "Shortcuts"), secondary),
-            Line::raw(lang.text(
-                "P  Épingler     D  Démo     ,  Apparence",
-                "P  Pin    D  Demo    ,  Appearance",
-            )),
-            Line::raw(lang.text(
-                "L  Journal      R  Reçu     ?  Aide",
-                "L  Log    R  Receipt    ?  Help",
-            )),
+            Line::raw(lang.text("P  Épingler     D  Démo", "P  Pin    D  Demo")),
+            Line::raw(lang.text("L  Journal      R  Reçu", "L  Log    R  Receipt")),
         ]);
     }
     let card = rounded_block(palette)

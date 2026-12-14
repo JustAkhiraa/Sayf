@@ -39,7 +39,8 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     let area = shell.inner(frame.area());
     frame.render_widget(shell, frame.area());
     app.menu_rows.fill(Rect::default());
-    app.menu_shortcuts.fill(Rect::default());
+    app.menu_shortcuts.clear();
+    app.full_menu_area = Rect::default();
     app.back_area = Rect::default();
     app.action_area = Rect::default();
     app.reader_find_area = Rect::default();
@@ -112,29 +113,28 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
         ));
     }
     title.push_span(Span::styled(location, accent.add_modifier(Modifier::BOLD)));
-    if matches!(app.view, View::Menu) && app.prefs.reboot.is_some() {
-        title.push_span(Span::raw(format!(
-            "  ! Redémarrage · {} · X fermer",
-            safe_text(&app.prefs.manager)
-        )));
-    } else if app.focus {
-        title.push_span(Span::raw(" · F9 Concentration"));
-    } else if title.width() + host.label.len() + 11 < header.width as usize {
-        title.push_span(Span::raw(format!("  ·  {}", safe_text(&host.label))));
-    }
-    if title.width() + 10 <= header.width as usize {
-        title.push_span(Span::styled(
-            format!(
-                "{:>width$}",
-                if app.is_reading() {
-                    lang.text("F12 Aide", "F12 Help")
-                } else {
-                    lang.text("? Aide", "? Help")
-                },
-                width = header.width as usize - title.width() - 1
-            ),
-            accent,
-        ));
+    if matches!(app.view, View::Menu) {
+        home::header(&mut title, header, app, lang, host, accent);
+    } else {
+        if app.focus {
+            title.push_span(Span::raw(" · F9 Concentration"));
+        } else if title.width() + host.label.len() + 11 < header.width as usize {
+            title.push_span(Span::raw(format!("  ·  {}", safe_text(&host.label))));
+        }
+        if title.width() + 10 <= header.width as usize {
+            title.push_span(Span::styled(
+                format!(
+                    "{:>width$}",
+                    if app.is_reading() {
+                        lang.text("F12 Aide", "F12 Help")
+                    } else {
+                        lang.text("? Aide", "? Help")
+                    },
+                    width = header.width as usize - title.width() - 1
+                ),
+                accent,
+            ));
+        }
     }
     let mut header_lines = vec![title];
     let description = app.notice.unwrap_or_else(|| {
@@ -167,15 +167,12 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
             let guide_width =
                 Line::from(description[first..second].trim_end_matches([' ', '·'])).width() as u16;
             let favorites_width = Line::from(&description[second..]).width() as u16;
-            app.menu_shortcuts = [
-                Rect::new(header.x + guide, header.y + 1, guide_width, 1),
-                Rect::new(
-                    header.x + favorites,
-                    header.y + 1,
-                    favorites_width.min(header.width - favorites),
-                    1,
-                ),
-            ];
+            for (x, width, n) in [(guide, guide_width, 1), (favorites, favorites_width, 2)] {
+                app.menu_shortcuts.push((
+                    Rect::new(header.x + x, header.y + 1, width.min(header.width - x), 1),
+                    crossterm::event::KeyCode::F(n),
+                ));
+            }
         }
     }
     frame.render_widget(Paragraph::new(header_lines), header);
@@ -195,7 +192,11 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
         View::Menu => {
             home::draw(frame, body, app, config, &palette, host);
             (
-                lang.text("[Q] Quitter\n[H] Historique", "[Q] Quit\n[H] Recent files"),
+                if app.simplified_home() {
+                    lang.text("[Q] Quitter\n[0] Menu complet", "[Q] Quit\n[0] Full menu")
+                } else {
+                    lang.text("[Q] Quitter\n[H] Historique", "[Q] Quit\n[H] Recent files")
+                },
                 lang.text(
                     "[Entrée] Ouvrir\n[Ctrl+P] Recherche rapide",
                     "[Enter] Open\n[Ctrl+P] Quick search",
@@ -384,12 +385,18 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                 config.vf_mode.name(),
             );
             for (index, module) in Module::ALL.into_iter().enumerate() {
+                let label = match module {
+                    Module::Packages => lang.text("Paquets", "Packages"),
+                    Module::Files => lang.text("Fichiers", "Files"),
+                    Module::Search => lang.text("Recherche", "Search"),
+                    Module::System => lang.text("Moniteur système", "System monitor"),
+                };
                 let state = if module.enabled(&config.modules) {
                     "✓"
                 } else {
                     "—"
                 };
-                lines.push_str(&format!("\n[{}] {} · {state}", index + 1, module.key()));
+                lines.push_str(&format!("\n[{}] {label} · {state}", index + 1));
             }
             lines.push_str(&format!(
                 "\n[G] {} · {}",
@@ -400,7 +407,11 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
                     lang.text("inactif", "off")
                 }
             ));
-            lines.push_str(lang.text("\n[,] Apparence et lecture", "\n[,] Appearance and reading"));
+            lines.push_str(&format!(
+                "\n[,] {}\n[R] {}",
+                lang.text("Apparence et lecture", "Appearance and reading"),
+                super::reset::label(lang)
+            ));
             let block = rounded_block(&palette).title(lang.text(" ╱ Paramètres ", " ╱ Settings "));
             let mut rows = block.inner(body);
             rows.height = rows.height.min(super::state::SETTINGS_KEYS.len() as u16);
@@ -991,10 +1002,23 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     } else {
         action
     };
-    let back = back.lines().next().unwrap_or_default();
+    let full_menu = matches!(app.view, View::Menu) && app.simplified_home();
+    let back = if full_menu {
+        back
+    } else {
+        back.lines().next().unwrap_or_default()
+    };
     let (back_area, action_area) = render_footer(frame, footer, back, action, &palette);
     app.back_area = back_area;
     app.action_area = action_area;
+    if full_menu && let Some(label) = back.lines().nth(1) {
+        app.full_menu_area = Rect::new(
+            back_area.x,
+            back_area.y + 1,
+            (Line::from(label).width() as u16).min(action_area.x - back_area.x),
+            1,
+        );
+    }
     if let Some(label) = action.lines().nth(1).filter(|line| line.starts_with("[/]")) {
         app.reader_find_area = Rect::new(
             action_area.x,
@@ -1005,7 +1029,11 @@ pub(super) fn draw(frame: &mut Frame, app: &mut App, host: &Host, config: &Confi
     }
 
     let ascii = app.appearance().ascii;
-    super::panels::draw(frame, area, app, &palette, config);
+    if let Some(dialog) = &mut app.reset {
+        dialog.draw(frame, area, &palette, lang);
+    } else {
+        super::panels::draw(frame, area, app, &palette, config);
+    }
     if ascii {
         let protect = matches!(
             app.view,

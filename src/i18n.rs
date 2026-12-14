@@ -146,6 +146,14 @@ fn translated_help(mut cli: Command, lang: Lang) -> Command {
         ("h", "Recent operations", &[("limit", "Result limit")]),
         ("backup", "Save display settings", &[]),
         (
+            "reset",
+            "Restore default settings",
+            &[
+                ("display_only", "Display only"),
+                ("apply", "Apply the previewed change"),
+            ],
+        ),
+        (
             "restore",
             "Preview or restore display settings",
             &[("apply", "Apply the previewed change")],

@@ -9,6 +9,7 @@ mod monitor;
 mod panels;
 mod reader_search;
 mod render;
+mod reset;
 pub(crate) mod space;
 mod state;
 pub(crate) mod theme;
@@ -134,6 +135,26 @@ fn run_app(host: &Host, config: &Config, mut app: App) -> Result<()> {
         };
         match decision {
             Decision::Quit => return Ok(()),
+            Decision::Reset(scope) => {
+                match crate::config::reset_defaults(scope).and_then(|()| crate::config::load(false))
+                {
+                    Ok(fresh) => {
+                        app.prefs = fresh.interface.clone();
+                        app.prefs.validate();
+                        app.focus = false;
+                        app.settings_cursor = 0;
+                        app.selection.select(Some(0));
+                        app.view = View::Menu;
+                        app.notice = Some(
+                            fresh
+                                .lang
+                                .text("✓ Réglages par défaut rétablis", "✓ Defaults restored"),
+                        );
+                        updated_config = Some(fresh);
+                    }
+                    Err(error) => app.output("Configuration", &format!("{error:#}")),
+                }
+            }
             Decision::Edit(path, line) => match edit::run(path.clone(), line, config) {
                 Ok(true) if matches!(app.view, View::Output { .. }) => {
                     app.refresh_document(path, line, config.lang)
@@ -429,6 +450,50 @@ mod tests {
             app.key(key(KeyCode::Enter), &host, &config),
             Decision::SetTheme(crate::config::Theme::Glacier)
         ));
+        Ok(())
+    }
+
+    #[test]
+    fn simplified_home_keeps_settings_and_a_clickable_way_back() -> Result<()> {
+        let host = Host::fixture(crate::os::Platform::MacOS, &["brew"]);
+        let mut config = Config::default();
+        config.modules.pkg = false;
+        config.modules.sys = false;
+        let click = |area: ratatui::layout::Rect| crossterm::event::MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: area.x + 2,
+            row: area.y,
+            modifiers: KeyModifiers::NONE,
+        };
+        for (width, height) in [(52, 18), (120, 30)] {
+            for (simple, reading) in [(true, false), (false, true), (true, true)] {
+                let mut app = App::new(false, Duration::from_secs(1));
+                app.prefs.simple = simple;
+                app.prefs.reading = reading;
+                app.prefs.pinned = Some(6);
+                app.prefs.guide = true;
+                let mut terminal = Terminal::new(TestBackend::new(width, height))?;
+                terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+                let text: String = terminal
+                    .backend()
+                    .buffer()
+                    .content
+                    .iter()
+                    .map(|cell| cell.symbol())
+                    .collect();
+                assert!(text.contains("8  Paramètres") && text.contains("[0] Menu complet"));
+                app.mouse(click(app.menu_rows[7]), &host, &config);
+                assert!(matches!(app.view, View::Settings));
+                assert!(!app.back());
+                terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+                app.mouse(click(app.full_menu_area), &host, &config);
+                assert!(app.prefs_dirty && !app.simplified_home());
+                assert!(app.prefs.guide && app.prefs.pinned == Some(6));
+                terminal.draw(|frame| render::draw(frame, &mut app, &host, &config))?;
+                assert!(app.menu_rows.iter().all(|row| row.width > 0));
+                assert_eq!(app.full_menu_area.width, 0);
+            }
+        }
         Ok(())
     }
 

@@ -2,11 +2,11 @@
 
 Sayf rassemble la gestion des paquets, la lecture et la recherche de fichiers et un moniteur système dans une interface de terminal. `sayf` et `sf` exposent les mêmes commandes.
 
-**Sayf 0.5.0** · [Notes de version](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.5.0)
+**Sayf 0.5.1** · [Notes de version](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.5.1)
 
 Vous avez déjà installé Sayf avec le script officiel ? Tapez `sf self-update` pour mettre à jour Sayf seul ou `sf u` pour mettre aussi à jour vos applications. Vérifiez ensuite la version avec `sf --version`.
 
-Pour commencer, ouvrez le catalogue avec `sf i`. Pour un accueil plus aéré, lancez `sf`, appuyez sur `F10`, puis sur `9` et validez avec Entrée.
+Pour commencer, ouvrez le catalogue avec `sf i`. Pour un accueil plus aéré, lancez `sf`, cliquez sur **[,] Apparence et lecture**, appuyez sur `9` et validez avec Entrée. La touche `0` rétablit le menu complet.
 
 ## Installation en une commande
 
@@ -33,6 +33,8 @@ Tapez `sf` pour ouvrir le Cockpit, ou `sf i` pour choisir vos applications. L’
 | Objectif | Raccourci |
 | --- | --- |
 | Comprendre l’écran | `?` ou `F12` pendant la saisie |
+| Régler l’affichage | Cliquer sur **[,] Apparence et lecture** en haut de l’accueil ou appuyer sur la touche virgule |
+| Revenir aux réglages par défaut | `8` puis `R`, choisir `1` ou `2`, puis confirmer avec `Entrée` |
 | Essayer sans risque | `D` à l’accueil, puis les flèches et Espace |
 | Simplifier l’affichage | `,` à l’accueil ou `F10`, puis `1` et Entrée |
 | Activer la lecture guidée | `F10`, puis `9` et Entrée. L’accueil montre la prochaine étape et réduit les mouvements |
@@ -166,6 +168,9 @@ Le gestionnaire de paquets de la plateforme doit déjà être installé et prés
 | Commande | Fonction |
 | --- | --- |
 | `sf` | Ouvrir le Cockpit |
+| `sf reset` | Afficher un aperçu des réglages par défaut sans les appliquer |
+| `sf reset --display-only --apply` | Rétablir uniquement l’affichage |
+| `sf reset --apply` | Rétablir tous les réglages du Cockpit, y compris les quatre modules |
 | `sf u --dry-run` | Prévisualiser les mises à jour |
 | `sf u` | Lancer les mises à jour des paquets |
 | `sf i ripgrep fd --dry-run` | Prévisualiser une installation |
@@ -212,6 +217,8 @@ Sur Arch, Sayf utilise `paru`, `yay` ou `pacman` dans cet ordre. Sur Fedora, il 
 
 L’accueil regroupe les actions en trois sections. Utilisez `↑`, `↓` ou `Tab` pour choisir, puis `Entrée` pour ouvrir. Vous pouvez aussi cliquer sur une action ou taper son chiffre de `1` à `9`. Le repère `›` indique l’action sélectionnée, même sans couleurs. Sur un terminal large, un panneau explique ce que chaque action permet de faire.
 
+- **Retrouver le menu complet.** En accueil simplifié ou en lecture guidée, appuyez sur `0` ou cliquez sur **Menu complet**. Sayf désactive ces deux modes et conserve les autres préférences. Avec la version 0.5.0, appuyez sur la virgule, décochez les options `1` et `9` si elles sont actives, puis validez avec `Entrée`.
+- **Réactiver une fonction.** La touche `8` ouvre **Paramètres** depuis l’accueil. Les touches `1` à `4` activent ou désactivent respectivement les paquets, les fichiers, la recherche et le moniteur. Vous pouvez aussi ouvrir une action désactivée pour sélectionner le réglage correspondant. Validez avec `Entrée` ou revenez avec `Échap`.
 - **Guide.** `F1` ouvre un parcours en quatre écrans. Dans Paramètres, `G` active les indications contextuelles.
 - **Favoris.** Dans l’explorateur ou les résultats, `B` ajoute ou retire la sélection. Dans l’explorateur, `Maj+B` ajoute ou retire le dossier courant. Depuis l’accueil, `F2` affiche les favoris enregistrés. `B` ou `Suppr` y retire un raccourci sans effacer le fichier ou le dossier.
 - **Thèmes.** Dans Paramètres, `T` ouvre le sélecteur. Les 20 thèmes sont classés par famille, avec 9 sombres, 7 clairs et 4 à contraste renforcé ou monochromes. `←` et `→` filtrent les familles. `S` alterne entre le classement par famille et le tri de A à Z. `↑` et `↓` changent l’aperçu. `Entrée` enregistre le choix et `Échap` annule. Tapez `sf theme --help` pour les identifiants en ligne de commande.
@@ -279,6 +286,13 @@ sf ask "supprimer les fichiers" --directory . --select '\.tmp$'
 ## Configuration
 
 Le premier lancement normal crée `~/.config/sayf/config.toml` (sur Windows : `%USERPROFILE%\.config\sayf\config.toml`). Un `XDG_CONFIG_HOME` absolu remplace ce répertoire de base. Un [modèle commenté](config.example.toml) montre les options disponibles. `sf theme` affiche la valeur active sans créer de fichier. `sf theme --help` liste les 20 thèmes. Le mode guidé et les favoris sont enregistrés dans le même fichier. Les réglages du Cockpit s’appliquent après validation.
+
+**Pour rétablir les réglages par défaut**, ouvrez **8 · Paramètres** ou cliquez sur **[,] Apparence et lecture** en haut de l’accueil. Cliquez sur **[R] Rétablir les réglages par défaut** ou appuyez sur `R`.
+
+- **1 · Affichage seul** restaure le thème Obsidienne, le menu complet, l’espacement, les aides à la lecture et la disposition du moniteur. La langue et les modules restent tels quels.
+- **2 · Tous les réglages du Cockpit** rétablit aussi la langue française, désactive le mode de commandes FR et active les quatre modules.
+
+Cliquez sur **Confirmer** ou appuyez sur `Entrée`. `Échap` annule la sélection. Les deux options préservent vos favoris, alias, listes, historiques et chemins de gestionnaires. Dans le terminal, `sf reset` et `sf reset --display-only` affichent un aperçu. Ajoutez `--apply` pour enregistrer. Ces raccourcis et la commande `reset` sont disponibles à partir de la version 0.5.1.
 
 **Pour retrouver votre affichage sur une autre machine**, créez un nouveau fichier avec `sf backup profil.toml`. Sur le second ordinateur, `sf restore profil.toml` donne un aperçu. `sf restore profil.toml --apply` applique le thème, la langue et les préférences visuelles. Les alias, chemins, réglages du gestionnaire et historiques restent sur chaque machine. La liste des applications se transfère séparément avec F6 et F5.
 

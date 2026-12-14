@@ -86,6 +86,86 @@ fn portable_profile_does_not_transfer_commands_or_paths() -> Result<()> {
     Ok(())
 }
 #[test]
+fn reset_is_opt_in_selective_and_preserves_personal_data() -> Result<()> {
+    let temp = tempfile::tempdir()?;
+    let dir = temp.path();
+    let path = dir.join("config/sayf/config.toml");
+    assert!(run(dir, &["reset"])?.contains("sf reset --apply"));
+    assert!(!dir.join("config").exists());
+    fs::create_dir_all(path.parent().unwrap())?;
+    let before = r#"# Keep this file
+lang = "en"
+theme = "parchment"
+vf_mode = "mixte"
+guided = true
+favorites = ["/example"]
+[interface]
+simple = true
+reading = true
+pinned = 2
+dashboard = true
+reboot = 123
+manager = "brew"
+future_setting = 14
+[modules]
+pkg = false
+sys = false
+search = false
+files = false
+[aliases]
+ll = ["l", "-l"]
+[packages]
+nix_flake = "/private/flake"
+"#;
+    fs::write(&path, before)?;
+    let preview = run(dir, &["reset", "--display-only"])?;
+    assert!(preview.contains("sf reset --display-only --apply"));
+    assert_eq!(fs::read_to_string(&path)?, before);
+    run(dir, &["reset", "--display-only", "--apply"])?;
+    let display = fs::read_to_string(&path)?;
+    assert_eq!(run(dir, &["theme"])?.trim(), "obsidian");
+    for saved in [
+        "lang = \"en\"",
+        "vf_mode = \"mixte\"",
+        "pkg = false",
+        "sys = false",
+    ] {
+        assert!(display.contains(saved));
+    }
+    let values: toml::Value = toml::from_str(&display)?;
+    assert!(values["interface"].get("pinned").is_none());
+    assert_eq!(values["guided"].as_bool(), Some(false));
+    for key in ["simple", "reading", "dashboard"] {
+        assert_eq!(values["interface"][key].as_bool(), Some(false));
+    }
+    run(dir, &["reset", "--apply"])?;
+    let all = fs::read_to_string(&path)?;
+    let values: toml::Value = toml::from_str(&all)?;
+    assert_eq!(values["lang"].as_str(), Some("fr"));
+    assert_eq!(values["vf_mode"].as_str(), Some("off"));
+    for key in ["pkg", "files", "search", "sys"] {
+        assert_eq!(values["modules"][key].as_bool(), Some(true));
+    }
+    for saved in [
+        "# Keep this file",
+        "/example",
+        "ll = [",
+        "/private/flake",
+        "future_setting = 14",
+        "reboot = 123",
+        "manager = \"brew\"",
+    ] {
+        assert!(all.contains(saved), "{saved}");
+    }
+    run(dir, &["reset", "--apply"])?;
+    assert_eq!(fs::read_to_string(&path)?, all);
+    fs::write(&path, "invalid = [")?;
+    assert!(!call(dir, &["reset", "--apply"])?.status.success());
+    assert_eq!(fs::read_to_string(&path)?, "invalid = [");
+    Ok(())
+}
+
+#[test]
 fn jump_integration_and_history_are_private() -> Result<()> {
     let t = tempfile::tempdir()?;
     let d = t.path();

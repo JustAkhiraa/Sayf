@@ -1,5 +1,5 @@
 ╭ ╱ Sayf · Cockpit ────────────────────────────────────────────────────────────────────────────────╮
-│Accueil  ·  MacOS                                                                          ? Aide │
+│Accueil  ·  MacOS                                             [,] Apparence et lecture   [?] Aide │
 │↑ ↓ Choisir · [F1] Guide · [F2] Favoris                                                           │
 │  Paquets                          ╭ ╱ Action sélectionnée ──────────────────────────────────────╮│
 │ ╱ 1  Mettre à jour                │ 1  ·  Mettre à jour                                         ││
@@ -11,8 +11,8 @@
 │   6  Rechercher                   │ Entrée pour vérifier les commandes.                         ││
 │  Système et réglages              │                                                             ││
 │   7  Moniteur système             │ Raccourcis                                                  ││
-│   8  Paramètres                   │ P  Épingler     D  Démo     ,  Apparence                    ││
-│   9  À propos                     │ L  Journal      R  Reçu     ?  Aide                         ││
+│   8  Paramètres                   │ P  Épingler     D  Démo                                     ││
+│   9  À propos                     │ L  Journal      R  Reçu                                     ││
 │                                   │                                                             ││
 │                                   │                                                             ││
 │                                   │                                                             ││

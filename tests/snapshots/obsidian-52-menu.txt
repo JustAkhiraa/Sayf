@@ -1,5 +1,5 @@
 ╭ ╱ Sayf · Cockpit ────────────────────────────────╮
-│Accueil  ·  MacOS                          ? Aide │
+│Accueil  ·  MacOS        [,] Apparence   [?] Aide │
 │↑ ↓ Choisir · [F1] Guide · [F2] Favoris           │
 │  Paquets                                         │
 │ ╱ 1  Mettre à jour                               │

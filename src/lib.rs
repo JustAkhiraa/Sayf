@@ -77,6 +77,15 @@ enum Action {
         #[arg(long)]
         apply: bool,
     },
+    /// Rétablir les réglages par défaut (aperçu sans --apply)
+    Reset {
+        /// Limiter la réinitialisation à l’affichage
+        #[arg(long)]
+        display_only: bool,
+        /// Appliquer les changements présentés
+        #[arg(long)]
+        apply: bool,
+    },
     /// Revenir à la génération précédente du profil Nix
     Undo {
         #[arg(long)]
@@ -464,6 +473,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     Action::H { .. }
                         | Action::Backup { .. }
                         | Action::Restore { .. }
+                        | Action::Reset { .. }
                         | Action::Undo { .. }
                         | Action::Z { .. }
                         | Action::Theme { .. }
@@ -573,6 +583,17 @@ fn dispatch(cli: Cli) -> Result<()> {
         }
         Some(Action::Backup { fichier }) => modules::profile::save(&config, &fichier),
         Some(Action::Restore { fichier, apply }) => modules::profile::restore(&fichier, apply),
+        Some(Action::Reset {
+            display_only,
+            apply,
+        }) => {
+            let scope = if display_only {
+                config::ResetScope::Display
+            } else {
+                config::ResetScope::Cockpit
+            };
+            modules::profile::reset(config.lang, scope, apply)
+        }
         Some(Action::Undo { apply }) => {
             ensure!(modules.pkg, "Module paquets désactivé");
             let host = os::Host::detect()?;

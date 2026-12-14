@@ -305,9 +305,9 @@ def cockpit(expect, send):
     send(b'v')
     expect('Mode FR · mixte')
     send(b'1')
-    expect('pkg · —')
+    expect('[1] Paquets · —')
     send(b'1')
-    expect('pkg · ✓')
+    expect('[1] Paquets · ✓')
     send(b'l')
     expect('Español')
     send(b'\x1b[B\r')
@@ -560,6 +560,83 @@ def new_cockpit(expect, send):
     send(b'q')
 
 
+def recover_home(root):
+    home = root / 'recover'
+    config = home / 'config' / 'sayf' / 'config.toml'
+    config.parent.mkdir(parents=True)
+    config.write_text('lang="fr"\n[interface]\nsimple=true\nreading=true\ndashboard=true\n'
+                      '[modules]\npkg=false\nsys=false\n')
+
+    def exercise(expect, send):
+        expect('Entretenir · désactivé')
+        expect('8  Paramètres')
+        expect('[0] Menu complet')
+        send(b'2')
+        expect('› [1] Paquets · —')
+        send(b'\x1b')
+        expect('Installer · désactivé')
+        send(b'0')
+        expect('Moniteur système · désactivé')
+        expect('Dernières opérations')
+        send(b'q')
+
+    def reopen(expect, send):
+        expect('Mettre à jour · désactivé')
+        expect('Moniteur système')
+        send(b'7')
+        expect('› [4] Moniteur système · —')
+        send(b'\r')
+        expect('[4] Moniteur système · ✓')
+        send(b'\x1b')
+        expect('Installer · désactivé')
+        send(b'q')
+
+    run_session(home, [], exercise)
+    run_session(home, [], reopen)
+
+
+def reset_settings(root):
+    home = root / 'reset'
+    config = home / 'config' / 'sayf' / 'config.toml'
+    config.parent.mkdir(parents=True)
+    initial = ('theme="parchment"\nfavorites=["/example"]\n[interface]\nsimple=true\n'
+               'reading=true\n[modules]\npkg=false\nsys=false\n')
+    config.write_text(initial)
+
+    def exercise(expect, send):
+        expect('[,] Apparence et lecture')
+        # Click the visible label, not just its comma.
+        send(b'\x1b[<0;72;2M')
+        expect('[R] Rétablir les réglages par défaut')
+        send(b'r')
+        expect('Affichage seul')
+        send(b'2')
+        expect('[Entrée] Confirmer')
+        send(b'\x1b')
+        expect('Apparence · aperçu')
+        assert config.read_text() == initial
+        send(b'r1\r')
+        expect('✓ Réglages par défaut rétablis')
+        expect('Mettre à jour · désactivé')
+        expect('Moniteur système · désactivé')
+        send(b'8')
+        expect('[R] Rétablir les réglages par défaut')
+        send(b'r')
+        expect('Tous les réglages du Cockpit')
+        send(b'2\r')
+        expect('✓ Réglages par défaut rétablis')
+        send(b'8')
+        expect('[1] Paquets · ✓')
+        expect('[4] Moniteur système · ✓')
+        expect('Thème · Obsidienne')
+        send(b'\x1b')
+        expect('Mettre à jour')
+        send(b'q')
+
+    run_session(home, [], exercise)
+    assert '/example' in config.read_text()
+
+
 def text_tools(expect, send):
     expect('Édition')
     send(b'hello world\rhello')
@@ -687,6 +764,8 @@ with tempfile.TemporaryDirectory(prefix='sayf-terminal-') as directory:
     assert (root / 'more.txt').read_text() == 'bonjour world\nbonjour'
     run_session(root, ['du'], usage)
     run_session(root, [], new_cockpit)
+    recover_home(root)
+    reset_settings(root)
     localized_reading(root)
     import subprocess
     subprocess.run([sys.executable, str(Path(__file__).with_name('test_maintenance.py')), str(BINARY)], check=True)

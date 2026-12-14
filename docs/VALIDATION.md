@@ -1,5 +1,9 @@
 # Validation de Sayf
 
+## Sayf 0.5.1 · 14 décembre 2026
+
+Sur macOS Apple Silicon, les 63 tests Rust et les parcours du terminal avec et sans couleurs ont réussi. Les tests couvrent le retour au menu complet, le clic sur Apparence et lecture, les deux choix de réinitialisation et l’annulation. Le scénario de réinitialisation vérifie les favoris, les alias, les réglages locaux et la conservation des fichiers invalides. Ces essais utilisent des configurations temporaires.
+
 ## Sayf 0.5.0 · 13 décembre 2026
 
 La [version 0.5.0](https://github.com/JustAkhiraa/Sayf/releases/tag/v0.5.0) reprend le code du [commit testé](https://github.com/JustAkhiraa/Sayf/commit/92f4b09b4e785ba4ad01b1970d65ab05c51a9483). La préparation de la version stable actualise le numéro de version et la documentation.
